@@ -13,6 +13,13 @@ Mangazero/raw/*
 Mangazero/ordering_dataset
 Mangazero/4panel_dataset
 Data/*
+!Data/chapter_context.py
+!Data/manga109_chapter_context.py
+!Data/mangazero_chapter_context.py
+!Data/comix_chapter_context.py
+!Data/test_chapter_context.py
+!Data/README_chapter_context.md
+!Data/requirements-chapter-context.txt
 Solver/checkpoints*
 .venv
 *.pyc
