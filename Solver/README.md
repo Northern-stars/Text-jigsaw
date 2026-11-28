@@ -126,6 +126,11 @@ constructor defaults are Qwen2.5-VL-3B-Instruct with LoRA, bfloat16, decoder
 dimension 256, 2 set-encoder layers, 1 parallel decoder layer, 8 attention
 heads, dropout 0.1 and column loss weight 1.0. Quantization is disabled.
 
+The NAR row loss excludes panels already selected in the GT prefix during
+training; column loss uses unmasked scores. Inference uses predicted choices
+only. For six panels with given endpoints, uniform loss is now **2.180808**
+(previously 2.772589). Use a new save directory when comparing the objectives.
+
 Start with the default non-autoregressive solver using only the dataset path:
 
 ```sh

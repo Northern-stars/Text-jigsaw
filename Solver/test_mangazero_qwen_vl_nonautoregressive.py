@@ -1,6 +1,7 @@
 """Tests for the Qwen-VL non-autoregressive decoder without model downloads."""
 
 import json
+import math
 import re
 import types
 import unittest
@@ -145,6 +146,64 @@ class NonAutoregressiveDecoderTests(unittest.TestCase):
         self.assertTrue(torch.isfinite(loss))
         loss.backward()
         self.assertGreater(float(logits.grad.abs().sum()), 0.0)
+
+    def test_prefix_loss_matches_sequential_remaining_candidate_likelihood(self):
+        torch.manual_seed(17)
+        logits = torch.randn(2, 6, 6, dtype=torch.float64)
+        original = logits.clone()
+        target = torch.tensor([[0, 3, 1, 4, 2, 5], [0, 4, 2, 1, 3, 5]])
+        rows, columns = [], []
+        for sample in range(2):
+            remaining = [1, 2, 3, 4]
+            for position in range(1, 5):
+                panel = target[sample, position].item()
+                rows.append(torch.logsumexp(logits[sample, position, remaining], 0)
+                            - logits[sample, position, panel])
+                remaining.remove(panel)
+            for panel in range(1, 5):
+                position = target[sample].tolist().index(panel)
+                columns.append(torch.logsumexp(logits[sample, 1:5, panel], 0)
+                               - logits[sample, position, panel])
+        row, column = torch.stack(rows).mean(), torch.stack(columns).mean()
+        for weight in (0.0, 0.3, 1.0):
+            torch.testing.assert_close(nonautoregressive_ordering_loss(logits, target, weight),
+                                       row + weight * column)
+        torch.testing.assert_close(logits, original)
+
+    def test_previously_selected_panels_have_no_row_gradient(self):
+        logits = torch.zeros(1, 6, 6, requires_grad=True)
+        target = torch.tensor([[0, 3, 1, 4, 2, 5]])
+        with torch.no_grad():
+            # A huge score for an already-selected panel must not hurt the
+            # next choice, while a huge *future* candidate must still compete.
+            logits[0, 2, 3] = 1000
+            logits[0, 2, 4] = 1000
+        loss = nonautoregressive_ordering_loss(logits, target, column_loss_weight=0)
+        self.assertTrue(torch.isfinite(loss))
+        loss.backward()
+        self.assertEqual(logits.grad[0, 2, 3].item(), 0)
+        self.assertGreater(logits.grad[0, 2, 4].item(), 0)
+        self.assertLess(logits.grad[0, 2, 1].item(), 0)
+        self.assertEqual(logits.grad[:, (0, 5), :].abs().sum().item(), 0)
+        self.assertEqual(logits.grad[:, :, (0, 5)].abs().sum().item(), 0)
+        self.assertEqual(logits.grad[0, 4].abs().sum().item(), 0)
+
+    def test_uniform_baseline_and_tied_preference_gradient(self):
+        preference = torch.zeros(1, 6, requires_grad=True)
+        logits = preference[:, None, :].expand(1, 6, 6)
+        target = torch.tensor([[0, 3, 1, 4, 2, 5]])
+        loss = nonautoregressive_ordering_loss(logits, target)
+        self.assertAlmostEqual(loss.item(), math.lgamma(5) / 4 + math.log(4), places=6)
+        loss.backward()
+        self.assertGreater(preference.grad.norm().item(), 0)
+
+    def test_single_middle_panel_has_zero_loss_and_finite_gradients(self):
+        logits = torch.randn(2, 3, 3, requires_grad=True)
+        loss = nonautoregressive_ordering_loss(logits, torch.tensor([[0, 1, 2]] * 2))
+        self.assertEqual(loss.item(), 0)
+        loss.backward()
+        self.assertTrue(torch.isfinite(logits.grad).all())
+        self.assertEqual(logits.grad.abs().sum().item(), 0)
 
     def test_invalid_target_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "permutations"):

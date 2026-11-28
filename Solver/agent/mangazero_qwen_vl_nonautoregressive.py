@@ -123,9 +123,11 @@ def nonautoregressive_ordering_loss(
 ) -> Tensor:
     """Train parallel row pointers plus the inverse (column) assignment.
 
-    The row term is the usual position-to-panel cross entropy.  The column
-    term transposes the score matrix and uses the inverse target permutation,
-    matching the two-direction objective from the reference implementation.
+    Each row excludes panels already selected in the GT prefix, following
+    the reference's training-only candidate mask. All logits are still
+    produced in parallel; inference never reads the GT prefix. The column
+    term uses the original, unmasked scores and inverse target permutation.
+    Both terms are averaged over the batch and all middle positions/panels.
     """
     if pointer_logits.ndim != 3:
         raise ValueError(f"pointer_logits must have shape [B,K,K], got {tuple(pointer_logits.shape)}")
@@ -137,8 +139,13 @@ def nonautoregressive_ordering_loss(
         raise ValueError("pointer_logits must be square in its two pointer dimensions")
     pointer_logits = pointer_logits[:, 1:-1, 1:-1]
     target_order = target_order[:, 1:-1] - 1
+    # Only earlier GT choices are excluded: the current target must remain
+    # available. Do not mutate pointer_logits, which also supervises columns.
+    selected = F.one_hot(target_order, num_classes=pointer_logits.size(-1)).cumsum(dim=1)
+    previous = torch.cat([torch.zeros_like(selected[:, :1]), selected[:, :-1]], dim=1).bool()
+    row_logits = pointer_logits.masked_fill(previous, -torch.inf)
     row_loss = F.cross_entropy(
-        pointer_logits.reshape(-1, pointer_logits.size(-1)), target_order.reshape(-1)
+        row_logits.reshape(-1, row_logits.size(-1)), target_order.reshape(-1)
     )
     inverse = torch.empty_like(target_order)
     ranks = torch.arange(target_order.size(1), device=target_order.device).expand_as(target_order)

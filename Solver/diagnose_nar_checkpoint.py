@@ -86,6 +86,7 @@ def diagnose(checkpoint, *, steps=100, seed=42):
     head = weights["decoder"]
     count = config["panel_count"]
     options = config["model_options"]
+    column_weight = options.get("column_loss_weight", 1.0)
     dimension = head["panel_projection.weight"].size(0)
     hidden_size = head["panel_projection.weight"].size(1)
 
@@ -131,7 +132,9 @@ def diagnose(checkpoint, *, steps=100, seed=42):
     lora_b = {key: value for key, value in weights["backbone"].items() if "lora_B" in key}
     report = {"checkpoint": str(checkpoint), "epoch": state["epoch"], "best_val": state["best_val"],
               "config": config, "limits": "No real dataset or Qwen base weights; all activations below use synthetic memory.",
-              "random_baseline": {"loss": 2 * math.log(count - 2), "exact_match": 1 / math.factorial(count - 2),
+              "probe_objective": {"name": "gt_prefix_masked_row_ce_plus_column_ce", "column_loss_weight": column_weight,
+                                  "note": "Probes use the current loss; saved training history may use the older unmasked objective."},
+              "random_baseline": {"loss": math.lgamma(count - 1) / (count - 2) + column_weight * math.log(count - 2), "exact_match": 1 / math.factorial(count - 2),
                                   "position_accuracy": 1 / (count - 2), "pairwise_accuracy": 0.5},
               "integrity": {"tensors": len(all_weights), "nonfinite_weights": invalid,
                             "lora_B_tensors": len(lora_b), "lora_B_nonzero_tensors": sum(bool(t.ne(0).any()) for t in lora_b.values())},
@@ -159,7 +162,7 @@ def diagnose(checkpoint, *, steps=100, seed=42):
         for step in range(steps + 1):
             optimizer.zero_grad()
             logits = model(memory)
-            loss = nonautoregressive_ordering_loss(logits, target)
+            loss = nonautoregressive_ordering_loss(logits, target, column_weight)
             loss.backward()
             if step in (0, 10, 50, steps):
                 trajectory.append({"step": step, "loss": loss.item(),

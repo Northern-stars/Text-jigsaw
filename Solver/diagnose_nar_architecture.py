@@ -117,14 +117,15 @@ def decoder_probe(checkpoint=None):
 
 def tied_position_loss_probe():
     # In the collapsed limit all positions share a panel preference vector.
-    # A valid permutation contains each panel exactly once, so a uniform shared
-    # vector minimizes this restricted objective even on one labelled example.
+    # The production GT-prefix mask supplies a gradient to that shared vector,
+    # unlike the historical unmasked assignment objective.
     target = torch.tensor([[0, 3, 1, 4, 2, 5]])
     preference = torch.zeros(1, 6, requires_grad=True)
     logits = preference[:, None, :].expand(1, 6, 6)
     loss = nonautoregressive_ordering_loss(logits, target)
     gradient, = torch.autograd.grad(loss, preference)
-    return {"loss": loss.item(), "uniform_baseline": 2 * math.log(4),
+    return {"loss": loss.item(), "uniform_baseline": math.lgamma(5) / 4 + math.log(4),
+            "objective": "gt_prefix_masked_row_ce_plus_column_ce",
             "tied_panel_preference_gradient_norm": gradient.norm().item(),
             "limit": "Exactly tied positions are an analytical limiting case, not a claim that saved parameters are identical."}
 
