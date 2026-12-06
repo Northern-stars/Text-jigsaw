@@ -19,6 +19,42 @@ Files named `test_*` are regression tests, not model evaluation entry points.
 Old per-model comic ordering train/test launchers and their configs have been
 removed; their model architectures remain available.
 
+## MangaZero Chapter-Context SFT
+
+`train_qwen_vl_chapter_context.py` fine-tunes Qwen2.5-VL-7B-Instruct on the
+3,000 training and 100 validation questions in
+`Mangazero/output/chapter_context_4panel_distill`. The PNG and the dataset's
+`prompt.txt` make up the user turn. The native Qwen language model generates
+`{"order":[4,1,3,2]}` with all four displayed labels. SFT computes the loss on
+the assistant JSON and its end token.
+
+Run from the repository root with one visible CUDA GPU. The default uses
+4-bit NF4 QLoRA, an image budget of 512 visual tokens, and gradient accumulation
+over eight examples. The runner was smoke-tested with Transformers 4.57.6,
+PEFT 0.19.1, Accelerate 1.14.0, and bitsandbytes 0.50.2. Use
+`--model-name PATH --local-files-only` for a downloaded base model.
+
+```sh
+python -m Solver.train_qwen_vl_chapter_context --eval-before-training
+```
+
+The command evaluates the base model, trains for three epochs, and evaluates
+generated answers after each epoch. It writes raw predictions, metric history,
+resumable checkpoints and `best_adapter/` to
+`Solver/checkpoints/qwen_vl_7b_chapter_context/`. Validation reports exact
+match, pairwise accuracy, position accuracy and the valid-order rate.
+Invalid answers score zero. The highest validation exact match selects the
+exported adapter.
+
+```sh
+python -m Solver.train_qwen_vl_chapter_context --max-steps 1 --grad-accum-steps 1 --train-limit 2 --validation-limit 2 --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_smoke
+python -m Solver.train_qwen_vl_chapter_context --eval-only --adapter Solver/checkpoints/qwen_vl_7b_chapter_context/best_adapter --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_eval
+```
+
+To resume, pass `--resume-from-checkpoint` with a `checkpoint-*` directory
+from the training run and reuse its data and training settings. The validation
+answer file is used only for local scoring.
+
 ## Puzzle contract
 
 The GT opening panel is placed in input slot **0**, and the GT ending panel in

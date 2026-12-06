@@ -27,3 +27,5 @@ Solver/checkpoints*
 third_party/*
 experiments/*
 /Mangazero/6panel_dataset
+/comix/output
+/Manga109/output
