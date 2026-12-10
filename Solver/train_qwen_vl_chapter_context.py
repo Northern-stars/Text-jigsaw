@@ -5,8 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import torch
 from PIL import Image
@@ -28,6 +33,18 @@ class Puzzle:
 def valid_order(order):
     return (isinstance(order, list) and len(order) == 4
             and all(type(label) is int for label in order) and sorted(order) == [1, 2, 3, 4])
+
+
+def qwen_vision_tower(model):
+    vision_tower = getattr(model, "visual", None)
+    if vision_tower is None:
+        vision_tower = getattr(getattr(model, "model", None), "visual", None)
+    if vision_tower is None:
+        raise AttributeError(
+            "Could not find the Qwen2.5-VL vision tower at model.visual or model.model.visual. "
+            "Check the installed Transformers model structure."
+        )
+    return vision_tower
 
 
 def parse_order(text):
@@ -102,16 +119,25 @@ class PuzzleCollator:
         ]
         answer_ids = self.tokenizer(answers, add_special_tokens=False)["input_ids"]
         sequences, labels, masks = [], [], []
-        for ids, mask, completion in zip(inputs["input_ids"], inputs["attention_mask"], answer_ids):
-            prompt_ids = ids[mask.bool()]
+        prompt_types = inputs.get("mm_token_type_ids")
+        token_types = []
+        for index, (ids, mask, completion) in enumerate(zip(inputs["input_ids"], inputs["attention_mask"], answer_ids)):
+            active = mask.bool()
+            prompt_ids = ids[active]
             # Qwen's assistant turn ends at the tokenizer EOS token.
             answer = ids.new_tensor([*completion, self.tokenizer.eos_token_id])
             sequences.append(torch.cat((prompt_ids, answer)))
             labels.append(torch.cat((torch.full_like(prompt_ids, -100), answer)))
             masks.append(ids.new_ones(prompt_ids.numel() + answer.numel()))
+            if prompt_types is not None:
+                types = prompt_types[index]
+                # The answer and EOS are text tokens. Preserve the prompt's image markers.
+                token_types.append(torch.cat((types[active], types.new_zeros(answer.numel()))))
         inputs["input_ids"] = pad_sequence(sequences, batch_first=True, padding_value=self.tokenizer.pad_token_id)
         inputs["labels"] = pad_sequence(labels, batch_first=True, padding_value=-100)
         inputs["attention_mask"] = pad_sequence(masks, batch_first=True)
+        if prompt_types is not None:
+            inputs["mm_token_type_ids"] = pad_sequence(token_types, batch_first=True, padding_value=0)
         return inputs
 
 
@@ -245,7 +271,7 @@ def load_model(args, device, dtype):
     if args.load_in_4bit:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=False)
         # Keep the large frozen vision and vocabulary weights in the load dtype.
-        model.visual.to(dtype=dtype)
+        qwen_vision_tower(model).to(dtype=dtype)
         model.get_input_embeddings().to(dtype=dtype)
         model.get_output_embeddings().to(dtype=dtype)
     model = get_peft_model(

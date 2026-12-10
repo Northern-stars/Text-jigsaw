@@ -247,6 +247,7 @@ def main() -> None:
                         page_split_x=(float(sample["meta"]["width1"])
                                       if args.page_layout == "spread" else None),
                         sort_panels=args.sort_panels_reading_order,
+                        page_rtl=False,
                     )
                 except ReadingOrderError:
                     skipped_reading_order_pages += 1
@@ -313,6 +314,7 @@ def main() -> None:
             "skipped_reading_order_pages": skipped_reading_order_pages,
             "reading_order_version": READING_ORDER_VERSION,
             "reading_direction": "rtl" if args.reading_order_rtl else "ltr",
+            "page_reading_direction": "ltr" if args.page_layout == "spread" else "single",
             "window_policy": "continuous_source_image",
             "page_layout": args.page_layout,
             "build_arguments": {key: str(value) if isinstance(value, Path) else value

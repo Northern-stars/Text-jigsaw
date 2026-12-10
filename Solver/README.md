@@ -55,6 +55,49 @@ To resume, pass `--resume-from-checkpoint` with a `checkpoint-*` directory
 from the training run and reuse its data and training settings. The validation
 answer file is used only for local scoring.
 
+## MangaZero Pairwise Order and Adjacency
+
+`prepare_qwen_vl_pairwise_data.py` reads the existing chapter-context v2 split,
+MangaZero annotations and OCR cache. It exports four individual panel crops and
+one row of OCR and image paths per puzzle in `pairwise_assets.jsonl`. Train
+references come from `train.jsonl`. Validation and test references come from
+`local/` for scoring.
+
+Every Qwen query receives an English prompt with the chapter synopsis, four
+individual panel images, and each panel's OCR grouped by speech balloon where
+annotations are available. Each of the six queries asks about one panel pair.
+Two classification heads predict precedence and directed adjacency. The decoder
+evaluates all 24 possible orders and chooses the highest weighted sum of log
+probabilities. Validation selects the adjacency score weight by exact match,
+then pairwise accuracy. Test inference restores that weight from the checkpoint.
+
+Run from the repository root with one visible CUDA GPU. Prepare the panel
+crops and OCR sidecar once per dataset before training.
+
+```sh
+python -m Solver.prepare_qwen_vl_pairwise_data
+python -m Solver.train_qwen_vl_pairwise
+```
+
+The defaults use 4-bit NF4 QLoRA, a 128-token image budget per panel, one
+pairwise question per microbatch and gradient accumulation over eight
+questions. Each epoch scores validation and writes an adapter and both heads under
+`Solver/checkpoints/qwen_vl_7b_pairwise_chapter_context/`. For a short
+pipeline run, pass `--train-limit 2 --validation-limit 2 --epochs 1` and a
+separate `--save-dir`. For local model weights, pass
+`--model-name /path/to/Qwen2.5-VL-7B-Instruct --local-files-only`.
+
+Evaluate the selected adapter on the held-out test split:
+
+```sh
+python -m Solver.infer_qwen_vl_pairwise --adapter Solver/checkpoints/qwen_vl_7b_pairwise_chapter_context/best/adapter --split test
+```
+
+The prediction JSONL and metrics are saved beside the adapter. Use `--no-labels`
+to predict from `test.jsonl`, `pairwise_assets.jsonl`, and the panel crops alone.
+For a task with a supplied opening panel, `--given-start LABEL` constrains the
+decoder to that label. Pass `--model-name` if the saved base model path has moved.
+
 ## Puzzle contract
 
 The GT opening panel is placed in input slot **0**, and the GT ending panel in

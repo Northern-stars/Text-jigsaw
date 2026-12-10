@@ -13,10 +13,32 @@ from unittest.mock import patch
 from PIL import Image
 
 from Mangazero import build_dataset
+from Mangazero.build_chapter_context_distill import four_panel_windows
 from Manga109.reading_order_utils import ReadingOrderError, sort_bboxes_reading_order
 
 
 class MangaZeroPageOrderTests(unittest.TestCase):
+    def test_chapter_context_cross_page_windows_are_continuous_and_use_url_order(self):
+        boxes = [[110, 60, 150, 100], [0, 0, 40, 40],
+                 [160, 0, 200, 40], [50, 60, 90, 100],
+                 [160, 60, 200, 100], [50, 0, 90, 40],
+                 [110, 0, 150, 40], [0, 60, 40, 100]]
+        annotation = {"frames": [{"bbox": box} for box in boxes], "meta": {
+            "width1": 100, "url1": "https://example.com/chapter/x5-a.jpg",
+            "url2": "https://example.com/chapter/x6-b.jpg",
+        }}
+        expected = [5, 1, 3, 7, 2, 6, 4, 0]
+        windows = four_panel_windows(annotation, include_cross_page=True)
+        self.assertEqual([window["indices"] for window in windows],
+                         [expected[start:start + 4] for start in range(5)])
+        self.assertEqual(sum(window["side"] == "cross_page" for window in windows), 3)
+        self.assertEqual(len(four_panel_windows(annotation)), 2)
+        for url in ("https://example.com/chapter/x8-b.jpg", "https://example.com/other/x6-b.jpg"):
+            annotation["meta"]["url2"] = url
+            safe = four_panel_windows(annotation, include_cross_page=True)
+            self.assertEqual(len(safe), 2)
+            self.assertTrue(all(window["side"] != "cross_page" for window in safe))
+
     def test_page_direction_is_independent_and_legacy_defaults_are_preserved(self):
         items = [{"id": i, "bbox": box} for i, box in enumerate(
             [[0, 0, 40, 50], [50, 0, 90, 50], [110, 0, 150, 50], [160, 0, 200, 50]])]
