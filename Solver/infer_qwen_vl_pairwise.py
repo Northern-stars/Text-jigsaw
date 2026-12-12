@@ -45,7 +45,7 @@ def main(argv=None):
     device, dtype = select_device(args.cpu)
     puzzles = load_split(args.dataset_dir, args.split, include_answers=not args.no_labels)
     model, processor = load_scoring_model(args, device, dtype, training=False)
-    scores = collect_scores(model, processor, puzzles, args.batch_size)
+    scores = collect_scores(model, processor, puzzles, args.batch_size, dtype=dtype)
     predictions = decode_predictions(scores, args.given_start)
     output_path = args.output or args.adapter.parent / f"{args.split}_predictions.jsonl"
     write_predictions(output_path, predictions)

@@ -158,12 +158,17 @@ class PairwiseProcessor:
         return inputs, targets
 
 
-def next_token_logits(model, inputs):
+def next_token_logits(model, inputs, *, dtype: torch.dtype):
     # Left padding places the last assistant-prefix token at the same index in every row.
-    return model(**inputs, use_cache=False, logits_to_keep=1).logits[:, -1].float()
+    device_type = inputs["input_ids"].device.type
+    # QLoRA can leave FP32 hidden states feeding the BF16/FP16 vocabulary projection.
+    mixed_precision = device_type == "cuda" and dtype in (torch.bfloat16, torch.float16)
+    with torch.autocast(device_type, dtype=dtype, enabled=mixed_precision):
+        logits = model(**inputs, use_cache=False, logits_to_keep=1).logits
+    return logits[:, -1].float()
 
 
 @torch.inference_mode()
-def score_pair_batch(model, collator, examples):
+def score_pair_batch(model, collator, examples, *, dtype: torch.dtype):
     inputs = collator.encode(examples).to(next(model.parameters()).device)
-    return next_token_logits(model, inputs)[:, collator.answer_ids].cpu()
+    return next_token_logits(model, inputs, dtype=dtype)[:, collator.answer_ids].cpu()

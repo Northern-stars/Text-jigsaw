@@ -176,7 +176,7 @@ def load_scoring_model(args, device: torch.device, dtype: torch.dtype, *, traini
 
 
 @torch.inference_mode()
-def collect_scores(model, processor, puzzles, batch_size):
+def collect_scores(model, processor, puzzles, batch_size, *, dtype: torch.dtype):
     collator = PairwiseProcessor(processor)
     by_puzzle = {puzzle.puzzle_id: {} for puzzle in puzzles}
     examples = [(puzzle, pair) for puzzle in puzzles for pair in PANEL_PAIRS]
@@ -185,7 +185,7 @@ def collect_scores(model, processor, puzzles, batch_size):
     try:
         for start in tqdm(range(0, len(examples), batch_size), desc="Scoring panel pairs", leave=False):
             batch = examples[start:start + batch_size]
-            logits = score_pair_batch(model, collator, batch)
+            logits = score_pair_batch(model, collator, batch, dtype=dtype)
             for (puzzle, pair), pair_logits in zip(batch, logits):
                 by_puzzle[puzzle.puzzle_id][pair] = pair_logits
     finally:
@@ -325,7 +325,8 @@ def main(argv=None):
         for step, (batch, targets) in enumerate(progress):
             batch = batch.to(device)
             # One GT assistant answer token per prompt. Cross entropy uses the full vocabulary.
-            loss = torch.nn.functional.cross_entropy(next_token_logits(model, batch), targets.to(device))
+            logits = next_token_logits(model, batch, dtype=dtype)
+            loss = torch.nn.functional.cross_entropy(logits, targets.to(device))
             window_start = (step // args.grad_accum_steps) * accumulation_size
             window_size = min(accumulation_size, len(train_examples) - window_start)
             scaled_loss = loss * (len(targets) / window_size)
@@ -338,7 +339,7 @@ def main(argv=None):
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)
                 progress.set_postfix(loss=f"{float(loss.detach()):.4f}")
-        scores = collect_scores(model, processor, validation_puzzles, args.batch_size)
+        scores = collect_scores(model, processor, validation_puzzles, args.batch_size, dtype=dtype)
         predictions = decode_predictions(scores)
         metrics = prediction_metrics(validation_puzzles, predictions, scores)
         prediction_path = args.save_dir / f"validation_predictions_epoch_{epoch:02d}.jsonl"

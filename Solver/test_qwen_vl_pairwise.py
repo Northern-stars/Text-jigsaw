@@ -100,7 +100,7 @@ class PairwiseOrderingTests(unittest.TestCase):
 
         model = FakeLM()
         batch = {"input_ids": torch.tensor([[0, 2, 3], [4, 5, 6]])}
-        logits = next_token_logits(model, batch)
+        logits = next_token_logits(model, batch, dtype=torch.float32)
         torch.nn.functional.cross_entropy(logits, torch.tensor([7, 7])).backward()
         self.assertLess(model.weight.grad[7], 0)
         self.assertGreater(model.weight.grad[9], 0)  # even vocabulary outside A/B/C/D participates
@@ -108,8 +108,43 @@ class PairwiseOrderingTests(unittest.TestCase):
             model.weight[7] = 3
         collator = Mock(answer_ids=[2, 7, 4, 1])
         collator.encode.return_value.to.return_value = batch
-        scores = score_pair_batch(model, collator, [None, None])
+        scores = score_pair_batch(model, collator, [None, None], dtype=torch.float32)
         self.assertEqual(scores.argmax(dim=-1).tolist(), [1, 1])
+
+    @unittest.skipUnless(torch.cuda.is_available(), "requires CUDA autocast")
+    def test_cuda_forward_handles_fp32_hidden_states_and_low_precision_lm_head(self):
+        class MixedDtypeLM(nn.Module):
+            def __init__(self, dtype):
+                super().__init__()
+                self.embedding = nn.Embedding(8, 4, device="cuda", dtype=torch.float32)
+                self.lm_head = nn.Linear(4, 8, device="cuda", dtype=dtype).requires_grad_(False)
+
+            def forward(self, input_ids, use_cache, logits_to_keep):
+                hidden = self.embedding(input_ids[:, -logits_to_keep:])
+                return SimpleNamespace(logits=self.lm_head(hidden))
+
+        dtypes = [torch.float16]
+        if torch.cuda.is_bf16_supported():
+            dtypes.append(torch.bfloat16)
+        batch = {"input_ids": torch.tensor([[1, 2], [3, 4]], device="cuda")}
+        targets = torch.tensor([3, 1], device="cuda")
+        for dtype in dtypes:
+            with self.subTest(dtype=dtype):
+                model = MixedDtypeLM(dtype)
+                with self.assertRaisesRegex(RuntimeError, "same dtype|expected scalar type"):
+                    model(**batch, use_cache=False, logits_to_keep=1)
+
+                logits = next_token_logits(model, batch, dtype=dtype)
+                self.assertEqual(logits.dtype, torch.float32)
+                torch.nn.functional.cross_entropy(logits, targets).backward()
+                gradient = model.embedding.weight.grad
+                self.assertTrue(torch.isfinite(gradient).all())
+                self.assertGreater(gradient.abs().sum().item(), 0)
+
+                collator = Mock(answer_ids=[2, 3, 4, 5])
+                collator.encode.return_value.to.return_value = batch
+                scores = score_pair_batch(model, collator, [None, None], dtype=dtype)
+                torch.testing.assert_close(scores, logits.detach().cpu()[:, collator.answer_ids])
 
 
 if __name__ == "__main__":
