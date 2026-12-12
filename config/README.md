@@ -1,25 +1,21 @@
 # CLI configuration
 
-Each command-line entry point reads defaults from the matching JSON file under
-this directory. For example, `Solver/train_rl.py` reads
+Entry points that use [`parse_args_with_config`](cli.py) read defaults from the
+matching JSON file under this directory. For example, `Solver/train_rl.py` reads
 `config/Solver/train_rl.json`. Values in the JSON object's `defaults` mapping
 use argparse destination names such as `batch_size`.
 
 Command-line options override configured defaults. Use `--config PATH` to load
-a different JSON file. A required option can be supplied by the config; leave
-it required on the command line when its configured value is `null`.
+a different JSON file. The selected file replaces the default JSON file. Fields
+omitted from the selected file keep their argparse defaults. A non-null value
+can satisfy a required option. A required option whose configured value is
+`null` still needs a command-line value.
 
-Training scripts save the resolved arguments to `startup_config.json` in the
-checkpoint directory whenever they write a checkpoint. The snapshot records
-the selected config file and original command line as well as the effective
-argument values.
+Entry points that call `save_startup_config` write a `startup_config.json`
+snapshot with the config path, original command line, and effective arguments.
+The unified trainer places it in the run directory. RQ2 and the first-panel
+classifier place it under the run's `checkpoints/` directory.
 
-Run the interactive panel ordering benchmark with
-`python Solver/human_benchmark.py --dataset-dir <ordering-dataset>`. It uses
-the shared panel-ordering dataset reader and shows the correct first panel as
-`Panel 1 (given start)` on its own row. Only the remaining panels are shuffled.
-Enter their IDs in reading order, such as `3 2 4 6 5` for a six-panel puzzle;
-do not include Panel 1. Set `--output-dir` to save the shown sheets for later
-review. Optional `--results-path` JSONL records identify the task as
-`order_remaining_given_first`, with `given_display_order: [1]`; both `answer`
-and `reference_display_order` contain only the remaining panel IDs.
+The Pairwise and Fast–Slow entry points use their own argparse options.
+See [Solver configuration and examples](../Solver/README.md#train-and-test)
+and the [human benchmark modes](../Solver/README.md#human-benchmark).

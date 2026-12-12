@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import itertools
-import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
 import torch
 from PIL import Image
-from torch import Tensor, nn
 
 
 PANEL_COUNT = 4
@@ -46,8 +44,9 @@ def pairwise_prompt(
     ]
     for label, (panel, ocr) in enumerate(zip(panels, panel_ocr), start=1):
         ocr_text = ocr.strip().replace(" || ", "\n") or "[No text detected]"
+        role = " (target X)" if label == left else " (target Y)" if label == right else ""
         content.extend([
-            {"type": "text", "text": f"\nPanel {label}"},
+            {"type": "text", "text": f"\nPanel {label}{role}"},
             {"type": "image", "image": panel},
             {"type": "text", "text": f"\nOCR for Panel {label} (Manga reading order)\n{ocr_text}\n"},
         ])
@@ -55,9 +54,10 @@ def pairwise_prompt(
         "type": "text",
         "text": (
             f"\nConsider the relation between Panel {left} and Panel {right} in the original reading order.\n"
-            "Which of these two panels is read first?\n"
-            f"Is Panel {left} immediately before Panel {right}, is Panel {right} immediately before "
-            f"Panel {left}, or does at least one of the other panels come between them?"
+            "Output exactly one letter describing X relative to Y.\n"
+            "A = X immediately precedes Y. B = Y immediately precedes X.\n"
+            "C = X precedes Y with at least one panel between them. "
+            "D = Y precedes X with at least one panel between them."
         ),
     })
     return [
@@ -87,36 +87,31 @@ def enumerate_orders(given_start: int | None = None) -> list[tuple[int, ...]]:
             if given_start is None or order[0] == given_start]
 
 
+# The four legal assistant answers jointly encode precedence and adjacency.
+ANSWERS = ("A", "B", "C", "D")
+ANSWER_FORMAT = "pairwise_text_abcd_v1"
+
+
+def answer_index(order: Sequence[int], pair: tuple[int, int]) -> int:
+    before, adjacent = relation_targets(order, pair)
+    return before if adjacent != 2 else 2 + before
+
+
 ORDER_RELATIONS = {
-    order: tuple(relation_targets(order, pair) for pair in PANEL_PAIRS)
+    order: tuple(answer_index(order, pair) for pair in PANEL_PAIRS)
     for order in enumerate_orders()
 }
 
 
-def decode_order(
-    pair_logits: dict[tuple[int, int], tuple[Tensor, Tensor]],
-    adjacency_weight: float = 0.5,
-    given_start: int | None = None,
-) -> tuple[list[int], float]:
-    """Exhaustively find the highest-scoring order among at most 24 candidates."""
-    if set(pair_logits) != set(PANEL_PAIRS):
-        raise ValueError("Expected logits for all six panel pairs")
-    if not math.isfinite(adjacency_weight) or adjacency_weight < 0:
-        raise ValueError("adjacency_weight must be finite and non-negative")
-    before = torch.stack([pair_logits[pair][0] for pair in PANEL_PAIRS]).float()
-    adjacent = torch.stack([pair_logits[pair][1] for pair in PANEL_PAIRS]).float()
-    before = before.log_softmax(dim=-1).tolist()
-    adjacent = adjacent.log_softmax(dim=-1).tolist()
-
-    def score(order):
-        return sum(
-            before[index][precedence] + adjacency_weight * adjacent[index][adjacency]
-            for index, (precedence, adjacency) in enumerate(ORDER_RELATIONS[order])
-        )
-
+def decode_order(pair_scores, given_start=None):
+    if set(pair_scores) != set(PANEL_PAIRS):
+        raise ValueError("Expected text scores for all six pairs")
+    log_probs = torch.stack([pair_scores[pair] for pair in PANEL_PAIRS]).float().log_softmax(-1)
     candidates = enumerate_orders(given_start)
-    best_order = max(candidates, key=score)
-    return list(best_order), score(best_order)
+    indices = torch.tensor([ORDER_RELATIONS[order] for order in candidates], device=log_probs.device)
+    totals = log_probs[torch.arange(len(PANEL_PAIRS), device=log_probs.device), indices].sum(-1)
+    best = int(totals.argmax())
+    return list(candidates[best]), float(totals[best])
 
 
 @dataclass(frozen=True)
@@ -128,31 +123,14 @@ class PairwisePuzzle:
     panel_ocr: tuple[str, ...]
 
 
-class QwenVLPairwiseScorer(nn.Module):
-    """Qwen2.5-VL backbone with small precedence and adjacency classification heads."""
-
-    def __init__(self, backbone: nn.Module, hidden_size: int):
-        super().__init__()
-        self.backbone = backbone
-        self.order_head = nn.Sequential(nn.LayerNorm(hidden_size), nn.Linear(hidden_size, 2))
-        self.adjacency_head = nn.Sequential(nn.LayerNorm(hidden_size), nn.Linear(hidden_size, 3))
-
-    def forward(self, **inputs: Tensor) -> tuple[Tensor, Tensor]:
-        # PEFT injects the adapters into this transformer. Calling it directly
-        # avoids allocating vocabulary logits or retaining every hidden layer.
-        base = self.backbone.get_base_model()
-        hidden = base.model(**inputs, use_cache=False, return_dict=True).last_hidden_state
-        mask = inputs["attention_mask"].to(device=hidden.device, dtype=torch.bool)
-        positions = torch.arange(mask.size(1), device=hidden.device)
-        final_indices = positions.masked_fill(~mask, -1).amax(dim=1)
-        pooled = hidden[torch.arange(hidden.size(0), device=hidden.device), final_indices]
-        pooled = pooled.to(next(self.order_head.parameters()).dtype)
-        return self.order_head(pooled), self.adjacency_head(pooled)
-
-
 class PairwiseProcessor:
     def __init__(self, processor):
         self.processor = processor
+        processor.tokenizer.padding_side = "left"
+        tokens = [processor.tokenizer.encode(text, add_special_tokens=False) for text in ANSWERS]
+        if any(len(ids) != 1 for ids in tokens) or len({ids[0] for ids in tokens}) != len(ANSWERS):
+            raise ValueError("Pairwise SFT requires four distinct single-token text answers A/B/C/D")
+        self.answer_ids = [ids[0] for ids in tokens]
 
     def encode(self, examples):
         texts, images = [], []
@@ -174,44 +152,18 @@ class PairwiseProcessor:
     def __call__(self, examples):
         inputs = self.encode(examples)
         targets = torch.tensor(
-            [relation_targets(puzzle.reference_order, pair) for puzzle, pair in examples],
+            [self.answer_ids[answer_index(puzzle.reference_order, pair)] for puzzle, pair in examples],
             dtype=torch.long,
         )
         return inputs, targets
 
 
-def score_pair_batch(
-    model: QwenVLPairwiseScorer,
-    processor,
-    examples: Sequence[tuple[PairwisePuzzle, tuple[int, int]]],
-) -> list[tuple[Tensor, Tensor]]:
-    inputs = PairwiseProcessor(processor).encode(examples)
-    device = next(model.parameters()).device
-    inputs = {key: value.to(device) if hasattr(value, "to") else value for key, value in inputs.items()}
-    order_logits, adjacency_logits = model(**inputs)
-    return list(zip(order_logits.float().cpu(), adjacency_logits.float().cpu()))
+def next_token_logits(model, inputs):
+    # Left padding places the last assistant-prefix token at the same index in every row.
+    return model(**inputs, use_cache=False, logits_to_keep=1).logits[:, -1].float()
 
 
-def get_hidden_size(model: nn.Module) -> int:
-    config = model.config
-    for value in (
-        getattr(config, "hidden_size", None),
-        getattr(getattr(config, "text_config", None), "hidden_size", None),
-        getattr(getattr(config, "language_config", None), "hidden_size", None),
-    ):
-        if value is not None:
-            return int(value)
-    raise ValueError("Cannot determine the Qwen language-model hidden size")
-
-
-def loss_for_pair_batch(
-    order_logits: Tensor,
-    adjacency_logits: Tensor,
-    order_targets: Tensor,
-    adjacency_targets: Tensor,
-    adjacency_loss_weight: float = 0.5,
-) -> Tensor:
-    before_loss = nn.functional.cross_entropy(order_logits.float(), order_targets)
-    adjacency_loss = nn.functional.cross_entropy(adjacency_logits.float(), adjacency_targets)
-    return before_loss + adjacency_loss_weight * adjacency_loss
-
+@torch.inference_mode()
+def score_pair_batch(model, collator, examples):
+    inputs = collator.encode(examples).to(next(model.parameters()).device)
+    return next_token_logits(model, inputs)[:, collator.answer_ids].cpu()

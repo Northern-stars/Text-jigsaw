@@ -1,4 +1,4 @@
-"""Train a Qwen2.5-VL pairwise order and adjacency scorer."""
+"""Fine-tune Qwen2.5-VL to answer four-panel relation questions with text."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import os
 import random
 import sys
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -24,10 +23,10 @@ from Solver.agent.qwen_vl_pairwise_solver import (
     PANEL_PAIRS,
     PairwiseProcessor,
     PairwisePuzzle,
-    QwenVLPairwiseScorer,
+    ANSWERS,
+    ANSWER_FORMAT,
     decode_order,
-    get_hidden_size,
-    loss_for_pair_batch,
+    next_token_logits,
     relation_targets,
     score_pair_batch,
 )
@@ -35,7 +34,6 @@ from Solver.data.panel_ordering_dataset import pairwise_accuracy
 
 DEFAULT_DATASET = Path("Mangazero/output/chapter_context_4panel_distill_v2")
 DEFAULT_MODEL = "Qwen/Qwen2.5-VL-7B-Instruct"
-VALIDATION_WEIGHTS = (0.5, 0.0, 0.25, 1.0, 2.0)
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -117,6 +115,9 @@ def load_scoring_model(args, device: torch.device, dtype: torch.dtype, *, traini
     adapter_path = getattr(args, "adapter", None)
     revision = None
     if adapter_path:
+        metadata = json.loads((Path(adapter_path) / "pairwise_config.json").read_text(encoding="utf-8"))
+        if metadata.get("answer_format") != ANSWER_FORMAT:
+            raise ValueError("Expected a text-SFT pairwise adapter. Use the original inference code for dual-head checkpoints.")
         peft_config = PeftConfig.from_pretrained(adapter_path, local_files_only=args.local_files_only)
         model_name = args.model_name or peft_config.base_model_name_or_path
         revision = peft_config.revision
@@ -171,19 +172,12 @@ def load_scoring_model(args, device: torch.device, dtype: torch.dtype, *, traini
         backbone = PeftModel.from_pretrained(backbone, adapter_path, is_trainable=False,
                                              local_files_only=args.local_files_only)
 
-    model = QwenVLPairwiseScorer(backbone, get_hidden_size(backbone))
-    heads_path = Path(adapter_path) / "pairwise_heads.pt" if adapter_path else None
-    if heads_path is not None:
-        state = torch.load(heads_path, map_location="cpu", weights_only=True)
-        model.order_head.load_state_dict(state["order_head"])
-        model.adjacency_head.load_state_dict(state["adjacency_head"])
-    model.order_head.to(device=device)
-    model.adjacency_head.to(device=device)
-    return model, processor
+    return backbone, processor
 
 
 @torch.inference_mode()
 def collect_scores(model, processor, puzzles, batch_size):
+    collator = PairwiseProcessor(processor)
     by_puzzle = {puzzle.puzzle_id: {} for puzzle in puzzles}
     examples = [(puzzle, pair) for puzzle in puzzles for pair in PANEL_PAIRS]
     was_training = model.training
@@ -191,7 +185,7 @@ def collect_scores(model, processor, puzzles, batch_size):
     try:
         for start in tqdm(range(0, len(examples), batch_size), desc="Scoring panel pairs", leave=False):
             batch = examples[start:start + batch_size]
-            logits = score_pair_batch(model, processor, batch)
+            logits = score_pair_batch(model, collator, batch)
             for (puzzle, pair), pair_logits in zip(batch, logits):
                 by_puzzle[puzzle.puzzle_id][pair] = pair_logits
     finally:
@@ -199,15 +193,18 @@ def collect_scores(model, processor, puzzles, batch_size):
     return by_puzzle
 
 
-def decode_predictions(scores, adjacency_weight, given_start=None):
+def decode_predictions(scores, given_start=None):
     predictions = []
     for puzzle_id, pair_logits in scores.items():
-        order, score = decode_order(pair_logits, adjacency_weight, given_start)
+        order, score = decode_order(pair_logits, given_start)
         predictions.append({
             "puzzle_id": puzzle_id, "order": order, "score": score,
-            "pair_logits": {
-                f"{left}_{right}": {"order": before.tolist(), "adjacency": adjacent.tolist()}
-                for (left, right), (before, adjacent) in pair_logits.items()
+            "pairs": {
+                f"{left}_{right}": {
+                    "answer": ANSWERS[int(values.argmax())],
+                    "answer_probabilities": dict(zip(ANSWERS, values.softmax(-1).tolist())),
+                }
+                for (left, right), values in pair_logits.items()
             },
         })
     return predictions
@@ -223,10 +220,11 @@ def prediction_metrics(puzzles, predictions, scores):
         positions += sum(pred == true for pred, true in zip(order, target))
         decoded_pairs += pairwise_accuracy(order, target)
         decoded_edges += len(set(zip(order, order[1:])) & set(zip(target, target[1:])))
-        for pair, (before, adjacent) in scores[puzzle_id].items():
+        for pair, values in scores[puzzle_id].items():
             before_target, adjacent_target = relation_targets(target, pair)
-            raw_pairs += before.argmax().item() == before_target
-            raw_adjacency += adjacent.argmax().item() == adjacent_target
+            answer = int(values.argmax())
+            raw_pairs += answer % 2 == before_target
+            raw_adjacency += (answer if answer < 2 else 2) == adjacent_target
     count = len(puzzles)
     return {
         "exact_match": exact / count,
@@ -234,8 +232,8 @@ def prediction_metrics(puzzles, predictions, scores):
         "position_accuracy": positions / (count * PANEL_COUNT),
         # Each predicted and reference permutation has exactly three directed edges.
         "directed_adjacency_f1": decoded_edges / (count * (PANEL_COUNT - 1)),
-        "precedence_head_accuracy": raw_pairs / (count * len(PANEL_PAIRS)),
-        "adjacency_head_accuracy": raw_adjacency / (count * len(PANEL_PAIRS)),
+        "answer_precedence_accuracy": raw_pairs / (count * len(PANEL_PAIRS)),
+        "answer_adjacency_accuracy": raw_adjacency / (count * len(PANEL_PAIRS)),
     }
 
 
@@ -249,14 +247,10 @@ def write_predictions(path, predictions):
 def save_checkpoint(model, processor, output_dir: Path, args, metrics: dict[str, float]):
     output_dir.mkdir(parents=True, exist_ok=True)
     adapter_dir = output_dir / "adapter"
-    model.backbone.save_pretrained(adapter_dir)
+    model.save_pretrained(adapter_dir)
     processor.save_pretrained(adapter_dir)
-    torch.save({
-        "order_head": model.order_head.state_dict(),
-        "adjacency_head": model.adjacency_head.state_dict(),
-    }, adapter_dir / "pairwise_heads.pt")
     (adapter_dir / "pairwise_config.json").write_text(json.dumps({
-        "adjacency_score_weight": metrics["adjacency_score_weight"],
+        "answer_format": ANSWER_FORMAT,
     }, indent=2) + "\n", encoding="utf-8")
     (output_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     (output_dir / "training_args.json").write_text(
@@ -268,7 +262,7 @@ def save_checkpoint(model, processor, output_dir: Path, args, metrics: dict[str,
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-dir", type=Path, default=DEFAULT_DATASET)
-    parser.add_argument("--save-dir", type=Path, default=Path("Solver/checkpoints/qwen_vl_7b_pairwise_chapter_context"))
+    parser.add_argument("--save-dir", type=Path, default=Path("Solver/checkpoints/qwen_vl_7b_pairwise_text_sft"))
     parser.add_argument("--model-name", default=DEFAULT_MODEL)
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--load-in-4bit", action=argparse.BooleanOptionalAction, default=True)
@@ -279,8 +273,6 @@ def parse_args(argv=None):
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--lora-rank", type=int, default=16)
     parser.add_argument("--max-image-tokens", type=int, default=128)
-    parser.add_argument("--adjacency-loss-weight", type=float, default=0.5)
-    parser.add_argument("--adjacency-score-weight", type=float, help="Fix the weight instead of tuning on validation")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--train-limit", type=int)
     parser.add_argument("--validation-limit", type=int)
@@ -291,9 +283,6 @@ def parse_args(argv=None):
                 args.lora_rank, args.max_image_tokens, args.train_limit, args.validation_limit)
     if any(value is not None and (value <= 0 or not math.isfinite(value)) for value in positive):
         parser.error("Training settings and sample limits must be positive")
-    if any(value is not None and (value < 0 or not math.isfinite(value))
-           for value in (args.adjacency_loss_weight, args.adjacency_score_weight)):
-        parser.error("Adjacency weights must be finite and non-negative")
     return args
 
 
@@ -326,7 +315,6 @@ def main(argv=None):
     scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
     accumulation_size = args.grad_accum_steps * args.batch_size
     best = (-1.0, -1.0)
-    weights = VALIDATION_WEIGHTS if args.adjacency_score_weight is None else (args.adjacency_score_weight,)
     args.save_dir.mkdir(parents=True, exist_ok=True)
 
     for epoch in range(1, args.epochs + 1):
@@ -335,11 +323,9 @@ def main(argv=None):
         loss_total = 0.0
         progress = tqdm(train_loader, desc=f"Training epoch {epoch}/{args.epochs}")
         for step, (batch, targets) in enumerate(progress):
-            order_targets, adjacency_targets = targets.to(device).unbind(dim=1)
             batch = batch.to(device)
-            order_logits, adjacency_logits = model(**batch)
-            loss = loss_for_pair_batch(order_logits, adjacency_logits, order_targets, adjacency_targets,
-                                       args.adjacency_loss_weight)
+            # One GT assistant answer token per prompt. Cross entropy uses the full vocabulary.
+            loss = torch.nn.functional.cross_entropy(next_token_logits(model, batch), targets.to(device))
             window_start = (step // args.grad_accum_steps) * accumulation_size
             window_size = min(accumulation_size, len(train_examples) - window_start)
             scaled_loss = loss * (len(targets) / window_size)
@@ -353,19 +339,11 @@ def main(argv=None):
                 optimizer.zero_grad(set_to_none=True)
                 progress.set_postfix(loss=f"{float(loss.detach()):.4f}")
         scores = collect_scores(model, processor, validation_puzzles, args.batch_size)
-        candidates = []
-        for weight in weights:
-            predictions = decode_predictions(scores, weight)
-            metrics = prediction_metrics(validation_puzzles, predictions, scores)
-            candidates.append((weight, metrics, predictions))
-        weight, metrics, predictions = max(
-            candidates, key=lambda candidate: (candidate[1]["exact_match"], candidate[1]["pairwise_accuracy"])
-        )
+        predictions = decode_predictions(scores)
+        metrics = prediction_metrics(validation_puzzles, predictions, scores)
         prediction_path = args.save_dir / f"validation_predictions_epoch_{epoch:02d}.jsonl"
         write_predictions(prediction_path, predictions)
-        summary = [{"weight": candidate[0], **candidate[1]} for candidate in candidates]
-        metrics = {**metrics, "epoch": epoch, "adjacency_score_weight": weight,
-                   "train_loss": loss_total / len(train_examples), "weight_sweep": summary}
+        metrics.update(epoch=epoch, train_loss=loss_total / len(train_examples))
         print(json.dumps(metrics, ensure_ascii=False))
         epoch_dir = args.save_dir / f"epoch_{epoch:02d}"
         save_checkpoint(model, processor, epoch_dir, args, metrics)

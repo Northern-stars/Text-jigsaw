@@ -27,10 +27,16 @@ python -m experiment.first_panel_classifier.train `
 ```
 
 The default configuration is
-`config/experiment/first_panel_classifier/train.json`; command-line values
-override it. A run creates `config.json`, `run.log`, `metrics.jsonl`, and
-atomic checkpoints under `experiments/first_panel_classifier/<run-id>/`.
-Use `--resume path\to\checkpoints\epoch_0001.pt` to restore optimizer state,
+[`config/experiment/first_panel_classifier/train.json`](../../config/experiment/first_panel_classifier/train.json).
+Command-line values override it. A run creates `config.json`, `run.log`,
+`metrics.jsonl`, and a `checkpoints/` directory under
+`experiments/first_panel_classifier/<run-id>/`. By default the run ID uses
+the model name and seed. The runner saves periodic epoch checkpoints,
+`best.pt` when validation accuracy improves, and `last.pt`. The final
+test metric uses the final model state.
+
+Resume an interrupted run using its original arguments plus
+`--resume path\to\checkpoints\epoch_0001.pt`. This restores optimizer state,
 random states, and trainable weights. `--grad-accum-steps` controls the number
 of micro-batches per optimizer update.
 

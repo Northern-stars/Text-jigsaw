@@ -16,7 +16,10 @@ from Solver.agent.qwen_vl_pairwise_solver import (
     PANEL_PAIRS,
     PairwiseProcessor,
     PairwisePuzzle,
-    QwenVLPairwiseScorer,
+    ANSWERS,
+    answer_index,
+    next_token_logits,
+    score_pair_batch,
     decode_order,
     enumerate_orders,
     pairwise_prompt,
@@ -33,29 +36,28 @@ class PairwiseOrderingTests(unittest.TestCase):
         self.assertEqual(relation_targets(order, (1, 4)), (0, 0))
 
     def test_decoder_finds_order_that_maximizes_all_pair_scores(self):
-        target = (3, 1, 4, 2)
-        scores = {}
-        for pair in PANEL_PAIRS:
-            before, adjacent = relation_targets(target, pair)
-            order_logits = torch.tensor([-5.0, -5.0])
-            adjacency_logits = torch.tensor([-5.0, -5.0, -5.0])
-            order_logits[before] = 5
-            adjacency_logits[adjacent] = 5
-            scores[pair] = order_logits, adjacency_logits
-        predicted, score = decode_order(scores)
-        self.assertEqual(predicted, list(target))
-        self.assertLess(score, 0.0)
+        for target in enumerate_orders():
+            scores = {}
+            for pair in PANEL_PAIRS:
+                values = torch.full((4,), -5.0)
+                values[answer_index(target, pair)] = 5.0
+                scores[pair] = values
+            predicted, score = decode_order(scores)
+            self.assertEqual(predicted, list(target))
+            self.assertLess(score, 0.0)
+            constrained, _ = decode_order(scores, given_start=3)
+            self.assertEqual(constrained[0], 3)
         self.assertEqual(len(enumerate_orders(3)), 6)
-        constrained, _ = decode_order(scores, given_start=3)
-        self.assertEqual(constrained[0], 3)
 
     def test_prompt_is_english_and_contains_each_ocr(self):
         panels = [Image.new("RGB", (8, 8), (index * 30, 0, 0)) for index in range(4)]
         messages = pairwise_prompt("The characters enter the station.", panels,
                                    ["dialog one", "dialog two", "dialog three || next balloon", "dialog four"], (1, 4))
         prompt = messages[1]["content"]
-        self.assertIn("Which of these two panels is read first?", prompt[-1]["text"])
-        self.assertIn("immediately before", prompt[-1]["text"])
+        self.assertIn("exactly one letter", prompt[-1]["text"])
+        self.assertEqual([b["text"].strip() for b in prompt if "target" in b.get("text", "")],
+                         ["Panel 1 (target X)", "Panel 4 (target Y)"])
+        self.assertIn("immediately precedes", prompt[-1]["text"])
         self.assertIn("OCR for Panel 3 (Manga reading order)\ndialog three\nnext balloon", "\n".join(
             block.get("text", "") for block in prompt
         ))
@@ -70,43 +72,45 @@ class PairwiseOrderingTests(unittest.TestCase):
                 paths.append(path)
             puzzle = PairwisePuzzle("p1", "Chapter.", (1, 2, 3, 4), tuple(paths), ("a", "b", "c", "d"))
             processor = Mock()
+            processor.tokenizer.encode.side_effect = lambda text, **_: [ord(text)]
             processor.apply_chat_template.side_effect = lambda messages, **_: str(messages)
             processor.side_effect = lambda **kwargs: {
                 "input_ids": torch.ones(len(kwargs["text"]), 5, dtype=torch.long),
                 "attention_mask": torch.ones(len(kwargs["text"]), 5, dtype=torch.long),
                 "num_images": len(kwargs["images"]),
             }
-            batch, targets = PairwiseProcessor(processor)([(puzzle, (1, 2))])
-            self.assertEqual(batch["num_images"], 4)
-            self.assertEqual(targets.tolist(), [[0, 0]])
+            examples = [(puzzle, pair) for pair in PANEL_PAIRS]
+            batch, targets = PairwiseProcessor(processor)(examples)
+            self.assertEqual(processor.tokenizer.padding_side, "left")
+            self.assertEqual(batch["num_images"], 24)
+            self.assertEqual(targets.tolist(), list(map(ord, "ACCACA")))
+            reverse = (4, 3, 2, 1)
+            self.assertEqual([ANSWERS[answer_index(reverse, pair)] for pair in PANEL_PAIRS],
+                             list("BDDBDB"))
 
-    def test_qwen_hidden_state_is_pooled_at_last_unmasked_token(self):
-        class FakeVL(nn.Module):
+    def test_training_uses_vocab_and_inference_reads_same_four_tokens(self):
+        class FakeLM(nn.Module):
             def __init__(self):
                 super().__init__()
-                self.config = SimpleNamespace(hidden_size=3)
-                self.model = FakeText()
+                self.weight = nn.Parameter(torch.zeros(10))
 
-            def get_base_model(self):
-                return self
+            def forward(self, input_ids, use_cache, logits_to_keep):
+                assert logits_to_keep == 1 and not use_cache
+                return SimpleNamespace(logits=self.weight.expand(len(input_ids), 1, -1))
 
-        class FakeText(nn.Module):
-            def forward(self, **inputs):
-                values = inputs["input_ids"].unsqueeze(-1).expand(-1, -1, 3).float()
-                return SimpleNamespace(last_hidden_state=values)
-
-        model = QwenVLPairwiseScorer(FakeVL(), 3)
-        pooled = []
-        model.order_head[0].register_forward_pre_hook(lambda _module, args: pooled.append(args[0].detach().clone()))
-        order, adjacency = model(
-            input_ids=torch.tensor([[1, 2, 0], [3, 4, 5]]),
-            attention_mask=torch.tensor([[1, 1, 0], [1, 1, 1]]),
-        )
-        self.assertEqual(pooled[0].tolist(), [[2, 2, 2], [5, 5, 5]])
-        self.assertEqual(order.shape, (2, 2))
-        self.assertEqual(adjacency.shape, (2, 3))
+        model = FakeLM()
+        batch = {"input_ids": torch.tensor([[0, 2, 3], [4, 5, 6]])}
+        logits = next_token_logits(model, batch)
+        torch.nn.functional.cross_entropy(logits, torch.tensor([7, 7])).backward()
+        self.assertLess(model.weight.grad[7], 0)
+        self.assertGreater(model.weight.grad[9], 0)  # even vocabulary outside A/B/C/D participates
+        with torch.no_grad():
+            model.weight[7] = 3
+        collator = Mock(answer_ids=[2, 7, 4, 1])
+        collator.encode.return_value.to.return_value = batch
+        scores = score_pair_batch(model, collator, [None, None])
+        self.assertEqual(scores.argmax(dim=-1).tolist(), [1, 1])
 
 
 if __name__ == "__main__":
     unittest.main()
-

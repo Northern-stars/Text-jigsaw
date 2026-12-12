@@ -15,16 +15,17 @@ model-specific losses or decoding algorithms.
 - `utils.py`: compatibility helpers used by research experiments.
 
 The separate `train_rl.py` implements the spatial text-jigsaw DQN task.
-Files named `test_*` are regression tests, not model evaluation entry points.
-Old per-model comic ordering train/test launchers and their configs have been
-removed; their model architectures remain available.
+Files named `test_*` are regression tests. The chapter-context SFT, Pairwise,
+and [Fast–Slow](fast_slow/README.md) four-panel experiments have their own
+entry points and order all four panels by default.
 
 ## MangaZero Chapter-Context SFT
 
-`train_qwen_vl_chapter_context.py` fine-tunes Qwen2.5-VL-7B-Instruct on the
-3,000 training and 100 validation questions in
-`Mangazero/output/chapter_context_4panel_distill`. The PNG and the dataset's
-`prompt.txt` make up the user turn. The native Qwen language model generates
+`train_qwen_vl_chapter_context.py` fine-tunes Qwen2.5-VL-7B-Instruct on
+`train.jsonl` and `validation.jsonl`. The default path is
+`Mangazero/output/chapter_context_4panel_distill`. Pass `--dataset-dir` to
+train on v2. See the [dataset build instructions](../Data/README_chapter_context.md#mangazero-v2).
+The PNG and the dataset's `prompt.txt` make up the user turn. Qwen generates
 `{"order":[4,1,3,2]}` with all four displayed labels. SFT computes the loss on
 the assistant JSON and its end token.
 
@@ -35,7 +36,7 @@ PEFT 0.19.1, Accelerate 1.14.0, and bitsandbytes 0.50.2. Use
 `--model-name PATH --local-files-only` for a downloaded base model.
 
 ```sh
-python -m Solver.train_qwen_vl_chapter_context --eval-before-training
+python -m Solver.train_qwen_vl_chapter_context --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 --eval-before-training
 ```
 
 The command evaluates the base model, trains for three epochs, and evaluates
@@ -47,8 +48,8 @@ Invalid answers score zero. The highest validation exact match selects the
 exported adapter.
 
 ```sh
-python -m Solver.train_qwen_vl_chapter_context --max-steps 1 --grad-accum-steps 1 --train-limit 2 --validation-limit 2 --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_smoke
-python -m Solver.train_qwen_vl_chapter_context --eval-only --adapter Solver/checkpoints/qwen_vl_7b_chapter_context/best_adapter --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_eval
+python -m Solver.train_qwen_vl_chapter_context --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 --max-steps 1 --grad-accum-steps 1 --train-limit 2 --validation-limit 2 --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_smoke
+python -m Solver.train_qwen_vl_chapter_context --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 --eval-only --adapter Solver/checkpoints/qwen_vl_7b_chapter_context/best_adapter --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_eval
 ```
 
 To resume, pass `--resume-from-checkpoint` with a `checkpoint-*` directory
@@ -58,7 +59,8 @@ answer file is used only for local scoring.
 ## MangaZero Pairwise Order and Adjacency
 
 `prepare_qwen_vl_pairwise_data.py` reads the existing chapter-context v2 split,
-MangaZero annotations and OCR cache. It exports four individual panel crops and
+MangaZero annotations and OCR cache. The default dataset is
+`Mangazero/output/chapter_context_4panel_distill_v2`. It exports four individual panel crops and
 one row of OCR and image paths per puzzle in `pairwise_assets.jsonl`. Train
 references come from `train.jsonl`. Validation and test references come from
 `local/` for scoring.
@@ -66,10 +68,23 @@ references come from `train.jsonl`. Validation and test references come from
 Every Qwen query receives an English prompt with the chapter synopsis, four
 individual panel images, and each panel's OCR grouped by speech balloon where
 annotations are available. Each of the six queries asks about one panel pair.
-Two classification heads predict precedence and directed adjacency. The decoder
-evaluates all 24 possible orders and chooses the highest weighted sum of log
-probabilities. Validation selects the adjacency score weight by exact match,
-then pairwise accuracy. Test inference restores that weight from the checkpoint.
+The prompt marks the queried panels X and Y beside their images. Qwen's native
+language model predicts one assistant token. The GT reading order determines
+the supervised answer for each pair.
+
+| Answer | Meaning |
+| --- | --- |
+| A | X immediately precedes Y |
+| B | Y immediately precedes X |
+| C | X precedes Y with at least one intervening panel |
+| D | Y precedes X with at least one intervening panel |
+
+SFT uses full-vocabulary next-token cross entropy at the assistant answer
+position. Inference constrains that one text token to A/B/C/D and exports the
+letter and its four-way distribution per pair. The decoder scores each of the
+24 orders by summing the six implied answers' log probabilities. Validation
+selects the epoch by exact match, then pairwise accuracy. This format requires
+a freshly trained text-SFT adapter.
 
 Run from the repository root with one visible CUDA GPU. Prepare the panel
 crops and OCR sidecar once per dataset before training.
@@ -81,8 +96,8 @@ python -m Solver.train_qwen_vl_pairwise
 
 The defaults use 4-bit NF4 QLoRA, a 128-token image budget per panel, one
 pairwise question per microbatch and gradient accumulation over eight
-questions. Each epoch scores validation and writes an adapter and both heads under
-`Solver/checkpoints/qwen_vl_7b_pairwise_chapter_context/`. For a short
+questions. Each epoch scores validation and writes a text-SFT adapter under
+`Solver/checkpoints/qwen_vl_7b_pairwise_text_sft/`. For a short
 pipeline run, pass `--train-limit 2 --validation-limit 2 --epochs 1` and a
 separate `--save-dir`. For local model weights, pass
 `--model-name /path/to/Qwen2.5-VL-7B-Instruct --local-files-only`.
@@ -90,7 +105,7 @@ separate `--save-dir`. For local model weights, pass
 Evaluate the selected adapter on the held-out test split:
 
 ```sh
-python -m Solver.infer_qwen_vl_pairwise --adapter Solver/checkpoints/qwen_vl_7b_pairwise_chapter_context/best/adapter --split test
+python -m Solver.infer_qwen_vl_pairwise --adapter Solver/checkpoints/qwen_vl_7b_pairwise_text_sft/best/adapter --split test
 ```
 
 The prediction JSONL and metrics are saved beside the adapter. Use `--no-labels`
@@ -116,18 +131,36 @@ No dataset regeneration is needed: `load_panel_ordering_splits` enables endpoint
 conditioning by default. The raw dataset reader still defaults to the original
 indices, for first-panel studies. Pass `given_endpoints=True` when constructing
 it directly for ordering. `data/given_start.py` retains compatibility imports for
-first-only studies; the implementations live in `puzzle.py`. The human benchmark
-and the RQ ordering code use the same endpoint contract.
+first-only studies. The standard human benchmark and the RQ ordering code use
+the same endpoint contract.
+
+## Human benchmark
+
+```sh
+python -m Solver.human_benchmark --dataset-dir Data/comix/6panel-ordering --split test --num-questions 20 --output-dir output/human_benchmark --results-path output/human_benchmark/results.jsonl
+```
+
+Enter the displayed IDs of the middle panels in reading order. For six
+panels, an example answer is `3 2 5 4`. The numbered endpoints are 1 and 6.
+The JSONL uses task `order_middle_given_first_last` and records these fixed
+IDs in `given_display_order`. Its `answer` and `reference_display_order`
+contain the middle IDs.
+
+Pass `--chapter-context-questions PATH` to run the four-panel variant.
+Each question row needs `sequence_id`, `chapter_id`, `chapter_summary`, and
+`displayed_input_indices` (a permutation of `0..3`). The IDs must match
+four-panel samples in the selected dataset split. The participant orders all
+four displayed panels, and the output task is `order_all_given_chapter_context`.
 
 ## Inspect ordering labels
 
 Export an offline HTML review of the data/label pipeline (no model or GPU needed):
 
 ```sh
-python Solver/audit_ordering_dataset.py --dataset-dir Data/Mangazero/6panel_ordering_dataset_stride3 --split train --num-samples 20 --seed 42 --output-dir output/mangazero_audit
+python Solver/audit_ordering_dataset.py --dataset-dir Data/comix/6panel-ordering --split train --num-samples 20 --seed 42 --output-dir output/comix_audit
 ```
 
-Open `output/mangazero_audit/audit.html` in a browser. Each question shows the
+Open `output/comix_audit/audit.html` in a browser. Each question shows the
 given START/END, shuffled input and GT reading order, with dialogue, original
 text, translations and descriptions when present. The images are exported from
 the actual dataset tensors, at the same 224×224 default used by training.
@@ -173,6 +206,15 @@ images through shuffling.
 | `qwen_vl` | Qwen2.5-VL generates middle ordering as text |
 | `qwen_vl_vector_expert` | vector-conditioned experts on an endpoint-trained Qwen pointer checkpoint |
 
+Made2Order loads `third_party/made2order/model.py` at runtime. Set up the
+upstream checkout and install `einops` before selecting this solver.
+
+```sh
+git clone https://github.com/charigyang/made2order.git third_party/made2order
+python -m pip install einops
+python -m Solver.smoke_made2order --dataset-dir Mangazero/ordering_dataset --max-samples 16 --steps 2 --device cpu
+```
+
 ## Train and test
 
 The entry points automatically load
@@ -188,19 +230,18 @@ to select a different config file.
 | `panel_count` | 6, including both given endpoints | restored from checkpoint |
 | `dataset_dir` | required via CLI or config | required via CLI or config |
 | `checkpoint` | use `resume` to continue training | required via CLI or config |
-| `epochs` / `grad_accum_steps` | 3 / 8 | not applicable |
-| `batch_size` / `num_workers` | 1 / 0 | 1 / 0 |
+| `epochs` / `grad_accum_steps` | 10 / 8 | not applicable |
+| `batch_size` / `num_workers` | 4 / 0 | 1 / 0 |
 | `image_width` / `image_height` | 224 / 224 | restored from checkpoint |
 | `lr_backbone` / `lr_decoder` | 0.0001 / 0.001 | not applicable |
 | `grad_clip_norm` / `weight_decay` | 1.0 / 0.0 | not applicable |
 | `device` / `seed` | auto CUDA/CPU / 42 | auto CUDA/CPU / 42 |
-| `save_dir` / `save_every` | `Solver/checkpoints/<solver>` / each epoch | not applicable |
+| `save_dir` / `save_every` | `Solver/checkpoints/<solver>` / every 10 epochs | not applicable |
 | `split` / `output_json` | final test after validation selection | `test` / no output file |
 
-`null` keeps the CLI's own default. Required paths such as `dataset_dir` and
-`checkpoint` must still be supplied. Model-related fields are deliberately
-`null`, and `model_options` defaults to `{}`, so selecting a different solver
-does not inherit another architecture's options. For the default NAR solver,
+Supply required paths such as `dataset_dir` and `checkpoint` in the config or
+on the CLI. Model fields set to `null` leave the selected solver's constructor
+defaults in effect, and `model_options` defaults to `{}`. For the default NAR solver,
 constructor defaults are Qwen2.5-VL-3B-Instruct with LoRA, bfloat16, decoder
 dimension 256, 2 set-encoder layers, 1 parallel decoder layer, 8 attention
 heads, dropout 0.1 and column loss weight 1.0. Quantization is disabled.
@@ -284,7 +325,7 @@ python Solver/test.py --solver qwen_vl_nonautoregressive --dataset-dir Data/comi
 Resume with the same settings and an increased total epoch count:
 
 ```sh
-python Solver/train.py --solver qwen_vl_nonautoregressive --dataset-dir Data/comix/6panel-ordering --panel-count 6 --epochs 10 --resume Solver/checkpoints/qwen_nar/last.pt
+python Solver/train.py --solver qwen_vl_nonautoregressive --dataset-dir Data/comix/6panel-ordering --panel-count 6 --epochs 10 --batch-size 1 --grad-accum-steps 8 --resume Solver/checkpoints/qwen_nar/last.pt
 ```
 
 Each run stores immutable `config.json`, `startup_config.json`, `run.log`,
@@ -300,6 +341,14 @@ are rejected by the new entry points; retrain them for comparable endpoint
 results. Vector experts require a new endpoint-trained stage-one checkpoint.
 
 ## Regression checks
+
+The full Solver test discovery includes the Made2Order round trip. Install
+`einops` and the [local Made2Order checkout](#available-solvers) for that test.
+To check the split loader and human benchmark in a PyTorch environment:
+
+```sh
+python -m unittest Solver.test_panel_ordering_dataset_splits Solver.test_human_benchmark
+```
 
 ```sh
 python -m unittest discover -s Solver -p "test*.py"

@@ -387,15 +387,16 @@ def render(path, puzzle_id, summary, panels, transcripts):
     width, panel_size, left, gap = 1212, 288, 12, 12
     measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     body, small = font(19), font(14)
-    summary_lines = wrap(measure, summary, body, width - left * 2)
-    panel_top = 105 + 23 * len(summary_lines)
+    summary_lines = wrap(measure, summary, body, width - left * 2) if summary else []
+    panel_top = 105 + 23 * len(summary_lines) if summary else 54
     notes = [wrap(measure, f"Text: {value}", small, panel_size) if value else [] for value in transcripts]
-    height = max(538, panel_top + panel_size + 30 + 17 * max(map(len, notes)))
+    height = max(538 if summary else 0, panel_top + panel_size + 30 + 17 * max(map(len, notes)))
     image = Image.new("RGB", (width, height), "#e8e8e8")
     draw = ImageDraw.Draw(image)
     draw.text((left, 10), f"Puzzle {puzzle_id}", font=font(19, bold=True), fill="black")
-    draw.text((left, 46), "Chapter context", font=small, fill="black")
-    draw.multiline_text((left, 65), "\n".join(summary_lines), font=body, fill="black", spacing=3)
+    if summary:
+        draw.text((left, 46), "Chapter context", font=small, fill="black")
+        draw.multiline_text((left, 65), "\n".join(summary_lines), font=body, fill="black", spacing=3)
     for index, (panel, note) in enumerate(zip(panels, notes)):
         x = left + index * (panel_size + gap)
         draw.text((x, panel_top - 20), f"Panel {index + 1}", font=small, fill="black")
