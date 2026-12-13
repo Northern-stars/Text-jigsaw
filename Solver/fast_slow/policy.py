@@ -1,6 +1,6 @@
 """Counterfactual gain regression and optional two-step masked PPO on frozen responses."""
 from copy import copy
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import random
 
 import numpy as np
@@ -8,9 +8,7 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
-from .core import ACTIONS, STOP, Config, State, loss
-
-FEATURES = 18
+from .core import ACTIONS, STOP, Config, State, FEATURES, ORDERS
 
 
 class Policy(nn.Module):
@@ -46,12 +44,21 @@ class Policy(nn.Module):
 
 
 def state_for(row, config):
-    return State(row["fast"]["order"], row["ocr"], config)
+    return State(row["fast"], row["ocr"], config)
 
 
-def calibrated_config(rows, labels, beta, cost_weight):
+def calibrated_config(rows, labels, beta, cost_weight, fast_temperature=None, objective="pairwise"):
+    grid = (.25, .5, 1., 2., 4., 8., 16.)
+    if fast_temperature is None:
+        values = np.array([r["fast"]["order_scores"] for r in rows])
+        targets = [ORDERS.index(tuple(labels[r["puzzle_id"]])) for r in rows]
+        def nll(t):
+            z = values / t
+            return (np.logaddexp.reduce(z, axis=1) - z[np.arange(len(z)), targets]).mean()
+        fast_temperature = min(grid, key=nll)
     temperatures = []
     medians = []
+    reliability = []
     for with_reference in (False, True):
         observations = [(action, row, row["queries"][a]) for row in rows
                         for a, action in enumerate(ACTIONS) if bool(action[2]) == with_reference]
@@ -65,8 +72,28 @@ def calibrated_config(rows, labels, beta, cost_weight):
         if not signed:
             raise ValueError("No valid calibration observations for query type")
         logits = np.asarray(signed)
-        temperatures.append(min((.5, 1., 2., 4., 8.), key=lambda t: np.logaddexp(0, -logits/t).mean()))
-    return Config(beta, cost_weight, (1., medians[1]/medians[0]), tuple(temperatures))
+        temperature = min(grid, key=lambda t: np.logaddexp(0, -logits/t).mean())
+        temperatures.append(temperature)
+        error = 1 / (1 + np.exp(np.clip(logits/temperature, -40, 40)))
+        reliability.append(1 / max(.001, float(np.mean(error**2))))
+    cfg = Config(1. if beta is None else beta, cost_weight,
+                 (1., medians[1]/medians[0]), tuple(temperatures),
+                 fast_temperature, tuple(reliability), objective)
+    if beta is not None:
+        return cfg
+
+    # Select relative Fast strength on held-out single-query outcomes only.
+    def risk(weight):
+        candidate = replace(cfg, beta=weight)
+        total = 0.
+        for row in rows:
+            initial = state_for(row, candidate)
+            for a, response in enumerate(row["queries"]):
+                child = copy(initial)
+                child.update(a, response)
+                total += candidate.risk(child.order, labels[row["puzzle_id"]])
+        return total
+    return replace(cfg, beta=min((1., .5, 2., .25, 4.), key=risk))
 
 
 def gain_data(rows, labels, config, seed):
@@ -81,7 +108,7 @@ def gain_data(rows, labels, config, seed):
             state.update(action, row["queries"][action])
             states.append((state, 1))
         for state, remaining in states:
-            baseline = loss(state.order, target)
+            baseline = config.risk(state.order, target)
             gains = np.zeros(STOP, dtype=np.float32)
             mask = np.ones(STOP, dtype=bool)
             for action in range(STOP):
@@ -90,7 +117,7 @@ def gain_data(rows, labels, config, seed):
                     continue
                 child = copy(state)
                 child.update(action, row["queries"][action])
-                gains[action] = baseline - loss(child.order, target) - config.cost_weight*config.cost(action)
+                gains[action] = baseline - config.risk(child.order, target) - config.cost_weight*config.cost(action)
             x.append(state.features(remaining))
             y.append(gains)
             masks.append(mask)
@@ -113,9 +140,9 @@ def ppo_epoch(model, optimizer, rows, labels, config, batch_size):
                 a = action.item()
                 reward = 0.
                 if a != STOP:
-                    before = loss(state.order, target)
+                    before = config.risk(state.order, target)
                     state.update(a, row["queries"][a])
-                    reward = before - loss(state.order, target) - config.cost_weight*config.cost(a)
+                    reward = before - config.risk(state.order, target) - config.cost_weight*config.cost(a)
                 episode.append((x, action, dist.log_prob(action), value, reward))
                 if a == STOP:
                     break

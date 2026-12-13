@@ -30,19 +30,24 @@ def parser():
             p.add_argument("--limit", type=int)
             p.add_argument("--model-name", default=DEFAULT_MODEL)
             p.add_argument("--revision")
-            p.add_argument("--max-image-tokens", type=int, default=128)
+            p.add_argument("--max-image-tokens", type=int, default=512)
+            p.add_argument("--fast-input", choices=("composite-crops", "crops"), default="composite-crops")
+            p.add_argument("--bidirectional", action="store_true", help="Average X/Y and reversed Y/X log odds")
             p.add_argument("--no-context", action="store_true")
             p.add_argument("--local-files-only", action="store_true")
             p.add_argument("--cpu", action="store_true")
             p.add_argument("--load-in-4bit", action=argparse.BooleanOptionalAction, default=True)
-            p.set_defaults(resume_from_checkpoint=None, adapter=None, eval_only=name!="sft")
+            p.set_defaults(resume_from_checkpoint=None, adapter=None, eval_only=name!="sft",
+                           sinkhorn_loss_weight=0.)
         if name in ("cache", "infer"):
             p.add_argument("--adapter", type=Path)
+            p.add_argument("--slow-adapter", type=Path, help="Optional separate Slow LoRA on the same base and processor")
         if name in ("sft", "train-policy"):
             p.add_argument("--epochs", type=int, default=3 if name=="sft" else 12)
             p.add_argument("--batch-size", type=int, default=1 if name=="sft" else 64)
             p.add_argument("--lr", type=float, default=.0001 if name=="sft" else .001)
         if name == "sft":
+            p.add_argument("--tasks", choices=("joint","fast","slow"), default="joint")
             p.add_argument("--accum", type=int, default=8)
             p.add_argument("--lora-rank", type=int, default=16)
         if name in ("cache", "infer", "score"):
@@ -58,7 +63,11 @@ def parser():
             p.add_argument("--graph", action="store_true")
         if name in ("train-policy","infer","oracle"):
             p.add_argument("--cost-weight", type=float, default=.04)
-            p.add_argument("--beta", type=float, default=1.)
+            p.add_argument("--beta", type=float, help="Fixed Fast prior weight, otherwise calibrated by train-policy")
+            p.add_argument("--objective", choices=("pairwise","exact","mixed"), default="pairwise")
+            p.add_argument("--fast-temperature", type=float, help="Override Fast calibration (default: fit on calibration chapters)")
+        if name == "oracle":
+            p.add_argument("--random-trials", type=int, default=3)
         if name in ("infer","oracle"):
             p.add_argument("--policy", type=Path, help="Also restores calibration for baseline comparisons")
         if name == "infer":
@@ -72,18 +81,23 @@ def parser():
     return root
 
 
-def signature(args):
+def adapter_digest(adapter):
     # Hash the actual adapter contents, including processor/tokenizer and training configuration.
     digest = sha256()
-    if args.adapter:
-        for path in sorted(p for p in args.adapter.iterdir() if p.is_file() and p.suffix in
+    if adapter:
+        for path in sorted(p for p in adapter.iterdir() if p.is_file() and p.suffix in
                            (".safetensors", ".bin", ".json", ".jinja", ".txt", ".model")):
             digest.update(path.name.encode())
             with path.open("rb") as handle:
                 for chunk in iter(lambda: handle.read(1024*1024), b""):
                     digest.update(chunk)
-    return {"version": 1, "model": args.model_name, "revision": args.revision,
-            "adapter": digest.hexdigest() if args.adapter else None,
+    return digest.hexdigest() if adapter else None
+
+
+def signature(args):
+    return {"version": 2, "model": args.model_name, "revision": args.revision,
+            "fast_input": args.fast_input, "bidirectional": args.bidirectional,
+            "adapter": adapter_digest(args.adapter), "slow_adapter": adapter_digest(args.slow_adapter),
             "no_context": args.no_context, "image_tokens": args.max_image_tokens, "nf4": args.load_in_4bit}
 
 
@@ -102,6 +116,8 @@ def read_cache(path, split, role, dataset):
         if (meta["split"], meta["role"], meta["dataset"]) != (split, role, dataset_key(dataset)):
             raise ValueError(f"Cache split, training role or dataset mismatch: {path}")
         rows = [json.loads(line) for line in handle if line.strip()]
+    if meta["signature"].get("version") != 2:
+        raise ValueError("Rebuild v1 caches with Fast permutation scores and visual features")
     if not rows or len(set(r["puzzle_id"] for r in rows)) != len(rows):
         raise ValueError(f"Empty cache or duplicate puzzle IDs in {path}")
     if any(len(r["queries"]) != len(ACTIONS) for r in rows) or len(rows) != meta["count"]:
@@ -115,6 +131,10 @@ def write_line(handle, obj):
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    if getattr(args, "no_context", False) and args.fast_input != "crops":
+        raise ValueError("Use --fast-input crops with --no-context: composites contain a printed synopsis")
+    if getattr(args, "slow_adapter", None) and not args.adapter:
+        raise ValueError("--slow-adapter requires --adapter for Fast")
     if any(getattr(args, k, 1) <= 0 for k in ("epochs","batch_size","lr","accum","max_image_tokens","lora_rank")):
         raise ValueError("Training parameters and token budgets must be positive")
     if getattr(args, "ppo_epochs", 0) < 0 or (getattr(args, "cpu", False) and args.load_in_4bit):
@@ -151,17 +171,22 @@ def main(argv=None):
         if other != sig:
             raise ValueError("Calibration and policy caches use different VLM settings")
         labels = references(args.dataset,"train")
-        config = calibrated_config(calibration, labels, args.beta, args.cost_weight)
+        config = calibrated_config(calibration, labels, args.beta, args.cost_weight,
+                                   args.fast_temperature, args.objective)
+        print("Calibration:", config, flush=True)
         fit_policy(args, rows, labels, config, sig)
         return
     if args.command == "oracle":
         sig, rows = read_cache(args.cache, "validation", None, args.dataset)
-        config = restore(args.policy,sig)[1] if args.policy else Config(args.beta,args.cost_weight)
+        config = restore(args.policy,sig)[1] if args.policy else baseline_config(args)
         refs = references(args.dataset,"validation")
         gains = [oracle(row,refs[row["puzzle_id"]],config) for row in tqdm(rows)]
         one, two = np.mean(gains, axis=0)
-        args.out.write_text(json.dumps({"validation_puzzles":len(rows),"one_step_net_gain":one,
-                                        "two_step_net_gain":two},indent=2), encoding="utf-8")
+        from .experiment import random_oracle
+        report = {"validation_puzzles":len(rows),"one_step_net_gain":one,"two_step_net_gain":two}
+        if args.random_trials:
+            report["random_sign_control"] = random_oracle(rows, refs, config, args.random_trials, args.seed)
+        args.out.write_text(json.dumps(report,indent=2), encoding="utf-8")
         return
 
     from .vlm import VLM
@@ -180,7 +205,7 @@ def main(argv=None):
         sig = signature(args)
         vlm = VLM(args)
     if args.command == "infer":
-        policy, config = restore(args.policy,sig) if args.policy else (None,Config(args.beta,args.cost_weight))
+        policy, config = restore(args.policy,sig) if args.policy else (None,baseline_config(args))
         if args.mode in ("policy","policy-fixed") and policy is None:
             raise ValueError("--mode policy requires --policy")
         if args.mode == "review" and not args.budget:
@@ -240,6 +265,11 @@ def main(argv=None):
             write_line(handle,row)
             handle.flush()
     partial.rename(args.out)
+
+
+def baseline_config(args):
+    return Config(1. if args.beta is None else args.beta, args.cost_weight, objective=args.objective,
+                  fast_temperature=1. if args.fast_temperature is None else args.fast_temperature)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,148 @@
+﻿reference_earlier_source_panel,reference_later_source_panel,occurrences,pattern,puzzle_ids,display_labels_earlier_later,astra_matches_reference,relative_input_order_flips
+20th-century-boys_613_jpg_panel_007,20th-century-boys_613_jpg_panel_008,2,always_reversed,MZE0095 | MZE0098,4>3 | 2>1,0 | 0,0
+20th-century-boys_616_jpg_panel_008,20th-century-boys_616_jpg_panel_010,2,always_reversed,MZE0053 | MZE0096,4>2 | 3>4,0 | 0,1
+20th-century-boys_616_jpg_panel_009,20th-century-boys_616_jpg_panel_010,3,always_reversed,MZE0053 | MZE0092 | MZE0096,1>2 | 2>3 | 2>4,0 | 0 | 0,0
+20th-century-boys_943_jpg_panel_012,20th-century-boys_943_jpg_panel_013,2,always_reversed,MZE0048 | MZE0055,3>1 | 3>2,0 | 0,0
+20th-century-boys_943_jpg_panel_015,20th-century-boys_943_jpg_panel_016,2,always_reversed,MZE0010 | MZE0050,2>4 | 4>1,0 | 0,1
+20th-century-boys_943_jpg_panel_015,20th-century-boys_943_jpg_panel_017,2,always_reversed,MZE0010 | MZE0050,2>3 | 4>2,0 | 0,1
+20th-century-boys_265_jpg_panel_000,20th-century-boys_265_jpg_panel_001,2,changes,MZE0054 | MZE0077,3>1 | 4>2,0 | 1,0
+20th-century-boys_613_jpg_panel_000,20th-century-boys_613_jpg_panel_001,2,changes,MZE0062 | MZE0095,4>1 | 2>1,0 | 1,0
+20th-century-boys_616_jpg_panel_008,20th-century-boys_616_jpg_panel_009,2,changes,MZE0053 | MZE0096,4>1 | 3>2,1 | 0,0
+20th-century-boys_616_jpg_panel_009,20th-century-boys_616_jpg_panel_011,2,changes,MZE0053 | MZE0092,1>3 | 2>1,1 | 0,1
+20th-century-boys_617_jpg_panel_012,20th-century-boys_617_jpg_panel_000,2,changes,MZE0003 | MZE0027,4>1 | 1>3,1 | 0,1
+20th-century-boys_891_jpg_panel_002,20th-century-boys_891_jpg_panel_003,2,changes,MZE0037 | MZE0089,3>2 | 2>1,0 | 1,0
+20th-century-boys_941_jpg_panel_002,20th-century-boys_941_jpg_panel_003,2,changes,MZE0022 | MZE0087,4>3 | 3>1,1 | 0,0
+20th-century-boys_941_jpg_panel_002,20th-century-boys_941_jpg_panel_004,2,changes,MZE0022 | MZE0087,4>1 | 3>4,1 | 0,1
+20th-century-boys_941_jpg_panel_003,20th-century-boys_941_jpg_panel_004,2,changes,MZE0022 | MZE0087,3>1 | 1>4,1 | 0,1
+20th-century-boys_943_jpg_panel_016,20th-century-boys_943_jpg_panel_017,3,changes,MZE0010 | MZE0033 | MZE0050,4>3 | 1>2 | 1>2,1 | 1 | 0,1
+20th-century-boys_259_jpg_panel_000,20th-century-boys_259_jpg_panel_001,2,always_matches,MZE0017 | MZE0081,4>2 | 4>3,1 | 1,0
+20th-century-boys_259_jpg_panel_000,20th-century-boys_259_jpg_panel_002,2,always_matches,MZE0017 | MZE0081,4>3 | 4>2,1 | 1,0
+20th-century-boys_259_jpg_panel_001,20th-century-boys_259_jpg_panel_002,3,always_matches,MZE0017 | MZE0044 | MZE0081,2>3 | 2>3 | 3>2,1 | 1 | 1,1
+20th-century-boys_259_jpg_panel_001,20th-century-boys_259_jpg_panel_003,2,always_matches,MZE0044 | MZE0081,2>4 | 3>1,1 | 1,1
+20th-century-boys_259_jpg_panel_002,20th-century-boys_259_jpg_panel_003,2,always_matches,MZE0044 | MZE0081,3>4 | 2>1,1 | 1,1
+20th-century-boys_259_jpg_panel_007,20th-century-boys_259_jpg_panel_000,2,always_matches,MZE0017 | MZE0071,1>4 | 4>3,1 | 1,1
+20th-century-boys_260_jpg_panel_002,20th-century-boys_260_jpg_panel_003,2,always_matches,MZE0009 | MZE0035,4>1 | 1>2,1 | 1,1
+20th-century-boys_260_jpg_panel_002,20th-century-boys_260_jpg_panel_004,2,always_matches,MZE0009 | MZE0035,4>2 | 1>4,1 | 1,1
+20th-century-boys_260_jpg_panel_003,20th-century-boys_260_jpg_panel_004,3,always_matches,MZE0009 | MZE0035 | MZE0038,1>2 | 2>4 | 4>2,1 | 1 | 1,1
+20th-century-boys_260_jpg_panel_003,20th-century-boys_260_jpg_panel_005,2,always_matches,MZE0009 | MZE0038,1>3 | 4>1,1 | 1,1
+20th-century-boys_260_jpg_panel_004,20th-century-boys_260_jpg_panel_005,2,always_matches,MZE0009 | MZE0038,2>3 | 2>1,1 | 1,1
+20th-century-boys_260_jpg_panel_009,20th-century-boys_260_jpg_panel_010,2,always_matches,MZE0007 | MZE0091,4>2 | 1>4,1 | 1,1
+20th-century-boys_260_jpg_panel_010,20th-century-boys_260_jpg_panel_011,2,always_matches,MZE0007 | MZE0045,2>3 | 1>2,1 | 1,0
+20th-century-boys_260_jpg_panel_010,20th-century-boys_260_jpg_panel_012,2,always_matches,MZE0007 | MZE0045,2>1 | 1>4,1 | 1,1
+20th-century-boys_260_jpg_panel_011,20th-century-boys_260_jpg_panel_012,3,always_matches,MZE0007 | MZE0045 | MZE0057,3>1 | 2>4 | 3>2,1 | 1 | 1,1
+20th-century-boys_260_jpg_panel_011,20th-century-boys_260_jpg_panel_013,2,always_matches,MZE0045 | MZE0057,2>3 | 3>1,1 | 1,1
+20th-century-boys_260_jpg_panel_012,20th-century-boys_260_jpg_panel_000,2,always_matches,MZE0057 | MZE0067,2>4 | 1>4,1 | 1,0
+20th-century-boys_260_jpg_panel_012,20th-century-boys_260_jpg_panel_013,3,always_matches,MZE0045 | MZE0057 | MZE0067,4>3 | 2>1 | 1>2,1 | 1 | 1,1
+20th-century-boys_260_jpg_panel_013,20th-century-boys_260_jpg_panel_000,2,always_matches,MZE0057 | MZE0067,1>4 | 2>4,1 | 1,0
+20th-century-boys_264_jpg_panel_002,20th-century-boys_264_jpg_panel_003,2,always_matches,MZE0072 | MZE0084,3>1 | 4>2,1 | 1,0
+20th-century-boys_264_jpg_panel_007,20th-century-boys_264_jpg_panel_008,2,always_matches,MZE0028 | MZE0029,3>2 | 3>4,1 | 1,1
+20th-century-boys_264_jpg_panel_007,20th-century-boys_264_jpg_panel_009,2,always_matches,MZE0028 | MZE0029,3>4 | 3>2,1 | 1,1
+20th-century-boys_264_jpg_panel_008,20th-century-boys_264_jpg_panel_009,2,always_matches,MZE0028 | MZE0029,2>4 | 4>2,1 | 1,1
+20th-century-boys_265_jpg_panel_005,20th-century-boys_265_jpg_panel_006,2,always_matches,MZE0019 | MZE0100,2>3 | 2>3,1 | 1,0
+20th-century-boys_265_jpg_panel_005,20th-century-boys_265_jpg_panel_007,2,always_matches,MZE0019 | MZE0100,2>1 | 2>1,1 | 1,0
+20th-century-boys_265_jpg_panel_006,20th-century-boys_265_jpg_panel_007,2,always_matches,MZE0019 | MZE0100,3>1 | 3>1,1 | 1,0
+20th-century-boys_265_jpg_panel_007,20th-century-boys_265_jpg_panel_008,2,always_matches,MZE0019 | MZE0077,1>4 | 3>1,1 | 1,1
+20th-century-boys_613_jpg_panel_001,20th-century-boys_613_jpg_panel_002,2,always_matches,MZE0047 | MZE0062,1>2 | 1>2,1 | 1,0
+20th-century-boys_613_jpg_panel_001,20th-century-boys_613_jpg_panel_003,2,always_matches,MZE0047 | MZE0062,1>3 | 1>3,1 | 1,0
+20th-century-boys_613_jpg_panel_002,20th-century-boys_613_jpg_panel_003,2,always_matches,MZE0047 | MZE0062,2>3 | 2>3,1 | 1,0
+20th-century-boys_613_jpg_panel_007,20th-century-boys_613_jpg_panel_000,2,always_matches,MZE0095 | MZE0098,4>2 | 2>3,1 | 1,1
+20th-century-boys_613_jpg_panel_008,20th-century-boys_613_jpg_panel_000,2,always_matches,MZE0095 | MZE0098,3>2 | 1>3,1 | 1,1
+20th-century-boys_616_jpg_panel_002,20th-century-boys_616_jpg_panel_003,2,always_matches,MZE0012 | MZE0034,4>1 | 1>4,1 | 1,1
+20th-century-boys_616_jpg_panel_002,20th-century-boys_616_jpg_panel_004,2,always_matches,MZE0012 | MZE0034,4>3 | 1>3,1 | 1,1
+20th-century-boys_616_jpg_panel_003,20th-century-boys_616_jpg_panel_004,3,always_matches,MZE0012 | MZE0023 | MZE0034,1>3 | 1>3 | 4>3,1 | 1 | 1,1
+20th-century-boys_616_jpg_panel_003,20th-century-boys_616_jpg_panel_005,2,always_matches,MZE0012 | MZE0023,1>2 | 1>2,1 | 1,0
+20th-century-boys_616_jpg_panel_004,20th-century-boys_616_jpg_panel_005,2,always_matches,MZE0012 | MZE0023,3>2 | 3>2,1 | 1,0
+20th-century-boys_616_jpg_panel_010,20th-century-boys_616_jpg_panel_011,3,always_matches,MZE0053 | MZE0061 | MZE0092,2>3 | 2>1 | 3>1,1 | 1 | 1,1
+20th-century-boys_616_jpg_panel_010,20th-century-boys_616_jpg_panel_012,2,always_matches,MZE0061 | MZE0092,2>4 | 3>4,1 | 1,0
+20th-century-boys_616_jpg_panel_011,20th-century-boys_616_jpg_panel_012,2,always_matches,MZE0061 | MZE0092,1>4 | 1>4,1 | 1,0
+20th-century-boys_616_jpg_panel_012,20th-century-boys_616_jpg_panel_013,2,always_matches,MZE0015 | MZE0061,2>1 | 4>3,1 | 1,0
+20th-century-boys_617_jpg_panel_000,20th-century-boys_617_jpg_panel_001,2,always_matches,MZE0003 | MZE0027,1>3 | 3>4,1 | 1,0
+20th-century-boys_617_jpg_panel_001,20th-century-boys_617_jpg_panel_002,2,always_matches,MZE0027 | MZE0041,4>2 | 4>1,1 | 1,0
+20th-century-boys_617_jpg_panel_002,20th-century-boys_617_jpg_panel_003,2,always_matches,MZE0036 | MZE0041,1>2 | 1>2,1 | 1,0
+20th-century-boys_617_jpg_panel_002,20th-century-boys_617_jpg_panel_004,2,always_matches,MZE0036 | MZE0041,1>3 | 1>3,1 | 1,0
+20th-century-boys_617_jpg_panel_003,20th-century-boys_617_jpg_panel_004,2,always_matches,MZE0036 | MZE0041,2>3 | 2>3,1 | 1,0
+20th-century-boys_617_jpg_panel_007,20th-century-boys_617_jpg_panel_008,2,always_matches,MZE0026 | MZE0046,4>1 | 1>4,1 | 1,1
+20th-century-boys_617_jpg_panel_007,20th-century-boys_617_jpg_panel_009,2,always_matches,MZE0026 | MZE0046,4>2 | 1>3,1 | 1,1
+20th-century-boys_617_jpg_panel_008,20th-century-boys_617_jpg_panel_009,3,always_matches,MZE0026 | MZE0046 | MZE0085,1>2 | 4>3 | 1>4,1 | 1 | 1,1
+20th-century-boys_617_jpg_panel_008,20th-century-boys_617_jpg_panel_010,2,always_matches,MZE0046 | MZE0085,4>2 | 1>3,1 | 1,1
+20th-century-boys_617_jpg_panel_009,20th-century-boys_617_jpg_panel_010,3,always_matches,MZE0046 | MZE0069 | MZE0085,3>2 | 4>3 | 4>3,1 | 1 | 1,0
+20th-century-boys_617_jpg_panel_009,20th-century-boys_617_jpg_panel_011,2,always_matches,MZE0069 | MZE0085,4>1 | 4>2,1 | 1,0
+20th-century-boys_617_jpg_panel_010,20th-century-boys_617_jpg_panel_011,2,always_matches,MZE0069 | MZE0085,3>1 | 3>2,1 | 1,0
+20th-century-boys_617_jpg_panel_011,20th-century-boys_617_jpg_panel_012,2,always_matches,MZE0003 | MZE0069,2>4 | 1>2,1 | 1,0
+20th-century-boys_617_jpg_panel_012,20th-century-boys_617_jpg_panel_001,2,always_matches,MZE0003 | MZE0027,4>3 | 1>4,1 | 1,1
+20th-century-boys_891_jpg_panel_001,20th-century-boys_891_jpg_panel_002,2,always_matches,MZE0037 | MZE0089,1>3 | 3>2,1 | 1,1
+20th-century-boys_891_jpg_panel_001,20th-century-boys_891_jpg_panel_003,2,always_matches,MZE0037 | MZE0089,1>2 | 3>1,1 | 1,1
+20th-century-boys_893_jpg_panel_000,20th-century-boys_893_jpg_panel_001,2,always_matches,MZE0025 | MZE0070,2>4 | 2>3,1 | 1,0
+20th-century-boys_893_jpg_panel_000,20th-century-boys_893_jpg_panel_002,2,always_matches,MZE0025 | MZE0070,2>3 | 2>4,1 | 1,0
+20th-century-boys_893_jpg_panel_001,20th-century-boys_893_jpg_panel_002,3,always_matches,MZE0024 | MZE0025 | MZE0070,3>4 | 4>3 | 3>4,1 | 1 | 1,1
+20th-century-boys_893_jpg_panel_001,20th-century-boys_893_jpg_panel_003,2,always_matches,MZE0024 | MZE0070,3>2 | 3>1,1 | 1,0
+20th-century-boys_893_jpg_panel_002,20th-century-boys_893_jpg_panel_003,2,always_matches,MZE0024 | MZE0070,4>2 | 4>1,1 | 1,0
+20th-century-boys_893_jpg_panel_003,20th-century-boys_893_jpg_panel_004,2,always_matches,MZE0024 | MZE0031,2>1 | 3>1,1 | 1,0
+20th-century-boys_893_jpg_panel_011,20th-century-boys_893_jpg_panel_012,2,always_matches,MZE0002 | MZE0068,1>3 | 1>4,1 | 1,0
+20th-century-boys_893_jpg_panel_013,20th-century-boys_893_jpg_panel_000,2,always_matches,MZE0025 | MZE0068,1>2 | 2>3,1 | 1,0
+20th-century-boys_895_jpg_panel_002,20th-century-boys_895_jpg_panel_003,2,always_matches,MZE0032 | MZE0079,2>3 | 3>2,1 | 1,1
+20th-century-boys_895_jpg_panel_002,20th-century-boys_895_jpg_panel_004,2,always_matches,MZE0032 | MZE0079,2>4 | 3>4,1 | 1,0
+20th-century-boys_895_jpg_panel_003,20th-century-boys_895_jpg_panel_004,3,always_matches,MZE0032 | MZE0079 | MZE0094,3>4 | 2>4 | 1>3,1 | 1 | 1,0
+20th-century-boys_895_jpg_panel_003,20th-century-boys_895_jpg_panel_005,2,always_matches,MZE0079 | MZE0094,2>1 | 1>2,1 | 1,1
+20th-century-boys_895_jpg_panel_004,20th-century-boys_895_jpg_panel_005,3,always_matches,MZE0063 | MZE0079 | MZE0094,4>3 | 4>1 | 3>2,1 | 1 | 1,0
+20th-century-boys_895_jpg_panel_004,20th-century-boys_895_jpg_panel_006,2,always_matches,MZE0063 | MZE0094,4>1 | 3>4,1 | 1,1
+20th-century-boys_895_jpg_panel_005,20th-century-boys_895_jpg_panel_006,2,always_matches,MZE0063 | MZE0094,3>1 | 2>4,1 | 1,1
+20th-century-boys_896_jpg_panel_000,20th-century-boys_896_jpg_panel_001,2,always_matches,MZE0039 | MZE0090,3>1 | 4>1,1 | 1,0
+20th-century-boys_896_jpg_panel_000,20th-century-boys_896_jpg_panel_002,2,always_matches,MZE0039 | MZE0090,3>2 | 4>3,1 | 1,0
+20th-century-boys_896_jpg_panel_001,20th-century-boys_896_jpg_panel_002,2,always_matches,MZE0039 | MZE0090,1>2 | 1>3,1 | 1,0
+20th-century-boys_896_jpg_panel_002,20th-century-boys_896_jpg_panel_003,2,always_matches,MZE0056 | MZE0090,2>1 | 3>2,1 | 1,0
+20th-century-boys_896_jpg_panel_003,20th-century-boys_896_jpg_panel_004,2,always_matches,MZE0056 | MZE0066,1>3 | 2>4,1 | 1,0
+20th-century-boys_896_jpg_panel_003,20th-century-boys_896_jpg_panel_005,2,always_matches,MZE0056 | MZE0066,1>4 | 2>1,1 | 1,1
+20th-century-boys_896_jpg_panel_004,20th-century-boys_896_jpg_panel_005,2,always_matches,MZE0056 | MZE0066,3>4 | 4>1,1 | 1,1
+20th-century-boys_896_jpg_panel_012,20th-century-boys_896_jpg_panel_013,2,always_matches,MZE0016 | MZE0058,2>1 | 2>4,1 | 1,1
+20th-century-boys_896_jpg_panel_014,20th-century-boys_896_jpg_panel_000,2,always_matches,MZE0039 | MZE0058,4>3 | 3>1,1 | 1,0
+20th-century-boys_899_jpg_panel_000,20th-century-boys_899_jpg_panel_001,3,always_matches,MZE0021 | MZE0030 | MZE0051,3>2 | 1>4 | 3>4,1 | 1 | 1,1
+20th-century-boys_899_jpg_panel_000,20th-century-boys_899_jpg_panel_002,2,always_matches,MZE0030 | MZE0051,1>3 | 3>1,1 | 1,1
+20th-century-boys_899_jpg_panel_001,20th-century-boys_899_jpg_panel_002,3,always_matches,MZE0030 | MZE0051 | MZE0065,4>3 | 4>1 | 4>2,1 | 1 | 1,0
+20th-century-boys_899_jpg_panel_001,20th-century-boys_899_jpg_panel_003,2,always_matches,MZE0051 | MZE0065,4>2 | 4>3,1 | 1,0
+20th-century-boys_899_jpg_panel_002,20th-century-boys_899_jpg_panel_003,2,always_matches,MZE0051 | MZE0065,1>2 | 2>3,1 | 1,0
+20th-century-boys_899_jpg_panel_008,20th-century-boys_899_jpg_panel_009,2,always_matches,MZE0042 | MZE0086,1>4 | 2>4,1 | 1,0
+20th-century-boys_899_jpg_panel_008,20th-century-boys_899_jpg_panel_010,2,always_matches,MZE0042 | MZE0086,1>2 | 2>1,1 | 1,1
+20th-century-boys_899_jpg_panel_009,20th-century-boys_899_jpg_panel_010,2,always_matches,MZE0042 | MZE0086,4>2 | 4>1,1 | 1,0
+20th-century-boys_899_jpg_panel_010,20th-century-boys_899_jpg_panel_011,2,always_matches,MZE0042 | MZE0059,2>3 | 2>3,1 | 1,0
+20th-century-boys_899_jpg_panel_011,20th-century-boys_899_jpg_panel_012,2,always_matches,MZE0014 | MZE0059,3>4 | 3>4,1 | 1,0
+20th-century-boys_899_jpg_panel_011,20th-century-boys_899_jpg_panel_013,2,always_matches,MZE0014 | MZE0059,3>1 | 3>1,1 | 1,0
+20th-century-boys_899_jpg_panel_012,20th-century-boys_899_jpg_panel_000,2,always_matches,MZE0014 | MZE0021,4>2 | 4>3,1 | 1,0
+20th-century-boys_899_jpg_panel_012,20th-century-boys_899_jpg_panel_013,3,always_matches,MZE0014 | MZE0021 | MZE0059,4>1 | 4>1 | 4>1,1 | 1 | 1,0
+20th-century-boys_899_jpg_panel_013,20th-century-boys_899_jpg_panel_000,3,always_matches,MZE0014 | MZE0021 | MZE0030,1>2 | 1>3 | 2>1,1 | 1 | 1,1
+20th-century-boys_899_jpg_panel_013,20th-century-boys_899_jpg_panel_001,2,always_matches,MZE0021 | MZE0030,1>2 | 2>4,1 | 1,0
+20th-century-boys_901_jpg_panel_002,20th-century-boys_901_jpg_panel_003,2,always_matches,MZE0020 | MZE0080,2>4 | 1>4,1 | 1,0
+20th-century-boys_901_jpg_panel_002,20th-century-boys_901_jpg_panel_004,2,always_matches,MZE0020 | MZE0080,2>1 | 1>3,1 | 1,1
+20th-century-boys_901_jpg_panel_003,20th-century-boys_901_jpg_panel_004,2,always_matches,MZE0020 | MZE0080,4>1 | 4>3,1 | 1,0
+20th-century-boys_901_jpg_panel_009,20th-century-boys_901_jpg_panel_010,2,always_matches,MZE0001 | MZE0005,4>2 | 2>3,1 | 1,1
+20th-century-boys_901_jpg_panel_010,20th-century-boys_901_jpg_panel_011,2,always_matches,MZE0001 | MZE0088,2>3 | 2>1,1 | 1,1
+20th-century-boys_901_jpg_panel_010,20th-century-boys_901_jpg_panel_012,2,always_matches,MZE0001 | MZE0088,2>1 | 2>3,1 | 1,1
+20th-century-boys_901_jpg_panel_011,20th-century-boys_901_jpg_panel_012,2,always_matches,MZE0001 | MZE0088,3>1 | 1>3,1 | 1,1
+20th-century-boys_903_jpg_panel_008,20th-century-boys_903_jpg_panel_009,2,always_matches,MZE0011 | MZE0040,1>2 | 1>3,1 | 1,0
+20th-century-boys_903_jpg_panel_008,20th-century-boys_903_jpg_panel_010,2,always_matches,MZE0011 | MZE0040,1>4 | 1>2,1 | 1,0
+20th-century-boys_903_jpg_panel_009,20th-century-boys_903_jpg_panel_010,3,always_matches,MZE0011 | MZE0040 | MZE0082,2>4 | 3>2 | 3>1,1 | 1 | 1,1
+20th-century-boys_903_jpg_panel_009,20th-century-boys_903_jpg_panel_011,2,always_matches,MZE0040 | MZE0082,3>4 | 3>4,1 | 1,0
+20th-century-boys_903_jpg_panel_010,20th-century-boys_903_jpg_panel_011,3,always_matches,MZE0040 | MZE0060 | MZE0082,2>4 | 2>1 | 1>4,1 | 1 | 1,1
+20th-century-boys_903_jpg_panel_010,20th-century-boys_903_jpg_panel_012,2,always_matches,MZE0060 | MZE0082,2>3 | 1>2,1 | 1,0
+20th-century-boys_903_jpg_panel_011,20th-century-boys_903_jpg_panel_012,3,always_matches,MZE0006 | MZE0060 | MZE0082,3>4 | 1>3 | 4>2,1 | 1 | 1,1
+20th-century-boys_903_jpg_panel_011,20th-century-boys_903_jpg_panel_013,2,always_matches,MZE0006 | MZE0060,3>2 | 1>4,1 | 1,1
+20th-century-boys_903_jpg_panel_012,20th-century-boys_903_jpg_panel_013,2,always_matches,MZE0006 | MZE0060,4>2 | 3>4,1 | 1,1
+20th-century-boys_903_jpg_panel_013,20th-century-boys_903_jpg_panel_014,2,always_matches,MZE0006 | MZE0083,2>1 | 2>4,1 | 1,1
+20th-century-boys_941_jpg_panel_009,20th-century-boys_941_jpg_panel_010,2,always_matches,MZE0049 | MZE0074,2>1 | 1>2,1 | 1,1
+20th-century-boys_941_jpg_panel_011,20th-century-boys_941_jpg_panel_012,2,always_matches,MZE0043 | MZE0074,1>3 | 3>4,1 | 1,0
+20th-century-boys_943_jpg_panel_000,20th-century-boys_943_jpg_panel_001,2,always_matches,MZE0033 | MZE0093,3>4 | 2>4,1 | 1,0
+20th-century-boys_943_jpg_panel_002,20th-century-boys_943_jpg_panel_003,2,always_matches,MZE0093 | MZE0097,3>1 | 4>2,1 | 1,0
+20th-century-boys_943_jpg_panel_004,20th-century-boys_943_jpg_panel_005,2,always_matches,MZE0075 | MZE0097,4>2 | 1>3,1 | 1,1
+20th-century-boys_943_jpg_panel_006,20th-century-boys_943_jpg_panel_007,2,always_matches,MZE0018 | MZE0075,1>3 | 1>3,1 | 1,0
+20th-century-boys_943_jpg_panel_011,20th-century-boys_943_jpg_panel_012,2,always_matches,MZE0048 | MZE0055,2>3 | 4>3,1 | 1,1
+20th-century-boys_943_jpg_panel_011,20th-century-boys_943_jpg_panel_013,2,always_matches,MZE0048 | MZE0055,2>1 | 4>2,1 | 1,0
+20th-century-boys_943_jpg_panel_016,20th-century-boys_943_jpg_panel_000,2,always_matches,MZE0010 | MZE0033,4>1 | 1>3,1 | 1,1
+20th-century-boys_943_jpg_panel_017,20th-century-boys_943_jpg_panel_000,2,always_matches,MZE0010 | MZE0033,3>1 | 2>3,1 | 1,1
+20th-century-boys_944_jpg_panel_000,20th-century-boys_944_jpg_panel_001,2,always_matches,MZE0064 | MZE0073,4>3 | 4>1,1 | 1,0
+20th-century-boys_944_jpg_panel_001,20th-century-boys_944_jpg_panel_002,2,always_matches,MZE0008 | MZE0064,3>4 | 3>1,1 | 1,1
+20th-century-boys_944_jpg_panel_002,20th-century-boys_944_jpg_panel_003,2,always_matches,MZE0004 | MZE0008,3>2 | 4>2,1 | 1,0
+20th-century-boys_944_jpg_panel_002,20th-century-boys_944_jpg_panel_004,2,always_matches,MZE0004 | MZE0008,3>1 | 4>1,1 | 1,0
+20th-century-boys_944_jpg_panel_003,20th-century-boys_944_jpg_panel_004,2,always_matches,MZE0004 | MZE0008,2>1 | 2>1,1 | 1,0
+20th-century-boys_944_jpg_panel_004,20th-century-boys_944_jpg_panel_005,2,always_matches,MZE0004 | MZE0076,1>4 | 3>2,1 | 1,1
+20th-century-boys_944_jpg_panel_014,20th-century-boys_944_jpg_panel_000,2,always_matches,MZE0064 | MZE0073,2>4 | 3>4,1 | 1,0
+20th-century-boys_944_jpg_panel_014,20th-century-boys_944_jpg_panel_001,2,always_matches,MZE0064 | MZE0073,2>3 | 3>1,1 | 1,1

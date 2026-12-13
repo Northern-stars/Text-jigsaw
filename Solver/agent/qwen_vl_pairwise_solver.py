@@ -121,6 +121,7 @@ class PairwisePuzzle:
     reference_order: tuple[int, ...] | None
     panel_paths: tuple[Path, ...]
     panel_ocr: tuple[str, ...]
+    image_path: Path | None = None
 
 
 class PairwiseProcessor:

@@ -356,8 +356,11 @@ def load_model(args, device, dtype):
 
     model_name, revision = args.model_name, args.revision
     processor_path = args.resume_from_checkpoint or args.adapter
-    if args.adapter:
-        config = PeftConfig.from_pretrained(str(args.adapter))
+    init_adapter = getattr(args, "init_adapter", None)
+    if args.adapter or init_adapter:
+        config = PeftConfig.from_pretrained(str(args.adapter or init_adapter))
+        if init_adapter and POSITION_HEAD in (config.modules_to_save or []):
+            raise ValueError("Use a Scheme A adapter without the Sinkhorn head")
         model_name = config.base_model_name_or_path
         revision = config.revision if revision is None else revision
     processor = AutoProcessor.from_pretrained(
@@ -390,6 +393,12 @@ def load_model(args, device, dtype):
         qwen_vision_tower(model).to(dtype=dtype)
         model.get_input_embeddings().to(dtype=dtype)
         model.get_output_embeddings().to(dtype=dtype)
+    if init_adapter:
+        # Trainer checkpoints may contain only LoRA weights. Keep the base processor
+        # and this run's image budget, and start a fresh optimizer and LR schedule.
+        model = PeftModel.from_pretrained(model, str(init_adapter), is_trainable=True)
+        model.print_trainable_parameters()
+        return model, processor
     if args.sinkhorn_loss_weight:
         add_position_head(model)
     model = get_peft_model(

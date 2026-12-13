@@ -74,6 +74,56 @@ use `--sinkhorn-loss-weight 0` for the crop-only arm. Both score the same
 generated JSON at validation time. Pass `--panel-crops` when evaluating
 either saved adapter with `--eval-only`.
 
+## Binary Pairwise pilot with the five Scheme A images
+
+Run from the repository root in the same Qwen2.5-VL environment. Use the same
+v2 manifest, composite and four numbered panel files as the crop SFT above.
+The chapter text and OCR are printed on the composite. The target pair is
+marked X/Y on the crop labels and repeated in the question. The model
+learns only which target comes first (answer token and EOS, no adjacency head).
+
+```sh
+python -m Solver.train_qwen_vl_pairwise_binary \
+  --out Solver/checkpoints/qwen_vl_7b_binary_crops \
+  --baseline-predictions Solver/checkpoints/qwen_vl_7b_chapter_context_crops/eval_predictions_step_752.jsonl \
+  --epochs 4 --batch-size 1 --accum 16 --lr 1e-4 --max-image-tokens 512 --seed 42
+```
+
+For a warm start, add `--init-adapter Solver/checkpoints/qwen_vl_7b_chapter_context_crops/checkpoint-752`
+and `--eval-before-training` to a new binary run. The adapter supplies the base
+model identity, LoRA rank and trainable weights. The processor comes from the
+base model with the requested image budget. The optimizer, schedule and step
+counter start fresh. Step zero measures direct transfer to X/Y and is excluded
+from best-checkpoint selection. Keep the original Scheme A checkpoint.
+
+Use a fresh output directory. The default split has 3000 training puzzles.
+Each puzzle supplies one pair per epoch, shuffled without replacement in
+six-epoch cycles with randomized X/Y assignment. A quick pipeline check can
+use `--train-limit 2 --validation-limit 1 --epochs 1 --accum 2`.
+Each epoch scores all six pairs of every validation puzzle using X/Y next-token
+logits. The optional baseline file must contain one valid order per validation
+ID, even when a validation limit is used. It only stratifies metrics and is
+never supplied to the model. Use the same baseline across all epochs.
+
+`metrics.jsonl` records pair_accuracy, Brier score, X rate and ties.
+With the baseline, fast_wrong_accuracy and fast_correct_accuracy are
+conditional on the baseline's decision for that **pair**. fixed_pairs and
+broken_pairs count potential changes before global decoding. See
+`pair_predictions_step_*.jsonl` for each probability and target.
+`adapter/` exports the best validation pair_accuracy. Recheck it with reversed
+X/Y assignments and averaged, sign-aligned log odds using a separate output:
+
+```sh
+python -m Solver.train_qwen_vl_pairwise_binary --eval-only --bidirectional \
+  --adapter Solver/checkpoints/qwen_vl_7b_binary_crops/adapter \
+  --baseline-predictions Solver/checkpoints/qwen_vl_7b_chapter_context_crops/eval_predictions_step_752.jsonl \
+  --out Solver/checkpoints/qwen_vl_7b_binary_crops_swap
+```
+
+This pilot measures full-context precedence. The [Fast–Slow experiment](fast_slow/README.md)
+uses separate training roles and two/three-image local questions. Do not reuse
+an adapter trained on all 3000 puzzles to generate held-out policy labels.
+
 ## MangaZero Pairwise Order and Adjacency
 
 `prepare_qwen_vl_pairwise_data.py` reads the existing chapter-context v2 split,

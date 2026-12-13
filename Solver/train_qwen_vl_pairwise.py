@@ -91,6 +91,7 @@ def load_split(dataset_dir: Path, split: str, *, include_answers: bool = True) -
             reference_order=target,
             panel_paths=panel_paths,
             panel_ocr=panel_ocr,
+            image_path=dataset_dir / row["image_file"] if row.get("image_file") else None,
         ))
     if not puzzles:
         raise ValueError(f"No puzzles found for {split} in {dataset_dir}")
