@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 from dataclasses import dataclass
@@ -15,6 +16,8 @@ if str(ROOT) not in sys.path:
 
 import torch
 from PIL import Image
+from torch import nn
+from torch.nn import functional as F
 from torch.nn.utils.rnn import pad_sequence
 from transformers import AutoProcessor, BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration
 from transformers import Trainer, TrainingArguments, set_seed
@@ -23,11 +26,16 @@ from config.cli import parse_args_with_config, save_startup_config
 from Solver.data.panel_ordering_dataset import pairwise_accuracy
 
 
+PANEL_COUNT = 4
+POSITION_HEAD = "sinkhorn_position_head"
+
+
 @dataclass(frozen=True)
 class Puzzle:
     puzzle_id: str
     image_path: Path
     reference_order: list[int]
+    panel_paths: tuple[Path, ...] = ()
 
 
 def valid_order(order):
@@ -74,13 +82,20 @@ def load_records(path):
     return records
 
 
-def load_puzzles(root, split):
+def load_puzzles(root, split, *, panel_crops=False):
     manifest = load_records(root / f"{split}.jsonl")
     answers = manifest
     if split == "validation":
         answers = load_records(root / "local/validation_answers.jsonl")
         if manifest.keys() != answers.keys():
             raise ValueError("Validation question and answer IDs differ")
+
+    assets = {}
+    if panel_crops:
+        sidecar = root / "pairwise_assets.jsonl"
+        if not sidecar.is_file():
+            raise FileNotFoundError(f"{sidecar} is missing. Run python -m Solver.prepare_qwen_vl_pairwise_data first.")
+        assets = load_records(sidecar)
 
     puzzles = []
     for puzzle_id, row in manifest.items():
@@ -90,24 +105,42 @@ def load_puzzles(root, split):
         order = answers[puzzle_id]["reference_order"]
         if not valid_order(order):
             raise ValueError(f"Invalid reference order for {puzzle_id}: {order!r}")
-        puzzles.append(Puzzle(puzzle_id, image_path, order))
+        panel_paths = ()
+        if panel_crops:
+            asset = assets.get(puzzle_id)
+            if asset is None or asset["split"] != split or len(asset["panel_files"]) != PANEL_COUNT:
+                raise ValueError(f"Expected four panel crops for {puzzle_id} in {split}. Check {sidecar}.")
+            panel_paths = tuple(root / filename for filename in asset["panel_files"])
+            for path in panel_paths:
+                if not path.is_file():
+                    raise FileNotFoundError(path)
+        puzzles.append(Puzzle(puzzle_id, image_path, order, panel_paths))
     return puzzles
 
 
 class PuzzleCollator:
-    def __init__(self, processor, prompt):
+    def __init__(self, processor, prompt, *, panel_crops=False, sinkhorn=False):
         self.processor = processor
-        messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
+        content = [{"type": "image"}]
+        if panel_crops:
+            for label in range(1, PANEL_COUNT + 1):
+                content.extend([{"type": "text", "text": f"\nPanel {label} from the composite\n"}, {"type": "image"}])
+        content.append({"type": "text", "text": "\n" + prompt if panel_crops else prompt})
+        messages = [{"role": "user", "content": content}]
         self.chat = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         self.tokenizer = processor.tokenizer
+        self.panel_crops = panel_crops
+        self.sinkhorn = sinkhorn
 
     def encode_prompt(self, puzzles, *, padding_side):
         images = []
         for puzzle in puzzles:
-            with Image.open(puzzle.image_path) as image:
-                images.append(image.convert("RGB"))
+            paths = (puzzle.image_path, *puzzle.panel_paths) if self.panel_crops else (puzzle.image_path,)
+            for path in paths:
+                with Image.open(path) as image:
+                    images.append(image.convert("RGB"))
         return self.processor(
-            images=images, text=[self.chat] * len(images), return_tensors="pt",
+            images=images, text=[self.chat] * len(puzzles), return_tensors="pt",
             text_kwargs={"padding": True, "padding_side": padding_side, "add_special_tokens": False},
         )
 
@@ -138,7 +171,35 @@ class PuzzleCollator:
         inputs["attention_mask"] = pad_sequence(masks, batch_first=True)
         if prompt_types is not None:
             inputs["mm_token_type_ids"] = pad_sequence(token_types, batch_first=True, padding_value=0)
+        if self.sinkhorn:
+            is_image = inputs["input_ids"] == self.processor.image_token_id
+            starts = is_image & ~F.pad(is_image[:, :-1], (1, 0), value=False)
+            if (starts.sum(dim=1) != PANEL_COUNT + 1).any():
+                raise ValueError("Expected the composite image followed by four panel image token spans.")
+            image_numbers = starts.cumsum(dim=1)
+            # Span 1 belongs to the composite. Spans 2–5 follow the displayed labels 1–4.
+            crop_numbers = torch.arange(2, PANEL_COUNT + 2).view(1, PANEL_COUNT, 1)
+            inputs["panel_token_mask"] = is_image[:, None, :] & (image_numbers[:, None, :] == crop_numbers)
+            # GT is position -> label. The head predicts label -> zero-based position.
+            inputs["panel_positions"] = torch.tensor([puzzle.reference_order for puzzle in puzzles]).argsort(dim=1)
         return inputs
+
+
+def sinkhorn_log_assignment(scores, *, temperature=0.5, iterations=20):
+    """Normalize the panel-by-position matrix in log space."""
+    log_assignment = scores.float() / temperature
+    for _ in range(iterations):
+        log_assignment = log_assignment - log_assignment.logsumexp(dim=-1, keepdim=True)
+        log_assignment = log_assignment - log_assignment.logsumexp(dim=-2, keepdim=True)
+    return log_assignment
+
+
+def add_position_head(model):
+    embedding_weight = model.get_input_embeddings().weight
+    # Preserve the RNG sequence used by the common LoRA initialization.
+    with torch.random.fork_rng(devices=[]):
+        head = nn.Linear(embedding_weight.shape[1], PANEL_COUNT, device="cpu", dtype=torch.float32)
+    model.add_module(POSITION_HEAD, head.to(embedding_weight.device))
 
 
 @torch.inference_mode()
@@ -180,9 +241,54 @@ def evaluate_orders(model, collator, puzzles, batch_size, max_new_tokens, predic
 
 
 class PuzzleTrainer(Trainer):
-    def __init__(self, *args, max_new_tokens, **kwargs):
+    def __init__(self, *args, max_new_tokens, sinkhorn_loss_weight=0.0, **kwargs):
         super().__init__(*args, **kwargs)
         self.max_new_tokens = max_new_tokens
+        self.sinkhorn_loss_weight = sinkhorn_loss_weight
+        self.sinkhorn_loss_sum = None
+        self.sinkhorn_example_count = 0
+
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        if not self.sinkhorn_loss_weight:
+            return super().compute_loss(model, inputs, return_outputs, num_items_in_batch=num_items_in_batch)
+
+        panel_mask = inputs.pop("panel_token_mask")
+        panel_positions = inputs.pop("panel_positions")
+        base_model = self.accelerator.unwrap_model(model).get_base_model()
+        hidden_states = None
+
+        def capture_hidden_states(_head, head_inputs):
+            nonlocal hidden_states
+            hidden_states = head_inputs[0]
+
+        # Read the final decoder states without collecting every layer's activations.
+        with base_model.get_output_embeddings().register_forward_pre_hook(capture_hidden_states):
+            lm_loss, outputs = super().compute_loss(
+                model, inputs, return_outputs=True, num_items_in_batch=num_items_in_batch,
+            )
+        weights = panel_mask.float() / panel_mask.sum(dim=-1, keepdim=True)
+        panel_states = torch.bmm(weights.to(hidden_states.dtype), hidden_states)
+        head = getattr(base_model, POSITION_HEAD)
+        scores = head(panel_states.float())
+        log_assignment = sinkhorn_log_assignment(scores)
+        position_loss = F.nll_loss(log_assignment.flatten(0, 1), panel_positions.flatten())
+        if model.training:
+            count = panel_positions.size(0)
+            total = position_loss.detach() * count
+            self.sinkhorn_loss_sum = total if self.sinkhorn_loss_sum is None else self.sinkhorn_loss_sum + total
+            self.sinkhorn_example_count += count
+        if self.model_accepts_loss_kwargs and num_items_in_batch is not None:
+            # Trainer otherwise expects each microbatch loss to already be scaled for accumulation.
+            position_loss = position_loss * (inputs["labels"].ne(-100).sum() / num_items_in_batch)
+        loss = lm_loss + self.sinkhorn_loss_weight * position_loss
+        return (loss, outputs) if return_outputs else loss
+
+    def log(self, logs, start_time=None):
+        if "loss" in logs and self.sinkhorn_example_count:
+            logs["sinkhorn_loss"] = self.sinkhorn_loss_sum.item() / self.sinkhorn_example_count
+            self.sinkhorn_loss_sum = None
+            self.sinkhorn_example_count = 0
+        super().log(logs, start_time)
 
     def evaluate(self, eval_dataset=None, ignore_keys=None, metric_key_prefix="eval"):
         puzzles = self.eval_dataset if eval_dataset is None else eval_dataset
@@ -212,6 +318,10 @@ def parse_args(argv=None):
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--lora-rank", type=int, default=16)
     parser.add_argument("--max-image-tokens", type=int, default=512)
+    parser.add_argument("--panel-crops", action=argparse.BooleanOptionalAction, default=False,
+                        help="Append the four numbered crops from pairwise_assets.jsonl to the composite.")
+    parser.add_argument("--sinkhorn-loss-weight", type=float, default=0.0,
+                        help="Weight of the auxiliary panel-to-position loss. Requires --panel-crops when positive.")
     parser.add_argument("--max-new-tokens", type=int, default=32)
     parser.add_argument("--max-steps", type=int, default=-1)
     parser.add_argument("--train-limit", type=int)
@@ -228,6 +338,10 @@ def parse_args(argv=None):
         parser.error("Use --adapter to evaluate a saved checkpoint.")
     if args.cpu and args.load_in_4bit:
         parser.error("--cpu requires --no-load-in-4bit")
+    if not math.isfinite(args.sinkhorn_loss_weight) or args.sinkhorn_loss_weight < 0:
+        parser.error("--sinkhorn-loss-weight must be finite and nonnegative.")
+    if args.sinkhorn_loss_weight and (not args.panel_crops or args.eval_only):
+        parser.error("A positive --sinkhorn-loss-weight requires --panel-crops and training.")
     if any(value is not None and value <= 0 for value in (
         args.epochs, args.batch_size, args.eval_batch_size, args.grad_accum_steps,
         args.learning_rate, args.lora_rank, args.max_image_tokens, args.max_new_tokens,
@@ -264,6 +378,8 @@ def load_model(args, device, dtype):
     )
     if args.eval_only:
         if args.adapter:
+            if POSITION_HEAD in (config.modules_to_save or []):
+                add_position_head(model)
             model = PeftModel.from_pretrained(model, str(args.adapter))
         return model, processor
 
@@ -274,11 +390,14 @@ def load_model(args, device, dtype):
         qwen_vision_tower(model).to(dtype=dtype)
         model.get_input_embeddings().to(dtype=dtype)
         model.get_output_embeddings().to(dtype=dtype)
+    if args.sinkhorn_loss_weight:
+        add_position_head(model)
     model = get_peft_model(
         model,
         LoraConfig(
             task_type=TaskType.CAUSAL_LM, r=args.lora_rank, lora_alpha=2 * args.lora_rank, lora_dropout=0.05,
             target_modules=r"model\.language_model\.layers\.\d+\..*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)",
+            modules_to_save=[POSITION_HEAD] if args.sinkhorn_loss_weight else None,
         ),
         revision=revision or getattr(model.config, "_commit_hash", None),
     )
@@ -297,17 +416,19 @@ def main(argv=None):
         device = torch.device("cuda:0")
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
 
-    val_puzzles = load_puzzles(args.dataset_dir, "validation")[:args.validation_limit]
+    val_puzzles = load_puzzles(args.dataset_dir, "validation", panel_crops=args.panel_crops)[:args.validation_limit]
     prompt = (args.dataset_dir / "prompt.txt").read_text(encoding="utf-8").strip()
     if not prompt:
         raise ValueError("The dataset prompt is empty")
-    train_puzzles = [] if args.eval_only else load_puzzles(args.dataset_dir, "train")[:args.train_limit]
+    train_puzzles = [] if args.eval_only else load_puzzles(
+        args.dataset_dir, "train", panel_crops=args.panel_crops,
+    )[:args.train_limit]
     if not args.eval_only and not args.resume_from_checkpoint and (args.save_dir / "startup_config.json").exists():
         raise SystemExit("Use a fresh --save-dir or pass --resume-from-checkpoint.")
 
     set_seed(args.seed)
     model, processor = load_model(args, device, dtype)
-    collator = PuzzleCollator(processor, prompt)
+    collator = PuzzleCollator(processor, prompt, panel_crops=args.panel_crops, sinkhorn=bool(args.sinkhorn_loss_weight))
     args.save_dir.mkdir(parents=True, exist_ok=True)
     if args.eval_only:
         scores = evaluate_orders(
@@ -336,6 +457,7 @@ def main(argv=None):
     trainer = PuzzleTrainer(
         model=model, args=training_args, processing_class=processor, data_collator=collator,
         train_dataset=train_puzzles, eval_dataset=val_puzzles, max_new_tokens=args.max_new_tokens,
+        sinkhorn_loss_weight=args.sinkhorn_loss_weight,
     )
     if args.eval_before_training and not args.resume_from_checkpoint:
         trainer.evaluate(metric_key_prefix="baseline")

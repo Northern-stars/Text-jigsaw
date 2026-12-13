@@ -56,6 +56,24 @@ To resume, pass `--resume-from-checkpoint` with a `checkpoint-*` directory
 from the training run and reuse its data and training settings. The validation
 answer file is used only for local scoring.
 
+### Numbered panel crops and Sinkhorn ablation
+
+Use `--panel-crops` to append four individually numbered panel images to the
+existing composite, using the matching rows and panel paths in
+`pairwise_assets.jsonl`. The same train and validation manifests supply the
+puzzles and the JSON targets. The image budget `--max-image-tokens` applies to
+each image, including the composite. Prepare the sidecar with
+`python -m Solver.prepare_qwen_vl_pairwise_data` if it is missing.
+
+With `--panel-crops --sinkhorn-loss-weight 0.01`, a shared linear head maps
+each crop's mean final decoder state to four position scores. The auxiliary
+cross-entropy uses a 4×4 log-Sinkhorn assignment and the reference positions
+of the displayed panels. Trainer logs the unweighted `sinkhorn_loss` separately.
+To compare the two arms, keep the data and training arguments identical and
+use `--sinkhorn-loss-weight 0` for the crop-only arm. Both score the same
+generated JSON at validation time. Pass `--panel-crops` when evaluating
+either saved adapter with `--eval-only`.
+
 ## MangaZero Pairwise Order and Adjacency
 
 `prepare_qwen_vl_pairwise_data.py` reads the existing chapter-context v2 split,
