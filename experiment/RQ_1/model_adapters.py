@@ -19,19 +19,18 @@ from Solver.agent.vlm_ordering_solver import (
     parse_torch_dtype,
     to_pil,
 )
+from experiment.full_order import FullOrderQwen, FullOrderSolver
 
 
 class Qwen25VLAdapter:
     """Qwen2.5-VL adapter using the existing Qwen solver implementation."""
 
     def __new__(cls, model_name: str, **kwargs: Any) -> VLMOrderingSolver:
-        from Solver.agent.qwen_vl_ordering_solver import QwenVLOrderingSolver
-
         kwargs.setdefault("use_lora", False)
-        return QwenVLOrderingSolver(model_name=model_name, **kwargs)
+        return FullOrderQwen(model_name=model_name, **kwargs)
 
 
-class HuggingFaceVisionAdapter(VLMOrderingSolver):
+class HuggingFaceVisionAdapter(FullOrderSolver):
     """Generic Transformers image-to-text adapter for Llama 3.2 Vision."""
 
     def __init__(self, model_name: str, *, panel_count: int | None = None, max_new_tokens: int = 64, **kwargs: Any) -> None:
@@ -69,7 +68,7 @@ class HuggingFaceVisionAdapter(VLMOrderingSolver):
         return self.processor.batch_decode(generated, skip_special_tokens=True)[0]
 
 
-class InternVL25Adapter(VLMOrderingSolver):
+class InternVL25Adapter(FullOrderSolver):
     """InternVL2.5 adapter using its native ``chat`` interface."""
 
     def __init__(self, model_name: str, *, panel_count: int | None = None, max_new_tokens: int = 64, **kwargs: Any) -> None:
@@ -150,7 +149,7 @@ def _data_url(image: Any) -> str:
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-class OpenAICompatibleAdapter(VLMOrderingSolver):
+class OpenAICompatibleAdapter(FullOrderSolver):
     """OpenAI-compatible multimodal API adapter (OpenAI GPT-4.1/GPT-4o)."""
 
     def __init__(self, model_name: str, *, panel_count: int | None = None, max_new_tokens: int = 64, api_key: str | None = None, base_url: str | None = None, **_: Any) -> None:
@@ -181,7 +180,7 @@ class OpenAICompatibleAdapter(VLMOrderingSolver):
         return response.choices[0].message.content or ""
 
 
-class GeminiAdapter(VLMOrderingSolver):
+class GeminiAdapter(FullOrderSolver):
     """Google Gemini multimodal API adapter."""
 
     def __init__(self, model_name: str, *, panel_count: int | None = None, max_new_tokens: int = 64, api_key: str | None = None, **_: Any) -> None:
@@ -206,7 +205,7 @@ class GeminiAdapter(VLMOrderingSolver):
         return response.text or ""
 
 
-class ClaudeAdapter(VLMOrderingSolver):
+class ClaudeAdapter(FullOrderSolver):
     """Anthropic Claude multimodal API adapter."""
 
     def __init__(self, model_name: str, *, panel_count: int | None = None, max_new_tokens: int = 64, api_key: str | None = None, **_: Any) -> None:
@@ -254,7 +253,4 @@ def create_adapter(model_family: str, model_name: str, **kwargs: Any) -> VLMOrde
     key = model_family.strip().lower()
     if key not in MODEL_ADAPTERS:
         raise ValueError(f"Unknown model family {model_family!r}; choose from {sorted(MODEL_ADAPTERS)}")
-    if key == "llama3.2-vision":
-        kwargs.setdefault("model_name", model_name)
-        return MODEL_ADAPTERS[key](**kwargs)
     return MODEL_ADAPTERS[key](model_name=model_name, **kwargs)

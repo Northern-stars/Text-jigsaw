@@ -5,7 +5,7 @@
     "model_family": null,
     "model_name": null,
     "model_revision": null,
-    "panel_count": 6,
+    "panel_count": 4,
     "max_puzzles": null,
     "seed": 42,
     "max_new_tokens": 64,

@@ -6,7 +6,7 @@
     "condition": null,
     "model_name": "Qwen/Qwen2.5-VL-3B-Instruct",
     "model_revision": null,
-    "panel_count": 6,
+    "panel_count": 4,
     "train_puzzles": null,
     "epochs": 3,
     "batch_size": 1,

@@ -25,9 +25,8 @@ from torch.utils.data import DataLoader, Subset
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from Solver.agent.qwen_vl_ordering_solver import QwenVLOrderingSolver
+from experiment.full_order import TASK, FullOrderQwen, ordering_metrics, shuffle_panels
 from Solver.data.panel_ordering_dataset import MangaZeroPanelOrderingDataset, collate_panel_ordering_batch
-from Solver.utils import ordering_metrics, randomize_training_batch
 from experiment.run_logger import ExperimentLogger
 
 
@@ -42,7 +41,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--condition", choices=CONDITIONS, required=True)
     parser.add_argument("--model-name", default="Qwen/Qwen2.5-VL-3B-Instruct")
     parser.add_argument("--model-revision", default=None, help="Pin a model/processor commit hash for reproducibility.")
-    parser.add_argument("--panel-count", type=int, default=6)
+    parser.add_argument("--panel-count", type=int, default=4)
     parser.add_argument("--train-puzzles", type=int, default=None, help="Common budget per condition; defaults to the smallest style pool.")
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch-size", type=int, default=1)
@@ -89,7 +88,6 @@ def _dataset(manifest: Path, split: str, args: argparse.Namespace) -> MangaZeroP
         split=split,
         image_size=(args.image_width, args.image_height),
         use_layout=False,
-        given_endpoints=True,
         allow_empty=True,
     )
 
@@ -148,8 +146,8 @@ def select_balanced_indices(dataset: MangaZeroPanelOrderingDataset, condition: s
     return selected
 
 
-def _build_solver(args: argparse.Namespace) -> QwenVLOrderingSolver:
-    return QwenVLOrderingSolver(
+def _build_solver(args: argparse.Namespace) -> FullOrderQwen:
+    return FullOrderQwen(
         model_name=args.model_name,
         revision=args.model_revision,
         panel_count=args.panel_count,
@@ -169,11 +167,12 @@ def _build_solver(args: argparse.Namespace) -> QwenVLOrderingSolver:
 
 
 @torch.no_grad()
-def evaluate(solver: QwenVLOrderingSolver, loader: DataLoader, device: torch.device, split: str) -> dict[str, Any]:
+def evaluate(solver: FullOrderQwen, loader: DataLoader, device: torch.device, split: str, seed: int = 42) -> dict[str, Any]:
     solver.backbone.eval()
     totals: dict[str, list[float]] = defaultdict(list)
     by_style: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for batch in loader:
+        batch = shuffle_panels(batch, seed)
         images = batch["panel_images"].to(device)
         for index, image_set in enumerate(images):
             panels = [image_set[j] for j in range(image_set.shape[0])]
@@ -181,9 +180,7 @@ def evaluate(solver: QwenVLOrderingSolver, loader: DataLoader, device: torch.dev
             style = batch["style"][index]
             try:
                 result = solver.solve(panels, texts)
-                prediction = torch.tensor(result.order, dtype=torch.long).unsqueeze(0)
-                target = batch["target_order"][index:index + 1].cpu()
-                metrics = ordering_metrics(prediction, target)
+                metrics = ordering_metrics(result.order, batch["target_order"][index].tolist())
                 valid = True
                 raw_output = result.raw_output
             except Exception as exc:
@@ -197,7 +194,8 @@ def evaluate(solver: QwenVLOrderingSolver, loader: DataLoader, device: torch.dev
             by_style[style]["valid_output"].append(float(valid))
             if hasattr(solver, "experiment_logger"):
                 solver.experiment_logger.log_metrics({
-                    "type": "prediction", "split": split, "sequence_id": batch["sequence_id"][index],
+                    "type": "prediction", "split": split, "task": TASK,
+                    "display_order_original_panel_ids": batch["input_panel_indices"][index].tolist(), "sequence_id": batch["sequence_id"][index],
                     "style": style, "work_id": batch["work_id"][index], "target": batch["target_order"][index].tolist(),
                     "prediction": result.order if valid else None, "raw_output": raw_output,
                     "metrics": metrics, "valid_output": valid,
@@ -219,6 +217,8 @@ def main() -> None:
     all_rows = [json.loads(line) for line in args.manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
     _validate_work_splits(all_rows)
     train_base = _dataset(args.manifest, "train", args)
+    if any(len(sample.panels) != args.panel_count for sample in train_base.samples):
+        raise ValueError("Training panel count differs from --panel-count")
     style_counts = {style: sum(s.style == style for s in train_base.samples) for style in ("manga", "comics")}
     if not all(style_counts.values()):
         raise ValueError(f"RQ2 needs train samples from both styles, got {style_counts}")
@@ -232,13 +232,15 @@ def main() -> None:
     if not len(val_dataset) or not len(test_dataset):
         raise ValueError("RQ2 requires non-empty work-held-out val and test splits")
     for split_name, split_dataset in (("val", val_dataset), ("test", test_dataset)):
+        if any(len(sample.panels) != args.panel_count for sample in split_dataset.samples):
+            raise ValueError(f"{split_name} panel count differs from --panel-count")
         observed_styles = {sample.style for sample in split_dataset.samples}
         if observed_styles != {"manga", "comics"}:
             raise ValueError(f"RQ2 {split_name} split must contain both styles; found {sorted(observed_styles)}")
 
     config = {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items() if key != "resume"}
     config["manifest_sha256"] = hashlib.sha256(args.manifest.read_bytes()).hexdigest()
-    config["task"] = "order_middle_given_first_last"
+    config["task"] = TASK
     config.update({"effective_train_puzzles": budget, "train_style_counts": {style: sum(train_base.samples[i].style == style for i in selected) for style in ("manga", "comics")}, "selected_sequence_ids": [train_base.samples[i].sequence_id for i in selected]})
     run_id = args.run_id or f"{args.condition}_seed{args.seed}"
     run_dir = args.run_root / run_id
@@ -271,7 +273,7 @@ def main() -> None:
         losses: list[float] = []
         optimizer.zero_grad(set_to_none=True)
         for step, batch in enumerate(train_loader, start=1):
-            batch = randomize_training_batch(batch, use_layout=False)
+            batch = shuffle_panels(batch)
             images = batch["panel_images"].to(device)
             target = batch["target_order"].to(device)
             loss = solver.compute_loss(images, batch.get("dialog_texts"), target) / args.grad_accum_steps
@@ -284,7 +286,7 @@ def main() -> None:
                 global_step += 1
             losses.append(float(loss.item() * args.grad_accum_steps))
         train_loss = float(np.mean(losses)) if losses else 0.0
-        val_metrics = evaluate(solver, val_loader, device, "val")
+        val_metrics = evaluate(solver, val_loader, device, "val", args.seed)
         record = {"type": "epoch", "epoch": epoch, "global_step": global_step, "condition": args.condition, "train_loss": train_loss, "val": val_metrics, "optimizer_steps_this_epoch": math.ceil(len(train_loader) / args.grad_accum_steps)}
         logger.log_metrics(record)
         logger.log(f"epoch={epoch}/{args.epochs} step={global_step} train_loss={train_loss:.6f} val_exact={val_metrics['exact_match']:.4f} val_pairwise={val_metrics['pairwise_accuracy']:.4f}")
@@ -295,7 +297,7 @@ def main() -> None:
             logger.save_checkpoint("best.pt", model_state=solver.trainable_state_dict(), optimizer=optimizer, epoch=epoch, global_step=global_step, extra={"best_val": best_val})
     state = ExperimentLogger.load_checkpoint(run_dir / "checkpoints" / "best.pt", restore_rng=False, map_location=device)
     solver.load_trainable_state_dict(state["model"])
-    test_metrics = evaluate(solver, test_loader, device, "test")
+    test_metrics = evaluate(solver, test_loader, device, "test", args.seed)
     logger.log_metrics({"type": "final_test", "condition": args.condition, "selected_epoch": state["epoch"], "test": test_metrics})
     logger.log(f"final_test selected_epoch={state['epoch']} exact={test_metrics['exact_match']:.4f} pairwise={test_metrics['pairwise_accuracy']:.4f}")
     logger.save_checkpoint("final.pt", model_state=solver.trainable_state_dict(), optimizer=optimizer, epoch=state["epoch"], global_step=global_step, extra={"test": test_metrics, "best_val": best_val})

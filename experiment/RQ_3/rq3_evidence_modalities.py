@@ -23,7 +23,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from Solver.agent.vlm_ordering_solver import build_ordering_messages
+from experiment.full_order import TASK, build_messages
 from experiment.eval_utils import add_model_args, build_solver, load_dataset, run_condition, snapshot_checkpoint
 from experiment.run_logger import ExperimentLogger
 
@@ -34,6 +34,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--text-manifest", type=Path, required=True, help="Manifest whose dialog_texts are used")
     parser.add_argument("--multimodal-manifest", type=Path, required=True)
     parser.add_argument("--split", default="test", choices=("val", "test"))
+    parser.add_argument("--seed", type=int, default=42)
     add_model_args(parser)
     return parse_args_with_config(parser, script_file=__file__)
 
@@ -42,12 +43,12 @@ def main() -> None:
     args = parse_args()
     if args.batch_size != 1:
         raise ValueError("RQ3 currently requires --batch-size 1 so paired records remain unambiguous")
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
     solver = build_solver(args)
     run_dir = args.run_root / args.run_id
     config = {key: (str(value) if isinstance(value, Path) else value) for key, value in vars(args).items()}
     config["experiment"] = "RQ3_evidence_modalities"
-    config["task"] = "order_middle_given_first_last"
+    config["task"] = TASK
     config["layout_blind_protocol"] = True
     config["visual_only_requires_masked_manifest"] = True
     config.update(snapshot_checkpoint(args.checkpoint, run_dir))
@@ -67,18 +68,17 @@ def main() -> None:
         ids = [sample.sequence_id for sample in dataset.samples]
         if len(ids) != len(set(ids)):
             raise ValueError(f"{condition} manifest contains duplicate sequence IDs")
-        sequence_sets[condition] = set(ids)
+        sequence_sets[condition] = {sample.sequence_id: sample.target_order for sample in dataset.samples}
         datasets[condition] = dataset
-    if len({frozenset(ids) for ids in sequence_sets.values()}) != 1:
-        raise ValueError("RQ3 modality manifests must have identical sequence IDs for paired comparison")
+    if any(rows != sequence_sets["visual_text"] for rows in sequence_sets.values()):
+        raise ValueError("RQ3 modality manifests must have matching IDs and full target orders")
     for condition, (_, include_images, include_text) in conditions.items():
         dataset = datasets[condition]
-        prompt_factory = lambda panels, texts, images=include_images: build_ordering_messages(
-            panels, texts, start_index=solver.start_index, include_images=images,
-            no_image_note="No panel images are provided; use only the supplied panel text." if not images else None,
-        )
+        def prompt_factory(panels, texts, images=include_images):
+            return build_messages(panels, texts, include_images=images)
+
         result = run_condition(
-            solver, dataset, args, logger, condition=condition,
+            solver, dataset, args, logger, condition=condition, seed=args.seed,
             prompt_factory=prompt_factory, include_images=include_images, include_text=include_text,
         )
         results[condition] = result

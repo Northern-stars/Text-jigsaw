@@ -1,7 +1,7 @@
 {
   "defaults": {
     "manifest": null,
-    "split": "test",
-    "seed": 0
+    "split": "validation",
+    "seed": 42
   }
 }

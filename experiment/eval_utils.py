@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import random
 import shutil
 import sys
 from pathlib import Path
@@ -16,17 +15,16 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from Solver.agent.qwen_vl_ordering_solver import QwenVLOrderingSolver
+from experiment.full_order import TASK, FullOrderQwen, ordering_metrics, shuffle_panels
 from Solver.data.panel_ordering_dataset import MangaZeroPanelOrderingDataset, collate_panel_ordering_batch
-from Solver.utils import ordering_metrics
 from experiment.run_logger import ExperimentLogger
 
 
-def add_model_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--checkpoint", type=Path, required=True, help="RQ2 best.pt or compatible logger checkpoint")
-    parser.add_argument("--model-name", required=True)
+def add_model_args(parser: argparse.ArgumentParser, *, require_checkpoint=True) -> None:
+    parser.add_argument("--checkpoint", type=Path, required=require_checkpoint, help="Full-order RQ2 best.pt")
+    parser.add_argument("--model-name", required=require_checkpoint)
     parser.add_argument("--model-revision", default=None)
-    parser.add_argument("--panel-count", type=int, default=6)
+    parser.add_argument("--panel-count", type=int, default=4)
     parser.add_argument("--torch-dtype", default="bfloat16", choices=("auto", "float32", "float16", "bfloat16"))
     parser.add_argument("--attn-implementation", default="sdpa")
     parser.add_argument("--min-pixels", type=int, default=None)
@@ -47,27 +45,11 @@ def add_model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--run-id", required=True)
 
 
-def build_solver(args: argparse.Namespace) -> QwenVLOrderingSolver:
+def build_solver(args: argparse.Namespace) -> FullOrderQwen:
     state = ExperimentLogger.load_checkpoint(args.checkpoint, restore_rng=False, map_location="cpu")
-    if state.get("schema_version") == 1:
-        from Solver.puzzle import TASK
-        from Solver.runtime import restore_checkpoint
-        from Solver.solvers import create_solver
-        if state.get("task") != TASK:
-            raise ValueError("Experiment checkpoint task differs from endpoint ordering")
-        if state["solver"] != "qwen_vl":
-            raise ValueError("RQ3/RQ4 prompting requires a generative qwen_vl checkpoint")
-        options = dict(state["config"]["model_options"])
-        if options["panel_count"] != args.panel_count:
-            raise ValueError("Experiment panel count differs from checkpoint")
-        options.update(torch_dtype=args.torch_dtype, device_map=args.device_map,
-                       load_in_4bit=args.load_in_4bit, max_new_tokens=args.max_new_tokens)
-        wrapped = create_solver("qwen_vl", options).place(args.device,
-            dispatched=bool(args.load_in_4bit or args.device_map))
-        restore_checkpoint(state, wrapped)
-        wrapped.eval()
-        return wrapped.model
-    solver = QwenVLOrderingSolver(
+    if state.get("model", {}).get("task") != TASK:
+        raise ValueError("Expected a full-order RQ2 checkpoint")
+    solver = FullOrderQwen(
         model_name=args.model_name,
         revision=args.model_revision,
         panel_count=args.panel_count,
@@ -97,7 +79,6 @@ def load_dataset(manifest: Path, split: str, args: argparse.Namespace) -> MangaZ
         split=split,
         image_size=(args.image_width, args.image_height),
         use_layout=False,
-        given_endpoints=True,
         allow_empty=True,
         manifest_path=manifest,
     )
@@ -117,7 +98,7 @@ def snapshot_checkpoint(source: Path, run_dir: Path) -> dict[str, str]:
 
 
 def run_condition(
-    solver: QwenVLOrderingSolver,
+    solver: FullOrderQwen,
     dataset: MangaZeroPanelOrderingDataset,
     args: argparse.Namespace,
     logger: ExperimentLogger,
@@ -135,22 +116,16 @@ def run_condition(
     failures: dict[str, int] = {}
     solver.backbone.eval()
     for batch in loader:
+        batch = shuffle_panels(batch, seed)
         images = batch["panel_images"].to(torch.device(args.device))
         for i in range(images.shape[0]):
             sequence_id = batch["sequence_id"][i]
             panel_count = images.shape[1]
-            seed_value = int(hashlib.sha256(f"{seed}:{sequence_id}".encode("utf-8")).hexdigest()[:16], 16)
-            display_order = list(range(1, panel_count - 1))
-            random.Random(seed_value).shuffle(display_order)
-            display_order.insert(0, 0)
-            display_order.append(panel_count - 1)
-            original_to_display = {original: shown for shown, original in enumerate(display_order)}
-            panels = [images[i, j] for j in display_order]
-            texts = [batch["dialog_texts"][i][j] for j in display_order] if include_text else None
-            target_original = batch["target_order"][i].tolist()
-            target = [original_to_display[int(panel)] for panel in target_original]
-            if not include_images:
-                panels = [None] * len(panels)
+            if panel_count != args.panel_count:
+                raise ValueError("Manifest panel count differs from --panel-count")
+            panels = list(images[i]) if include_images else [None] * panel_count
+            texts = batch["dialog_texts"][i] if include_text else None
+            target = batch["target_order"][i].tolist()
             raw = ""
             try:
                 prompt = prompt_factory(panels, texts)
@@ -158,7 +133,7 @@ def run_condition(
                 prediction = (answer_parser or solver.answer_generator)(raw, len(panels))
                 solver._validate(prediction, len(panels))
                 valid = True
-                metrics = ordering_metrics(torch.tensor(prediction).unsqueeze(0), torch.tensor(target).unsqueeze(0))
+                metrics = ordering_metrics(prediction, target)
                 err = ""
             except Exception as exc:
                 raw = raw or f"{type(exc).__name__}: {exc}"
@@ -171,11 +146,11 @@ def run_condition(
                 scores[key].append(float(value))
             scores["valid_output"].append(float(valid))
             record = {
-                "task": "order_middle_given_first_last", "given_first_index": 0,
+                "task": TASK,
                 "type": "prediction", "condition": condition,
                 "sequence_id": sequence_id, "style": batch["style"][i],
                 "work_id": batch["work_id"][i],
-                "display_order_original_panel_ids": batch["input_panel_indices"][i, display_order].tolist(),
+                "display_order_original_panel_ids": batch["input_panel_indices"][i].tolist(),
                 "target": target, "prediction": prediction if valid else None, "raw_output": str(raw),
                 "metrics": metrics, "valid_output": valid, "error_type": err,
             }

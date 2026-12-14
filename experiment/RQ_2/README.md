@@ -2,7 +2,7 @@
 
 Compare `manga_only`, `comics_only`, and `mixed` Qwen2.5-VL LoRA runs under
 the same number of unique puzzles, epochs, optimizer settings, model revision,
-and seed. Each puzzle fixes the first and last panels. The best validation
+and seed. Training reshuffles all panels and their dialogue together. The best validation
 exact match selects the checkpoint for the final test.
 
 ## Build the manifest
@@ -29,7 +29,7 @@ settings. Repeat across seeds for the study.
 
 ```powershell
 python -m experiment.RQ_2.rq2_style_balance --manifest experiments/manifests/rq2_seed42.jsonl `
-  --condition mixed --run-id mixed_seed42 --seed 42 --train-puzzles 20000 --epochs 3 `
+  --condition mixed --panel-count 6 --run-id mixed_seed42 --seed 42 --train-puzzles 20000 --epochs 3 `
   --model-name Qwen/Qwen2.5-VL-7B-Instruct --model-revision MODEL_COMMIT --load-in-4bit --device-map auto
 ```
 

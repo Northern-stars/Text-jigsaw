@@ -311,6 +311,15 @@ def parse_ordering_answer(
 # Default VLM backend (Qwen2.5-VL)
 # ---------------------------------------------------------------------------
 
+def message_images(conversations):
+    """Collect the embedded PIL panels when qwen_vl_utils is unavailable."""
+    return [
+        item["image"] for conversation in conversations for message in conversation
+        if isinstance(message["content"], list) for item in message["content"]
+        if item["type"] == "image"
+    ] or None
+
+
 class QwenVLInfer:
     """Default ``vlm_infer`` callable backed by a Qwen2.5-VL model+processor.
 
@@ -378,7 +387,7 @@ class QwenVLInfer:
         try:
             from qwen_vl_utils import process_vision_info
         except ImportError:
-            return self.processor(text=texts, return_tensors="pt", padding=True)
+            return self.processor(text=texts, images=message_images(messages), return_tensors="pt", padding=True)
         images, videos = process_vision_info(messages)
         return self.processor(text=texts, images=images, videos=videos, return_tensors="pt", padding=True)
 

@@ -25,6 +25,7 @@ from Solver.agent.vlm_ordering_solver import (
     build_ordering_messages,
     build_ordering_messages_guess,
     build_ordering_messages_mirage,
+    message_images,
     parse_torch_dtype,
     to_pil,
 )
@@ -223,7 +224,7 @@ class QwenVLOrderingSolver(VLMOrderingSolver):
             images, videos = process_vision_info(messages)
             inputs = self.processor(text=[text], images=images, videos=videos, return_tensors="pt")
         except ImportError:
-            inputs = self.processor(text=[text], return_tensors="pt")
+            inputs = self.processor(text=[text], images=message_images([messages]), return_tensors="pt")
         return inputs
 
     # ------------------------------------------------------------------

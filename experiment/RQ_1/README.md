@@ -16,14 +16,12 @@ Made2Order, Qwen permutation classification, and Qwen autoregressive pointer
 baselines run through the [unified solver CLI](../../Solver/README.md#train-and-test).
 
 Run a zero-shot model comparison with a
-[work-level manifest](../RQ_2/README.md#build-the-manifest). The input fixes
-both endpoints and shuffles the middle panels reproducibly per sample. The
-runner supplies panel images and dialogue with layout features disabled.
+[work-level manifest](../RQ_2/README.md#build-the-manifest). The input shuffles all panels reproducibly per sample. The runner supplies panel images and dialogue with layout features disabled.
 
 ```powershell
 python -m experiment.RQ_1.rq1_model_comparison `
   --manifest experiments/manifests/rq2_seed42.jsonl --split test `
-  --model-family qwen2.5-vl --model-name Qwen/Qwen2.5-VL-7B-Instruct `
+  --model-family qwen2.5-vl --panel-count 6 --model-name Qwen/Qwen2.5-VL-7B-Instruct `
   --run-root experiments/rq1 --run-id qwen25vl_7b_seed42 --device-map auto
 ```
 

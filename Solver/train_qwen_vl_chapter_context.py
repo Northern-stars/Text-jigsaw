@@ -85,10 +85,10 @@ def load_records(path):
 def load_puzzles(root, split, *, panel_crops=False):
     manifest = load_records(root / f"{split}.jsonl")
     answers = manifest
-    if split == "validation":
-        answers = load_records(root / "local/validation_answers.jsonl")
+    if split in ("validation", "test"):
+        answers = load_records(root / "local" / f"{split}_answers.jsonl")
         if manifest.keys() != answers.keys():
-            raise ValueError("Validation question and answer IDs differ")
+            raise ValueError(f"{split} question and answer IDs differ")
 
     assets = {}
     if panel_crops:
