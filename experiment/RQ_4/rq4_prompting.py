@@ -10,11 +10,13 @@ if _cli_root is not None and str(_cli_root) not in _cli_sys.path:
 from config.cli import parse_args_with_config
 
 import argparse
+import random
 import json
 import re
 import sys
 from pathlib import Path
-from collections import Counter
+from collections import Counter, defaultdict
+from experiment.RQ_4.permutation import variants, summarize
 from time import perf_counter
 
 import torch
@@ -54,6 +56,8 @@ def parse_args(argv=None):
     parser.add_argument("--adapter", type=Path, help="Scheme A LoRA directory (omit for base model)")
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--max-image-tokens", type=int, default=512)
+    parser.add_argument("--permutation-consistency", action="store_true",
+                        help="Run eight balanced layouts per Scheme A puzzle; --limit samples by seed")
     parser.add_argument("--limit", type=int, help="First N validation puzzles for smoke testing")
     parser.add_argument("--split", choices=("val", "validation", "test"), default="validation")
     parser.add_argument("--seed", type=int, default=42)
@@ -67,6 +71,8 @@ def parse_args(argv=None):
         parser.error("Use batch size 1 and positive token budgets")
     if not args.modes or len(set(args.modes)) != len(args.modes):
         parser.error("Select distinct prompt modes")
+    if args.permutation_consistency and not args.dataset_dir:
+        parser.error("Permutation consistency requires --dataset-dir")
     if args.dataset_dir:
         if args.checkpoint or args.panel_count != 4:
             parser.error("Scheme A uses four panels and accepts --adapter for fine-tuned weights")
@@ -89,7 +95,54 @@ def instruction(mode):
     return GUIDANCE[mode] + ' End with a separate line: FINAL ORDER: {"order":[...]} using each ID once.'
 
 
+def _plain(raw):
+    text = re.sub(r"(?m)^[ \t]*(?:#{1,6}[ \t]+|[-*][ \t]+(?=[*A-Za-z]))?", "", str(raw))
+    return text.replace("**", "").replace("__", "").strip()
+
+
+def _permutation(value, count):
+    """Normalize only complete answer shapes, then use the shared ID validator."""
+    value = value.strip().removesuffix(".").strip()
+    fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", value, re.I | re.S)
+    if fence:
+        value = fence[1]
+    wrapped = re.fullmatch(r'[\[{]\s*"order"\s*:\s*(\[[^\[\]]+\])\s*[\]}]', value)
+    if wrapped:
+        value = wrapped[1]
+    if value.startswith("[") and value.endswith("]"):
+        inner = value[1:-1]
+    else:
+        inner = value
+    item = r"(?:Panel\s+)?[0-9]+"
+    if re.fullmatch(rf"{item}(?:\s*(?:->|\u2192|-|,)\s*{item})+", inner.strip(), re.I):
+        value = "[" + ",".join(re.findall(r"[0-9]+", inner)) + "]"
+    if not value.startswith(("[", "{")):
+        raise ValueError("Expected a complete order")
+    return parse_order(value, count)
+
+
+def parse_rq4_order(raw, count):
+    """Read a terminal answer only. Never fall back to an intermediate candidate."""
+    text = _plain(raw)
+    markers = list(re.finditer(
+        r"(?im)^(?:therefore,?\s+)?(?:the\s+)?final order(?:\s+(?:is|should be)\b\s*:?|\s*:)[ \t]*", text))
+    if markers:
+        for previous, current in zip(markers, markers[1:]):
+            section = text[previous.end():current.start()].strip()
+            # A Markdown section may precede the actual final answer.
+            if re.match(r'(?:```|\[|\{|(?:Panel\s+)?[0-9])', section, re.I):
+                raise ValueError("Multiple final orders")
+        return _permutation(text[markers[-1].end():], count)
+    # Some free-form explanations introduce a separate terminal JSON object.
+    if not re.search(r"(?i)\bcandidate\b", text):
+        tail = re.search(r'(?m)^\{\s*"order"\s*:', text)
+        if tail and not re.search(r'[\[\]{}]', text[:tail.start()]) and '```' not in text:
+            return _permutation(text[tail.start():], count)
+    return _permutation(text, count)
+
+
 def error_profile(prediction, target, raw, valid):
+    raw = _plain(raw)
     wrong = [i for i, (a, b) in enumerate(zip(prediction or [], target)) if a != b]
     if not valid:
         category = "invalid_output"
@@ -103,10 +156,10 @@ def error_profile(prediction, target, raw, valid):
         category = "other_permutation_error"
     candidates = []
     for label in ("A", "B"):
-        match = re.search(rf"(?im)^[ \t]*Candidate {label}:\s*(\[[^\]\n]+\])", raw)
+        match = re.search(rf"(?im)^[ \t]*Candidate {label}:[ \t]*([^\n]+)", raw)
         if match:
             try:
-                candidates.append(parse_order(match[1], len(target)))
+                candidates.append(_permutation(match[1], len(target)))
             except ValueError:
                 continue
     distinct = len(candidates) == 2 and candidates[0] != candidates[1]
@@ -115,7 +168,7 @@ def error_profile(prediction, target, raw, valid):
         "evidence_sections": all(re.search(rf"(?im)^\s*{label}:", raw) for label in ("Evidence", "Relations")),
         "two_candidates": distinct,
         "selected_candidate": distinct and prediction in candidates,
-        "has_comparison": bool(re.search(r"(?im)^\s*Compare:", raw)),
+        "has_comparison": bool(re.search(r"(?im)^\s*(?:Compare|Comparison):", raw)),
     }
 
 
@@ -130,7 +183,15 @@ def run_scheme_a(args, config):
         torch.bfloat16 if device.type == "cuda" and torch.cuda.is_bf16_supported() else
         torch.float16 if device.type == "cuda" else torch.float32
     )
-    puzzles = load_puzzles(args.dataset_dir, args.split, panel_crops=True)[:args.limit]
+    puzzles = load_puzzles(args.dataset_dir, args.split, panel_crops=True)
+    if args.permutation_consistency:
+        puzzles = sorted(puzzles, key=lambda p: p.puzzle_id)
+        if args.limit:
+            puzzles = random.Random(args.seed).sample(puzzles, args.limit)
+        config["puzzle_ids"] = [p.puzzle_id for p in puzzles]
+    else:
+        puzzles = puzzles[:args.limit]
+    count = len(puzzles) * (8 if args.permutation_consistency else 1)
     prompt = (args.dataset_dir / "prompt.txt").read_text(encoding="utf-8").strip()
     prefix, separator, _ = prompt.partition("Return a JSON object")
     if not separator:
@@ -145,7 +206,9 @@ def run_scheme_a(args, config):
     for mode, question in prompts.items():
         collator = PuzzleCollator(processor, question, panel_crops=True)
         sums, errors = Counter(), Counter()
-        for index, puzzle in enumerate(puzzles, 1):
+        groups = defaultdict(list)
+        rows = variants(puzzles, args.seed) if args.permutation_consistency else ((p, {}) for p in puzzles)
+        for index, (puzzle, layout) in enumerate(rows, 1):
             started = perf_counter()
             inputs = collator.encode_prompt([puzzle], padding_side="left").to(device)
             with torch.autocast("cuda", dtype=dtype, enabled=device.type == "cuda" and dtype != torch.float32):
@@ -155,7 +218,7 @@ def run_scheme_a(args, config):
             elapsed = perf_counter() - started
             target = [x - 1 for x in puzzle.reference_order]
             try:
-                order = parse_order(raw, 4)
+                order = parse_rq4_order(raw, 4)
             except ValueError:
                 order = None
             profile = error_profile(order, target, raw, order is not None)
@@ -166,15 +229,22 @@ def run_scheme_a(args, config):
                            latency_seconds=elapsed, reached_budget=tokens.size(1) == args.max_new_tokens)
             sums.update(metrics)
             sums.update({k: v for k, v in profile.items() if isinstance(v, bool)})
+            if layout:
+                ids = layout["display_to_original"]
+                original = [ids[i] for i in order] if order else None
+                layout["original_prediction"] = original
+                groups[puzzle.puzzle_id].append((original, ids) if original else None)
             logger.log_metrics({
-                "type": "prediction", "condition": mode, "puzzle_id": puzzle.puzzle_id,
+                **layout, "type": "prediction", "condition": mode, "puzzle_id": puzzle.puzzle_id,
                 "target": puzzle.reference_order, "prediction": [x + 1 for x in order] if order else None,
                 "raw_output": raw, "metrics": metrics, **profile,
             })
             if index % 10 == 0:
-                logger.log(f"{mode} {index}/{len(puzzles)}")
-        results[mode] = {key: total / len(puzzles) for key, total in sums.items()}
-        results[mode].update(count=len(puzzles), errors=dict(errors))
+                logger.log(f"{mode} {index}/{count}")
+        results[mode] = {key: total / count for key, total in sums.items()}
+        results[mode].update(count=count, errors=dict(errors))
+        if groups:
+            results[mode].update(summarize(groups))
         logger.log(f"{mode} {results[mode]}")
     return logger, results
 
@@ -198,7 +268,7 @@ def main():
             results[mode] = run_condition(
                 solver, dataset, args, logger, condition=mode,
                 prompt_factory=lambda panels, texts: build_messages(panels, texts, instruction=instruction(mode)),
-                include_images=True, include_text=True, seed=args.seed, extra=error_profile,
+                include_images=True, include_text=True, seed=args.seed, answer_parser=parse_rq4_order, extra=error_profile,
             )
             logger.log(f"{mode} {results[mode]}")
     logger.log_metrics({"type": "final", "experiment": "RQ4", "split": args.split, "results": results})

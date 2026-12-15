@@ -50,11 +50,33 @@ python -m experiment.RQ_4.rq4_prompting \
 format diagnostics. `rq4_results.json` contains scores by condition. Model IDs
 run from 1 to N. Scheme A logs use these IDs, manifest logs use zero-based slots.
 A standalone JSON order or array also counts when the model skips the requested
-explanation. For a response with prose the parser requires a terminal
-`FINAL ORDER:` followed by JSON. It accepts fenced JSON and decimal string IDs.
+explanation. Both RQ4 runners accept Markdown headings, bold labels, fenced
+JSON, decimal string IDs and complete comma, hyphen or arrow sequences after
+`FINAL ORDER:`. A single terminal order object on its own line can follow
+plain prose without candidate labels or earlier lists. Known bracket mistakes
+such as `["order":[1,2,3,4]]` are normalized before permutation validation.
+Validity measures recoverable orders, not strict JSON compliance.
 Invalid answers score zero. An intermediate candidate alone cannot score.
 
 Scheme A also reports mean generated tokens, wall time per example (image
 loading through decoding), fraction reaching the cap, evidence and relation
 headings, distinct legal candidates, final selection from those candidates,
 and a comparison heading. These format rates measure visible compliance only.
+
+## Permutation consistency (MangaZero Scheme A)
+
+Add `--permutation-consistency --limit 30 --seed 42 --modes direct cot` to the
+Scheme A command with a fresh run ID. Repeat without the adapter using a
+different run ID. In this mode the limit samples validation puzzles by seed
+from sorted IDs. Each has eight layouts (four rotations of a seeded shuffle
+and their reversals). The 1212px MangaZero composite keeps its headers while
+panel pixels, OCR, crop paths and targets move together. No dataset files change.
+
+Group predictions by condition and puzzle_id. layout_index identifies the view.
+display_to_original maps displayed labels to original shuffled IDs (one-based).
+original_prediction and original_target use those stable IDs. permutation_consistency
+averages within-puzzle exact agreement over valid pairs, excluding puzzles with
+fewer than two valid predictions. Check valid_pairs and puzzles_without_pairs.
+input_order_rate_valid counts copies of the displayed order among valid answers.
+EM and pairwise accuracy still include invalid predictions as zeros. Treat each
+source puzzle as a cluster, not each layout as an independent sample.
