@@ -12,6 +12,7 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
+from Solver.data.four_panel_puzzles import load_puzzles
 from Solver.puzzle import TASK
 
 
@@ -93,6 +94,8 @@ class MangaZeroPanelOrderingDataset(Dataset):
         return item
 
     def _load_samples(self) -> list[MangaZeroPanelSample]:
+        if self.manifest_path is None and (self.dataset_dir / "pairwise_assets.jsonl").is_file():
+            return self._load_four_panel_crops()
         split_jsonl_path = self.manifest_path or (self.dataset_dir / f"{self.split}.jsonl")
         if self.split != "all" and split_jsonl_path.exists():
             return self._load_samples_from_jsonl(
@@ -114,6 +117,23 @@ class MangaZeroPanelOrderingDataset(Dataset):
         if sample_paths:
             return [self._sample_from_json(json.loads(path.read_text(encoding="utf-8"))) for path in sample_paths]
         raise FileNotFoundError(f"No manifest.jsonl or numbered sample.json directories in {self.dataset_dir}")
+
+    def _load_four_panel_crops(self) -> list[MangaZeroPanelSample]:
+        """Use the SFT split and display slots, with only crop pixels as evidence."""
+        splits = ("train", "val", "test") if self.split == "all" else (self.split,)
+        samples = []
+        for split in splits:
+            name = "validation" if split == "val" else split
+            puzzles = load_puzzles(self.dataset_dir, name, panel_crops=True, require_composite=False)
+            for puzzle in puzzles:
+                samples.append(MangaZeroPanelSample(
+                    sequence_id=puzzle.puzzle_id, manga_id="", chapter_id="", split=split,
+                    panel_count=len(puzzle.panel_paths),
+                    target_order=[label - 1 for label in puzzle.reference_order],
+                    panels=[{"padded_path": str(path.relative_to(self.dataset_dir))}
+                            for path in puzzle.panel_paths],
+                ))
+        return samples
 
     def _load_samples_from_manifest(
         self,

@@ -7,7 +7,6 @@ import json
 import math
 import os
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,24 +22,11 @@ from transformers import AutoProcessor, BitsAndBytesConfig, Qwen2_5_VLForConditi
 from transformers import Trainer, TrainingArguments, set_seed
 
 from config.cli import parse_args_with_config, save_startup_config
+from Solver.data.four_panel_puzzles import PANEL_COUNT, Puzzle, load_puzzles, load_records, valid_order
 from Solver.data.panel_ordering_dataset import pairwise_accuracy
 
 
-PANEL_COUNT = 4
 POSITION_HEAD = "sinkhorn_position_head"
-
-
-@dataclass(frozen=True)
-class Puzzle:
-    puzzle_id: str
-    image_path: Path
-    reference_order: list[int]
-    panel_paths: tuple[Path, ...] = ()
-
-
-def valid_order(order):
-    return (isinstance(order, list) and len(order) == 4
-            and all(type(label) is int for label in order) and sorted(order) == [1, 2, 3, 4])
 
 
 def qwen_vision_tower(model):
@@ -65,57 +51,6 @@ def parse_order(text):
         if key == "order" and valid_order(order):
             return order
     return None
-
-
-def load_records(path):
-    records = {}
-    with path.open(encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                row = json.loads(line)
-                puzzle_id = row["puzzle_id"]
-                if not isinstance(puzzle_id, str) or not puzzle_id or puzzle_id in records:
-                    raise ValueError(f"Missing or duplicate puzzle ID in {path}: {puzzle_id!r}")
-                records[puzzle_id] = row
-    if not records:
-        raise ValueError(f"Empty manifest: {path}")
-    return records
-
-
-def load_puzzles(root, split, *, panel_crops=False):
-    manifest = load_records(root / f"{split}.jsonl")
-    answers = manifest
-    if split in ("validation", "test"):
-        answers = load_records(root / "local" / f"{split}_answers.jsonl")
-        if manifest.keys() != answers.keys():
-            raise ValueError(f"{split} question and answer IDs differ")
-
-    assets = {}
-    if panel_crops:
-        sidecar = root / "pairwise_assets.jsonl"
-        if not sidecar.is_file():
-            raise FileNotFoundError(f"{sidecar} is missing. Run python -m Solver.prepare_qwen_vl_pairwise_data first.")
-        assets = load_records(sidecar)
-
-    puzzles = []
-    for puzzle_id, row in manifest.items():
-        image_path = root / row["image_file"]
-        if not image_path.is_file():
-            raise FileNotFoundError(image_path)
-        order = answers[puzzle_id]["reference_order"]
-        if not valid_order(order):
-            raise ValueError(f"Invalid reference order for {puzzle_id}: {order!r}")
-        panel_paths = ()
-        if panel_crops:
-            asset = assets.get(puzzle_id)
-            if asset is None or asset["split"] != split or len(asset["panel_files"]) != PANEL_COUNT:
-                raise ValueError(f"Expected four panel crops for {puzzle_id} in {split}. Check {sidecar}.")
-            panel_paths = tuple(root / filename for filename in asset["panel_files"])
-            for path in panel_paths:
-                if not path.is_file():
-                    raise FileNotFoundError(path)
-        puzzles.append(Puzzle(puzzle_id, image_path, order, panel_paths))
-    return puzzles
 
 
 class PuzzleCollator:
