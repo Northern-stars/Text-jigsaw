@@ -1,35 +1,11 @@
 \begin{thebibliography}{10}
 
-\bibitem{compsac}
-Denis Stepanov, Dave Towey, Tsong~Yueh Chen, and Zhi~Quan Zhou.
-\newblock {A Virtual Reality OER Platform to Deliver Phobia-motivated
-  Experiences}, 2020.
-
-\bibitem{misra2016shuffle}
-Ishan Misra, C.~Lawrence Zitnick, and Martial Hebert.
-\newblock Shuffle and learn: Unsupervised learning using temporal order
-  verification.
-\newblock In {\em ECCV}, pages 527--544, 2016.
-
-\bibitem{yang2024made}
-Charig Yang, Weidi Xie, and Andrew Zisserman.
-\newblock Made to order: Discovering monotonic temporal changes via
-  self-supervised video ordering.
-\newblock In {\em ECCV}, 2024.
-
 \bibitem{iyyer2017gutter}
 Mohit Iyyer, Varun Manjunatha, Anupam Guha, Yogarshi Vyas, Jordan Boyd-Graber,
   Hal~Daum{\'e} III, and Larry Davis.
 \newblock The amazing mysteries of the gutter: Drawing inferences between
   panels in comic book narratives.
 \newblock In {\em CVPR}, 2017.
-
-\bibitem{gan2026comicvqa}
-Esther Gan, Hannah Brown, David Herel, Kenji Kawaguchi, Min-Yen Kan, and
-  Michael~Qizhe Shieh.
-\newblock {ComicVQA}: A benchmark for visual reasoning in multimodal {LLMs}.
-\newblock In {\em Findings of ACL}, 2026.
-\newblock ACL Anthology 2026.findings-acl.1268.
 
 \bibitem{hou2026chromic}
 Bingxuan Hou, Jiayi Lin, Chenyang Zhang, Dapeng Yin, Shuyue Zhu, Qingqing Hong,
@@ -46,6 +22,38 @@ Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
   comic strip?
 \newblock In {\em Findings of EMNLP}, 2025.
 \newblock ACL Anthology 2025.findings-emnlp.342.
+
+\bibitem{misra2016shuffle}
+Ishan Misra, C.~Lawrence Zitnick, and Martial Hebert.
+\newblock Shuffle and learn: Unsupervised learning using temporal order
+  verification.
+\newblock In {\em ECCV}, pages 527--544, 2016.
+
+\bibitem{yang2024made}
+Charig Yang, Weidi Xie, and Andrew Zisserman.
+\newblock Made to order: Discovering monotonic temporal changes via
+  self-supervised video ordering.
+\newblock In {\em ECCV}, 2024.
+
+\bibitem{gan2026comicvqa}
+Esther Gan, Hannah Brown, David Herel, Kenji Kawaguchi, Min-Yen Kan, and
+  Michael~Qizhe Shieh.
+\newblock {ComicVQA}: A benchmark for visual reasoning in multimodal {LLMs}.
+\newblock In {\em Findings of ACL}, 2026.
+\newblock ACL Anthology 2026.findings-acl.1268.
+
+\bibitem{xu2024visionflan}
+Zhiyang Xu, Chao Feng, Rulin Shao, Trevor Ashby, Ying Shen, Di~Jin, Yu~Cheng,
+  Qifan Wang, and Lifu Huang.
+\newblock {Vision-Flan}: Scaling human-labeled tasks in visual instruction
+  tuning.
+\newblock arXiv:2402.11690, 2024.
+
+\bibitem{vivoli2024comix}
+Emanuele Vivoli, Marco Bertini, and Dimosthenis Karatzas.
+\newblock {CoMix}: A comprehensive benchmark for multi-task comic
+  understanding.
+\newblock arXiv:2407.03550, 2024.
 
 \bibitem{tian2025position}
 Xinyu Tian, Shu Zou, Zhaoyuan Yang, and Jing Zhang.

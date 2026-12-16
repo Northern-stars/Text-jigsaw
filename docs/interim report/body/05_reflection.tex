@@ -1,0 +1,51 @@
+\begingroup\setlength{\parskip}{0.5em}
+\chapter{Reflection and Revised Work Plan}
+\label{ch:reflection}
+
+\section{Progress against the original plan}
+
+The original proposal scheduled training scale and style diversity experiments immediately after baseline evaluation. Near-chance performance in early runs complicated the interpretation of any subsequent learning curve. A plateau could reflect either limited gains from additional data or insufficient access to visual detail. The gap between training loss and validation performance in Made to Order further motivated examining how models combine visual and textual evidence. Input representation and prompting therefore took priority over RQ1 and RQ2.
+
+The revised plan established a sequence baseline and a measure of presentation sensitivity. Completed work includes puzzles from three collections, matched evidence conditions for RQ3 and a comparison of four RQ4 prompts. The current chapter split leaves transfer to unseen titles untested.
+
+\section{Lessons from the experiments}
+
+\subsection{Checking reading order across pages}
+
+The original MangaZero checks did not distinguish page order within a scan from panel order within each page. Correct within-page sequences could therefore appear in reverse page order.
+
+After verification of 24 cross-page puzzles against source scans, corrected references raised Astra's EM from 47\% to 54\% on the same 100 predictions. Eleven answers became correct and four became incorrect. Future audits will check within-page and cross-page windows separately, particularly when predictions exchange intact panel groups.
+
+\subsection{Separating input design from model adaptation}
+
+Initial experiments focused on simplifying the prediction target. Holding the sequence target fixed revealed a substantial effect of presentation. Adding numbered crops increased validation EM from 7\% to 17\% at step 752 (Table~\ref{tab:inputresults}), motivating the adoption of Scheme A.
+
+The fixed per-image token limit increased the total visual budget for five images. The comparison therefore confounds access to finer detail with the potential benefit of combining an overview and individual crops.
+
+\subsection{Deciding when to spend more inference time}
+
+The hypothesis that explanations facilitate evidence integration received limited support. For the adapted model, CoT increased mean latency from 0.84 to 8.75 seconds and reduced EM from 19\% to 10\%. Across repeated shuffles, the base model copied the display order in 231 of 238 valid CoT responses (Table~\ref{tab:shuffles}). Explanations alone did little to resolve presentation bias.
+
+These findings motivate testing whether short, supervised questions about specific disagreements between candidate sequences improve ordering accuracy at lower cost than full explanations.
+
+\section{Revised experimental priorities}
+
+\textbf{Evidence and presentation.}
+The matched RQ3 evaluation will identify transitions affected by dialogue removal. Independent variation of numbering, composite position and crop order will isolate presentation effects. Composite-only, crop-only and combined inputs will be compared at closely matched total visual budgets, with actual token counts recorded.
+
+\textbf{Training scale and transfer.}
+RQ1 will measure marginal gains across nested subsets at fixed input format and update budget. For RQ2, complete works will be reserved before sampling equally sized manga-only and mixed-style training sets. Reporting performance by held-out title will reveal whether gains generalise across works.
+
+\subsection{Fast--Slow reasoning with supervised local tasks}
+
+The proposed Fast--Slow extension to RQ4 will score complete sequences in a fast pass. Disagreement between leading candidates may trigger a slow pass targeting the disputed relation. Two operators will be fine-tuned separately using labels derived from published training sequences. At inference, each operator will receive only the selected panels and a question.
+
+\begin{itemize}[itemsep=3pt,topsep=3pt]
+\item \textbf{Two-panel precedence.} Which of two events occurs first in the published sequence? The answer distinguishes candidates that reverse their relative order.
+\item \textbf{Three-panel adjacency.} Does a third panel intervene between two targets? A positive answer excludes adjacency. A negative answer leaves open whether the fourth panel intervenes.
+\end{itemize}
+
+In Figure~\ref{fig:mze0001}, candidates $4,2,3,1$ and $4,2,1,3$ differ in whether panel 3 intervenes between panels 2 and 1. The local question targets the dialogue linking the clothes to a childhood memory. Predicted relations will adjust candidate scores using weights calibrated on development data.
+
+Evaluation on held-out local questions will precede comparison of direct prediction, selective review and exhaustive review. Outcomes will include EM, corrected and newly introduced errors, and end-to-end latency. If corrections fail to outweigh regressions, error analysis will take priority over further routing development.
+\par\endgroup

@@ -1,2 +1,44 @@
 \chapter{Introduction}
 \label{ch:introduction}
+
+\section{Reasoning across images}
+
+A character looks up at a washing line and recalls her childhood. Interpreting this transition requires linking her gaze, the object in view and her subsequent recollection across several images.
+
+Visual semantic understanding in multimodal large language models (MLLMs) involves identifying characters, actions and objects of attention. Cross-image reasoning draws on these observations to infer temporal and causal relations. Comic panel reordering provides a task for assessing both abilities.
+
+\section{Comic panel reordering}
+
+Motion direction can reveal frame order within a continuous video shot. Comics frequently omit intermediate actions, change viewpoint or introduce flashbacks. Gaze, dialogue and facial expressions can establish continuity across these transitions~\cite{iyyer2017gutter}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{@{}cccc@{}}
+\includegraphics[height=3.25cm]{images/MZE0001/1.png} &
+\includegraphics[height=3.25cm]{images/MZE0001/2.png} &
+\includegraphics[height=3.25cm]{images/MZE0001/3.png} &
+\includegraphics[height=3.25cm]{images/MZE0001/4.png} \\
+1 & 2 & 3 & 4
+\end{tabular}
+\caption[MangaZero puzzle MZE0001]{Four shuffled panels from Naoki Urasawa's \emph{20th Century Boys} (MangaZero, MZE0001). Numbers indicate display positions. The published reading order is $4 \rightarrow 2 \rightarrow 3 \rightarrow 1$.}
+\label{fig:mze0001}
+\end{figure}
+
+In Figure~\ref{fig:mze0001}, the baby clothes in panel 4 explain the woman's upward glance and words in panel 2. Her reference to her age in panel 3 links the clothes to the infant in panel 1, suggesting a transition from observation to memory.
+
+Each puzzle presents four shuffled consecutive panels without the original layout or surrounding panels. Both endpoints are unknown, yielding $4!=24$ candidate sequences.
+
+\section{Research aim and objectives}
+
+Previous studies examine comic pages and wordless strips~\cite{hou2026chromic,wang2025strip}. In dialogue-rich manga, speech may establish the order of two panels while visual cues determine the placement of a silent reaction. The relative contributions of these cues remain unclear.
+
+This study investigates factors affecting visual semantic understanding and reasoning in MLLMs and evaluates strategies for improving both abilities. Four research questions guide the experiments.
+
+\begin{description}
+\item[RQ1. Training data scale.] How does ordering accuracy vary with training set size, and when do marginal gains diminish?
+\item[RQ2. Style diversity.] At matched data and compute budgets, does adding Western comics to manga training improve transfer to unseen works?
+\item[RQ3. Evidence modalities.] How does accuracy on the same puzzles vary across artwork alone, transcripts alone and both sources combined?
+\item[RQ4. Inference strategies.] At fixed weights and generation limits, how do direct prediction, chain-of-thought prompting and structured comparisons affect accuracy, consistency across shuffles and inference cost?
+\end{description}
+
+The interim evaluation covers benchmark construction, input representation, prompting and the effect of supervised fine-tuning on sensitivity to panel presentation.

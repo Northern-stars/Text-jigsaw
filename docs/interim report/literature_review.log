@@ -1,7 +1,7 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  16 DEC 2026 16:39
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  16 DEC 2026 23:08
 entering extended mode
  %&-line parsing enabled.
-**literature_review.tex
+**literature_review
 (./literature_review.tex
 LaTeX2e <2021-11-15> patch level 1
 L3 programming layer <2022-02-24> (c:/texlive/2022/texmf-dist/tex/latex/base/re
@@ -99,20 +99,20 @@ LaTeX Font Info:    ... okay on input line 4.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-(./02_background.tex
+(./02_background.tex (./body/02_background.tex
 Chapter 2.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <10.95> on input line 16.
+(Font)              <10.95> on input line 12.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <8> on input line 16.
+(Font)              <8> on input line 12.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <6> on input line 16.
+(Font)              <6> on input line 12.
 [1
 
 
-{c:/texlive/2022/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]) (./literature_
-review.bbl [2]
-Underfull \hbox (badness 2035) in paragraph at lines 23--28
+{c:/texlive/2022/texmf-var/fonts/map/pdftex/updmap/pdftex.map}])) (./literature
+_review.bbl [2]
+Underfull \hbox (badness 1496) in paragraph at lines 23--28
 []\OT1/cmr/m/n/10.95 Esther Gan, Han-nah Brown, David Herel, Kenji Kawaguchi, M
 in-Yen Kan, and
  []
@@ -121,21 +121,22 @@ in-Yen Kan, and
 
 ] (./literature_review.aux) ) 
 Here is how much of TeX's memory you used:
- 1076 strings out of 478268
- 18022 string characters out of 5850345
- 321750 words of memory out of 5000000
- 19335 multiletter control sequences out of 15000+600000
- 474161 words of font info for 44 fonts, out of 8000000 for 9000
+ 1086 strings out of 478268
+ 18218 string characters out of 5850345
+ 319758 words of memory out of 5000000
+ 19341 multiletter control sequences out of 15000+600000
+ 474469 words of font info for 45 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 55i,5n,62p,820b,147s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 55i,5n,62p,559b,147s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/texlive/2022/texmf-dist/fonts/type1/public/ams
-fonts/cm/cmbx12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/
-cmmi10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
-><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb>
-Output written on literature_review.pdf (3 pages, 72415 bytes).
+fonts/cm/cmbx10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/
+cmbx12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pf
+b><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texl
+ive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb>
+Output written on literature_review.pdf (3 pages, 84050 bytes).
 PDF statistics:
- 34 PDF objects out of 1000 (max. 8388607)
- 20 compressed objects within 1 object stream
+ 39 PDF objects out of 1000 (max. 8388607)
+ 23 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 

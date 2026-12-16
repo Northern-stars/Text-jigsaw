@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{misra2016shuffle}
 Ishan Misra, C.~Lawrence Zitnick, and Martial Hebert.
@@ -41,6 +41,19 @@ Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
   comic strip?
 \newblock In {\em Findings of EMNLP}, 2025.
 \newblock ACL Anthology 2025.findings-emnlp.342.
+
+\bibitem{xu2024visionflan}
+Zhiyang Xu, Chao Feng, Rulin Shao, Trevor Ashby, Ying Shen, Di~Jin, Yu~Cheng,
+  Qifan Wang, and Lifu Huang.
+\newblock {Vision-Flan}: Scaling human-labeled tasks in visual instruction
+  tuning.
+\newblock arXiv:2402.11690, 2024.
+
+\bibitem{vivoli2024comix}
+Emanuele Vivoli, Marco Bertini, and Dimosthenis Karatzas.
+\newblock {CoMix}: A comprehensive benchmark for multi-task comic
+  understanding.
+\newblock arXiv:2407.03550, 2024.
 
 \bibitem{tian2025position}
 Xinyu Tian, Shu Zou, Zhaoyuan Yang, and Jing Zhang.

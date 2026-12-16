@@ -1,0 +1,152 @@
+\chapter{Preliminary Results and Discussion}
+\label{ch:results}
+
+\section{Relationships between consecutive panels}
+
+Among 127 distinct MangaZero transitions, 100 shifted visual focus, 62 continued dialogue and 41 exhibited both properties. Two showed moment-to-moment change, with four additional cases uncertain. Fourteen showed action progression and one indicated a change of time or place. These overlapping annotations await human review.
+
+Dialogue frequently continued across changes in viewpoint, providing continuity with little shared motion. The rarity of moment-to-moment transitions accords with Iyyer et al.~\cite{iyyer2017gutter}, subject to differences in corpora and annotation procedures.
+
+\section{Baseline performance}
+
+\begin{table}[H]
+\centering\small
+\caption[Four-panel ordering baselines]{Four-panel ordering accuracy (\%, 100 puzzles per set). Astra results use separate evaluation sets. Pos.\ denotes position accuracy. Dashes indicate unreported metrics.}
+\label{tab:baselines}
+\begin{tabular}{llrrrr}
+\hline
+Model & Evaluation set & EM & Pos. & PA & Adj.\ F1\\ \hline
+Uniform random & Expected value & 4.17 & 25.00 & 50.00 & 25.00\\
+Astra 6.2 & COMIX, with $C$ & 80 & -- & 95.00 & 85.33\\
+Astra 6.2 & Manga109, with $C$ & 65 & -- & 86.33 & 76.67\\
+Astra 6.2 & MangaZero v2, with $C$ & 79 & -- & 91.33 & 86.67\\
+Astra 6.2 & MangaZero, without $C$ & 76 & -- & 92.67 & 84.67\\ \hline
+Made to Order & MangaZero v2, validation & 9 & 30.00 & 55.00 & --\\
+Made to Order & MangaZero v2, test & 5 & 29.25 & 56.67 & --\\ \hline
+\end{tabular}
+\end{table}
+
+Astra achieved 65--80\% EM across collections (Table~\ref{tab:baselines}). Four Manga109 errors followed the pattern $ABCD\rightarrow CDAB$, preserving both local pairs but reversing all four cross-pair relations. Irregular grids, vertical strips, language and cropping may contribute to the performance gap with COMIX. Their effects remain confounded.
+
+Without a synopsis, Astra recovered 76 of 100 MangaZero sequences from panels and dialogue. The three-point EM difference cannot isolate the effect of $C$ because the two sets contain different puzzles. The context condition uses v2 following correction of reversed page order in the original collection.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{images/made2order_curves.pdf}
+\caption[Made to Order training and validation]{Made to Order on MangaZero v2. Training loss uses a logarithmic scale. Dashed lines mark chance accuracy and dotted lines mark the selected checkpoint.}
+\label{fig:made2order}
+\end{figure}
+
+Training loss fell from 1.401 to 0.0067 over 100 epochs, yet validation EM peaked at 9\% in epoch 16 and ended at 5\% (Figure~\ref{fig:made2order}). This divergence suggests overfitting. On the test set, the selected checkpoint recovered 56.67\% of pairwise relations but only five complete sequences, close to the random expectation of 4.17.
+
+The limited transfer of visual ordering cues is consistent with the preliminary annotations. Only 2 of 127 transitions (1.57\%) showed moment-to-moment change, whereas 100 (78.74\%) shifted visual focus. Across such shifts, dialogue and character reactions may establish narrative continuity even when motion provides little evidence of order. Model architecture and the absence of separate language inputs also limit attribution of the observed errors to transition type.
+
+\section{Supervision, image inputs and chapter context}
+
+\textbf{Pairwise learning.}
+Across three epochs, four-way training loss remained between 1.399 and 1.403. Decoding all six relations yielded 5\% validation EM throughout, with PA between 50.33\% and 52.00\%.
+
+On 600 validation pairs, binary accuracy rose from 51.17\% at initialisation to 55.83\% and 57.17\% after successive epochs. Compared with the original Scheme A sequence prediction, binary decisions corrected 70 errors and introduced 75, a net loss of five correct relations.
+
+\begin{table}[H]
+\centering\small
+\caption[Sequence training at step 752]{Qwen2.5-VL-7B sequence training at step 752. All runs used the same 100 MangaZero v2 validation puzzles and a 32-token answer limit. Scores are percentages.}
+\label{tab:inputresults}
+\begin{tabular}{llrrr}
+\hline
+Image input & Chapter synopsis & EM & PA & Adj.\ F1\\ \hline
+Composite & Included & 7 & 50.67 & 24.67\\
+Scheme A & Included & 17 & 58.00 & 38.67\\
+Scheme A & Omitted throughout & 12 & 59.33 & 32.33\\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Image representation.}
+Adding crops increased EM by ten percentage points and recovered 42 additional directed adjacencies out of 300 (Table~\ref{tab:inputresults}). Crops may preserve expressions and lettering lost during resizing, while the composite may provide useful context before each crop. Causal attention prevents earlier decoder tokens from accessing later images, although answer tokens can attend to all images. Attribution remains uncertain because Scheme A increased the total visual budget. The crop-only pairwise run also changed the objective and reduced the per-image limit.
+
+\textbf{Chapter context.}
+Including $C$ recovered five additional sequences and 19 more directed adjacencies. Omitting $C$ recovered eight more pairwise relations. A single swap can disrupt several adjacencies while preserving most relative positions.
+
+\section{Visual and textual evidence}
+\label{sec:rq3results}
+
+\begin{table}[H]
+\centering
+\caption[Evidence modalities on MangaZero v2]{MangaZero v2 test performance by evidence condition (\%). All conditions omit chapter context. The second block excludes MZE0083, whose four OCR strings are empty. Dashes mark results awaiting entry.}
+\label{tab:rq3results}
+\small
+\begin{tabular}{lrrrrr}
+\hline
+Evidence & Puzzles & EM & PA & Adjacency F1 & Valid\\ \hline
+Visual only     & 100 & -- & -- & -- & -- \\
+Text only       & 100 & -- & -- & -- & -- \\
+Visual and text & 100 & -- & -- & -- & -- \\ \hline
+Visual only     & 99 & -- & -- & -- & -- \\
+Text only       & 99 & -- & -- & -- & -- \\
+Visual and text & 99 & -- & -- & -- & -- \\ \hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq3results} reports the planned full-sample comparison and the matched sensitivity analysis for missing transcripts.
+
+\section{Prompting strategies}
+\label{sec:promptresults}
+
+\begin{table}[H]
+\centering\small
+\caption[Prompting results]{MangaZero v2 validation (100 puzzles per row). All 800 responses were rescored with a common parser. Scores are percentages and time denotes mean seconds per puzzle.}
+\label{tab:prompts}
+\begin{tabular}{llrrrrr}
+\hline
+Weights & Prompt & EM & PA & Adj.\ F1 & Valid & Time\\ \hline
+Base & Direct & 5 & 52.17 & 25.67 & 100 & 0.94\\
+ & CoT & 4 & 49.67 & 26.67 & 99 & 7.16\\
+ & Evidence & 6 & 49.17 & 26.33 & 95 & 8.60\\
+ & Contrastive & 4 & 33.17 & 19.67 & 69 & 10.39\\ \hline
+SFT & Direct & 19 & 57.67 & 40.00 & 100 & 0.84\\
+ & CoT & 10 & 50.50 & 31.33 & 98 & 8.75\\
+ & Evidence & 9 & 48.67 & 28.00 & 87 & 15.85\\
+ & Contrastive & 8 & 45.67 & 24.33 & 80 & 17.81\\ \hline
+\end{tabular}
+\end{table}
+
+After fine-tuning, Direct achieved the highest EM (Table~\ref{tab:prompts}). CoT took over ten times as long and recovered nine fewer sequences. Only ten of 98 valid CoT responses were correct, indicating that formatting failures explain little of the decline. Contrastive reached the 512-token limit in 32 base and 18 SFT responses.
+
+Direct yielded 19\% EM in the prompting evaluation and 17\% in the training evaluation at the same checkpoint (Table~\ref{tab:inputresults}). Differences in generation limits and evaluation code restrict comparisons to each protocol.
+
+\section{Sensitivity to panel presentation}
+
+\begin{table}[H]
+\centering\small
+\caption[Repeated shuffles]{Eight layouts of 30 validation puzzles per condition. EM, PA, adjacency F1 and PC are percentages. Copy counts use valid responses as the denominator. Time is in seconds per presentation.}
+\label{tab:shuffles}
+\begin{tabular}{lrrrrrr}
+\hline
+Condition & EM & PA & Adj.\ F1 & PC & Copy & Time\\ \hline
+Base Direct & 6.25 & 49.65 & 25.28 & 0.83 & 161/240 & 0.96\\
+Base CoT & 3.75 & 49.58 & 25.14 & 0.24 & 231/238 & 7.32\\
+SFT Direct & 14.17 & 59.93 & 35.56 & 29.88 & 9/240 & 0.86\\
+SFT CoT & 10.42 & 57.01 & 32.36 & 18.29 & 38/238 & 9.19\\ \hline
+\end{tabular}
+\end{table}
+
+Under Direct prompting, fine-tuning reduced copying from 67.08\% to 3.75\% and raised PC by 29.05 percentage points (exploratory 95\% interval 21.92 to 37.55). PA rose by 10.28 points (3.43 to 16.77) and EM by 7.92 points (0.96 to 14.58). The gains across repeated presentations suggest that the adapted model relied less on the order in which panels appeared.
+
+For MZV0098, SFT Direct consistently predicted $1423$ instead of $3142$ across all eight layouts, preserving $142$ but misplacing panel 3. Base CoT copied every layout, producing eight distinct identity sequences.
+
+After adaptation, CoT reduced PC by 11.59 points (95\% interval $-21.13$ to $-2.91$). The EM difference of $-3.75$ points had an interval spanning zero ($-11.76$ to $2.27$). These exploratory estimates cover 19 scans from five chapters used in validation and checkpoint selection. Numbering, composite position and crop order varied jointly. Table~\ref{tab:factorresults} outlines controls for their individual effects.
+
+\begin{table}[H]
+\centering\small
+\caption[Planned presentation controls]{Planned presentation controls on the same 30 puzzles. Dashes denote measurements pending collection.}
+\label{tab:factorresults}
+\begin{tabular}{lrrrr}
+\hline
+Change from the reference layout & EM & PA & Adj.\ F1 & Valid\\ \hline
+None & -- & -- & -- & --\\
+Numbering only & -- & -- & -- & --\\
+Composite positions only & -- & -- & -- & --\\
+Crop order only & -- & -- & -- & --\\
+All three independently & -- & -- & -- & --\\ \hline
+\end{tabular}
+\end{table}

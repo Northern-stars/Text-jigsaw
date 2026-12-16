@@ -1,9 +1,8 @@
 \begin{abstract}
-% One of the most important sections in your project. 
+Comic panels often shift viewpoint or omit intermediate actions, requiring readers to infer narrative links from visual cues and dialogue. This study investigates how input representation, supervised fine-tuning and prompting affect visual semantic understanding and reasoning in multimodal large language models. A benchmark constructed from MangaZero, Manga109 and COMIX requires models to recover the published order of four shuffled panels without access to the original page layout.
 
-% Some notes to remember:
-% - do not use references here 
-% - keep it short but specific
-% - introduce the problem and possible solution
-\clearpage
+On 100 MangaZero v2 validation puzzles, adding individually numbered panel crops to a composite image increased exact-match accuracy from 7\% to 17\% for Qwen2.5-VL-7B, although the additional images also increased the visual token budget. Across eight layouts of 30 puzzles, fine-tuning reduced the frequency of copying the displayed order from 67.08\% to 3.75\% under direct prompting. In a separate prompt comparison, the fine-tuned model achieved 19\% accuracy with direct answers and 10\% with chain-of-thought prompting, which increased mean inference time more than tenfold.
+
+These findings suggest that fine-tuning can reduce sensitivity to panel presentation while substantial ordering errors persist. Further experiments will isolate the contributions of artwork and dialogue and test whether selective review of disputed panel relations improves accuracy at lower cost than full explanations.
 \end{abstract}
+\clearpage

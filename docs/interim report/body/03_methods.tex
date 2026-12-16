@@ -1,0 +1,120 @@
+\begingroup\setlength{\parskip}{0.5em}
+\chapter{Methods}
+\label{ch:methods}
+
+\section{Task formulation}
+
+Let $P=(p_1,p_2,p_3,p_4)$ denote four consecutive panels in published order, each with an image $v_i$ and a possibly empty transcript $t_i$. A shuffle $\sigma$ assigns $p_{\sigma(j)}$ to display position $j$. Inputs comprise images $V$, aligned transcripts $T$ and an optional chapter synopsis $C$, with $\varnothing$ denoting an omitted source. The predicted and reference orders are
+\[
+  \hat{\pi}=f_\theta(V,T,C)\in S_4,\qquad
+  \pi^*=\sigma^{-1},
+\]
+where $S_4$ contains all 24 permutations of display labels. The reference follows publication order, including flashbacks. All conditions exclude the original layout, neighbouring panels and endpoint identities.
+
+\section{Dataset construction}
+\label{sec:construction}
+
+\subsection{Sources and sampling}
+
+Puzzles were constructed from MangaZero, Manga109 and COMIX. Manga109 includes irregular grids and vertical strips, while COMIX adds stylistic diversity. MangaZero v2 provides a common evaluation set for controlled model and prompt comparisons.
+
+MangaZero panels were cropped from annotated boundaries and ordered by page sequence and right-to-left panel geometry. Four-panel windows spanned either one page or two consecutive pages. Cross-page windows accounted for 25\% of each split (Table~\ref{tab:mzsplit}).
+
+\begin{table}[htbp]
+\centering
+\caption{MangaZero v2 puzzles by split and page boundary.}
+\label{tab:mzsplit}
+\begin{tabular}{lrrr}
+\hline
+Split & Within one page & Across pages & Total\\ \hline
+Training & 2,250 & 750 & 3,000\\
+Validation & 75 & 25 & 100\\
+Test & 75 & 25 & 100\\ \hline
+\end{tabular}
+\end{table}
+
+Training comprised 1,057 puzzles from \emph{20th Century Boys}, 1,647 from \emph{Ajin} and 296 from \emph{Claymore}. Validation and test puzzles came from held-out chapters of \emph{20th Century Boys}. This split measures performance on new material within a familiar work. RQ2 requires a separate split that holds out entire works.
+
+\subsection{Text, chapter context and reference orders}
+
+OCR transcripts were aligned with panels before shuffling. Where enabled, puzzles from the same chapter shared a synopsis $C$. The v2 pipeline accepts 18--90 words and rejects explicit numbered panel or puzzle references. Test synopses were prepared from reserved pages. Removing $C$ preserves panel transcripts.
+
+Images and transcripts shared a permutation and display labels 1--4. The inverse permutation served as the training target. Validation and test references were stored separately for scoring.
+
+\subsection{Characterising transitions}
+
+A sample of 50 validation puzzles contained 150 consecutive transitions and 127 distinct directed pairs. Each distinct pair received independent positive, negative or uncertain judgements for moment-to-moment change, action progression, shifts in visual focus, changes in scene or time, and dialogue continuation. Labels could overlap. Uncertain cases were retained for human review.
+
+\section{Baseline models}
+
+Uniform random ordering yields $1/24$ exact match. Made to Order~\cite{yang2024made}, developed to recover sequences from monotonic visual changes, served as a visual baseline. Four separate $224\times224$ crops retained printed text but excluded OCR transcripts and chapter context. The model predicted each panel's rank under cross-entropy supervision. Sorting predicted ranks yielded the sequence, with ties resolved in display order.
+
+Training on MangaZero v2 used AdamW for 100 epochs with a learning rate of $10^{-4}$ and an effective batch size of 64. The earliest checkpoint attaining the highest validation exact match was evaluated once on the test set. Position accuracy measures the fraction of panels assigned to their correct positions.
+
+Astra 6.2 served as a reference across collections. Qwen2.5-VL-7B-Instruct supported controlled variation of training targets, visual inputs and prompts. Evaluating the same base weights with and without an adapter isolates the effect of adaptation within each protocol.
+
+\section{Input representation and model adaptation}
+
+\subsection{Input formats}
+\label{sec:formats}
+
+The \emph{composite} image contains four numbered panels in a row, OCR text below each panel and optional $C$ above. The \emph{separate} format supplies four labelled crops in display order with available transcripts and synopsis in the prompt. The \emph{combined} format (Scheme A) presents the composite followed by four identically labelled crops. Visual token limits apply per image.
+
+\subsection{Pairwise supervision}
+
+The four-way model received all four crops and a query identifying panels X and Y. A single token encoded precedence and adjacency for each of six unordered pairs. Candidate orders were scored by the implied relations.
+\[
+  \hat{\pi}=\arg\max_{\pi\in S_4}
+  \sum_{1\leq i<j\leq4}\log q_{ij}\bigl(r_{ij}(\pi)\bigr).
+\]
+Here $q_{ij}$ is the predicted distribution over the four answers and $r_{ij}(\pi)$ is the answer implied by $\pi$. Enumerating all 24 orders yields a consistent sequence even when individual pair predictions conflict.
+
+A binary variant used Scheme A to predict precedence alone. The adapter was initialised from the step-752 sequence checkpoint and evaluated on all six pairs per validation puzzle before global decoding.
+
+\subsection{Sequence supervision}
+
+The model generated a single order, such as \verb|{"order":[4,2,3,1]}|. For $L$ assistant tokens including the end token, supervised fine-tuning (SFT) minimised
+\[
+  \mathcal{L}_{\mathrm{SFT}}=-\frac{1}{L}\sum_{t=1}^{L}
+  \log P_\theta(y_t\mid V,T,C,y_{<t}).
+\]
+At step 752, all sequence runs used frozen 4-bit base weights, rank-16 low-rank adaptation (LoRA) in language attention and feed-forward projections, a learning rate of $10^{-4}$, an effective batch size of 16 and at most 512 visual tokens per image.
+
+\section{Controlled experiments}
+
+\subsection{Training scale and diversity (RQ1 and RQ2)}
+
+RQ1 will vary training set size under a common optimisation protocol. RQ2 will compare manga-only training against a mixture of manga and Western comics at matched sample counts and comparable compute budgets on the same unseen titles.
+
+\subsection{Evidence modalities and chapter context (RQ3)}
+\label{sec:rq3}
+
+Three versions of each of the 100 MangaZero v2 test puzzles shared labels, shuffle and reference order. All excluded marginal numbers, the composite and chapter context ($C=\varnothing$).
+
+\begin{itemize}[itemsep=2pt,topsep=3pt]
+\item \textbf{Visual only.} Four crops with dialogue and OCR regions masked using a three-pixel margin and manual corrections for selected lettering.
+\item \textbf{Text only.} Four OCR strings in display order, including empty strings for panels without recognised text.
+\item \textbf{Visual and text.} Four crops with embedded lettering and the same transcripts as in the text-only condition.
+\end{itemize}
+
+Relative to text alone, the combined condition adds original panels. Relative to masked artwork, it restores lettering and adds transcripts jointly. A sensitivity analysis excludes MZE0083, the only puzzle with four empty OCR strings, from all conditions.
+
+A separate Scheme A training comparison varied $C$ in the composite while retaining all panel images and transcripts.
+
+\subsection{Prompting and repeated shuffles (RQ4)}
+
+Four prompts were evaluated on 100 validation puzzles. \emph{Direct} requested only the order. \emph{Chain-of-thought} (CoT) requested a brief explanation first. \emph{Evidence} requested panel observations, links and uncertain directions. \emph{Contrastive} additionally required two sequences and comparison of a disputed pair. Both the base model and step-752 Scheme A adapter used greedy decoding with a 512-token generation limit.
+
+Presentation sensitivity~\cite{tian2025position} was assessed on 30 validation puzzles from 19 scans (seed 42). Four cyclic shifts and their reversals placed each panel in every position twice. Eight layouts, two model states and two prompts (Direct and CoT) yielded 960 Scheme A predictions with $C$. Display labels were mapped back to panel identities before comparison.
+
+\section{Evaluation metrics}
+
+Exact match (EM) requires equality with $\pi^*$. Pairwise accuracy (PA) is the fraction of six pairs ordered correctly. Directed adjacency F1 equals the number of shared directed transitions divided by three. The RQ4 parser accepts Markdown formatting but rejects conflicting answers, duplicate labels and incomplete sequences. Invalid outputs score zero for EM, PA and F1. Validity is reported separately.
+
+For puzzle $i$, let $z_{ia}$ be the predicted sequence of panel identities under layout $a$. Among its $K_i$ valid predictions, permutation consistency is
+\[
+  \mathrm{PC}_i =
+  \frac{\sum_{a<b}\mathbf{1}[z_{ia}=z_{ib}]}{\binom{K_i}{2}}.
+\]
+Mean PC includes puzzles with $K_i\geq2$. The copy rate is the fraction of valid answers equal to $(1,2,3,4)$ before identity mapping. Latency is measured per puzzle. Paired 95\% intervals use the 2.5th and 97.5th percentiles of 20,000 bootstrap replicates resampling 19 scans with replacement, preserving all associated puzzles and layouts.
+\par\endgroup
