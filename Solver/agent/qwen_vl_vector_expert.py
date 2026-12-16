@@ -258,9 +258,9 @@ class QwenVLVectorExpertSolver(MangaZeroQwenVLAutoregressiveSolver):
             memories.append(self.encode_panels(panel_images, dialog_texts=dialog_texts))
             self.clear_expert()
         selected = torch.zeros(
-            panel_images.size(0), 1, dtype=torch.long, device=panel_images.device
+            panel_images.size(0), 0, dtype=torch.long, device=panel_images.device
         )
-        for _ in range(self.panel_count - 2):
+        for _ in range(self.panel_count):
             expert_probabilities = []
             for expert_id, memory in enumerate(memories):
                 self.activate_expert(expert_id)
@@ -283,11 +283,10 @@ class QwenVLVectorExpertSolver(MangaZeroQwenVLAutoregressiveSolver):
                 self.clear_expert()
                 if selected.numel():
                     logits = logits.scatter(1, selected, -torch.inf)
-                logits[:, -1] = -torch.inf
                 expert_probabilities.append(logits.softmax(dim=-1))
             next_index = torch.stack(expert_probabilities).mean(0).argmax(-1, keepdim=True)
             selected = torch.cat([selected, next_index], dim=1)
-        return torch.cat([selected, torch.full_like(selected[:, :1], self.panel_count - 1)], dim=1)
+        return selected
 
     def expert_trainable_parameters(self) -> list[nn.Parameter]:
         parameters = [self.expert_vectors]

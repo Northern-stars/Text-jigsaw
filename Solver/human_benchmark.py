@@ -25,12 +25,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 from Solver.data.panel_ordering_dataset import MangaZeroPanelOrderingDataset
 from Solver.data.source_provenance import raw_source_location
-from Solver.puzzle import endpoint_display_order
+from Solver.puzzle import TASK
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run comic panel ordering with endpoint hints or a prepared chapter-context question set."
+        description="Run comic panel ordering with shuffled panels or a prepared chapter-context question set."
     )
     parser.add_argument("--dataset-dir", type=Path, required=True)
     parser.add_argument("--raw-dir", type=Path, default=None,
@@ -67,11 +67,9 @@ def make_puzzle_image(
     columns: int = 4,
     padding: int = 12,
     panel_texts: Sequence[str] | None = None,
-    given_first: bool = False,
-    given_last: bool = False,
     chapter_summary: str = "",
 ) -> Image.Image:
-    """Create a numbered sheet, optionally placing the given opening panel on its own row."""
+    """Create a numbered sheet for all displayed panels."""
     if columns <= 0:
         raise ValueError("columns must be positive")
     if not displayed_indices:
@@ -81,10 +79,7 @@ def make_puzzle_image(
     if hasattr(first, "detach"):
         first = first.detach().cpu().numpy()
     tile_height, tile_width = int(first.shape[-2]), int(first.shape[-1])
-    remaining_count = len(displayed_indices) - int(given_first) - int(given_last)
-    rows = int(given_first) + (remaining_count + columns - 1) // columns
-    if given_last and columns == 1:
-        rows += 1
+    rows = (len(displayed_indices) + columns - 1) // columns
     text_height = 82 if panel_texts is not None else 0
     canvas_width = columns * tile_width + (columns + 1) * padding
     context_height = 0
@@ -118,16 +113,9 @@ def make_puzzle_image(
         panel_image = Image.fromarray(panel.astype(np.uint8)).convert("RGB")
 
         row, column = divmod(position, columns)
-        if given_last and position == len(displayed_indices) - 1:
-            row, column = (0, 1) if columns > 1 else (1, 0)
-        elif given_first and position > 0:
-            row, column = divmod(position - 1, columns)
-            row += 2 if given_last and columns == 1 else 1
         left = padding + column * (tile_width + padding)
         top = context_height + padding + row * (tile_height + 30 + text_height + padding)
-        label = "Panel 1 (given start)" if given_first and position == 0 else f"Panel {position + 1}"
-        if given_last and position == len(displayed_indices) - 1:
-            label += " (given end)"
+        label = f"Panel {position + 1}"
         draw.text((left, top), label, fill="black", font=font)
         canvas.paste(panel_image, (left, top + 20))
         if panel_texts is not None:
@@ -240,8 +228,8 @@ def wrap_to_pixel_width(
     return lines
 
 
-def parse_answer(answer: str, panel_count: int, *, first_panel_id: int = 1, last_panel_id: int | None = None) -> list[int] | None:
-    """Parse IDs from first_panel_id through panel_count; None means quit/blank."""
+def parse_answer(answer: str, panel_count: int) -> list[int] | None:
+    """Require each displayed panel exactly once."""
     value = answer.strip().lower()
     if not value or value in {"q", "quit", "exit"}:
         return None
@@ -250,10 +238,9 @@ def parse_answer(answer: str, panel_count: int, *, first_panel_id: int = 1, last
         order = [int(token) for token in tokens]
     except ValueError as error:
         raise ValueError("Enter panel numbers separated by spaces or commas.") from error
-    last_panel_id = panel_count if last_panel_id is None else last_panel_id
-    expected = set(range(first_panel_id, last_panel_id + 1))
+    expected = set(range(1, panel_count + 1))
     if len(order) != len(expected) or set(order) != expected:
-        raise ValueError(f"Use every panel number from {first_panel_id} to {last_panel_id} exactly once.")
+        raise ValueError(f"Use every panel number from 1 to {panel_count} exactly once.")
     return order
 
 
@@ -348,7 +335,6 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
         context_questions = load_chapter_context_questions(context_path, dataset)
         if len(context_questions) < args.num_questions:
             raise ValueError(f"Requested {args.num_questions} questions, but {context_path} has {len(context_questions)}")
-    given_endpoints = context_questions is None
     rng = random.Random(args.seed)
     sample_indices = list(range(len(dataset)))
     rng.shuffle(sample_indices)
@@ -362,16 +348,16 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
         args.results_path.parent.mkdir(parents=True, exist_ok=True)
         results_handle = args.results_path.open("a", encoding="utf-8")
 
-    if given_endpoints:
+    if context_questions is None:
         print(f"Human benchmark: {len(dataset)} puzzles available in split '{args.split}'.")
-        print("Panel 1 is the given start and the last panel is the given end. Order only the middle panels; use q to finish.\n")
+        print("Order every panel. Use q to finish.")
     else:
         print(f"Human benchmark: {len(context_questions)} chapter-context puzzles available.")
         print("Read the chapter context and order all four panels. Use q to finish.\n")
 
     for question_number in range(1, args.num_questions + 1):
         context_question = None
-        if given_endpoints:
+        if context_questions is None:
             if not sample_indices:
                 sample_indices = list(range(len(dataset)))
                 rng.shuffle(sample_indices)
@@ -381,18 +367,12 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
         sample = dataset[sample_index]
         panel_count = int(sample["target_order"].numel())
         if panel_count < 3:
-            raise ValueError("Each puzzle must contain two endpoints and at least one middle panel.")
+            raise ValueError("Each puzzle requires at least three panels.")
         target_order = sample["target_order"].tolist()
-        if context_question is None:
-            displayed_indices = endpoint_display_order(target_order, rng)
-            truth = correct_display_order(target_order, displayed_indices)[1:-1]
-            first_panel_id, last_panel_id = 2, panel_count - 1
-            prompt = f"After Panel 1, middle order (2-{last_panel_id}, or q to quit): "
-        else:
-            displayed_indices = context_question["displayed_input_indices"]
-            truth = correct_display_order(target_order, displayed_indices)
-            first_panel_id, last_panel_id = 1, panel_count
-            prompt = f"Reading order (1-{panel_count}, or q to quit): "
+        displayed_indices = (rng.sample(range(panel_count), panel_count) if context_question is None
+                             else context_question["displayed_input_indices"])
+        truth = correct_display_order(target_order, displayed_indices)
+        prompt = f"Reading order (1-{panel_count}, or q to quit): "
         panel_texts = [
             panel_display_text(panel, args.panel_text_mode)
             for panel in sample["panels"]
@@ -403,8 +383,6 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
             displayed_indices,
             columns=args.columns,
             panel_texts=display_texts,
-            given_first=given_endpoints,
-            given_last=given_endpoints,
             chapter_summary=context_question["chapter_summary"] if context_question else "",
         )
 
@@ -414,7 +392,7 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
             puzzle_image.save(image_path)
 
         print(f"Question {question_number}/{args.num_questions} — {panel_count} panels")
-        if given_endpoints:
+        if context_questions is None:
             print_puzzle_source(dataset, sample, sample_index, args.dataset_dir, displayed_indices,
                                 getattr(args, "raw_dir", None))
         if image_path is not None:
@@ -426,8 +404,6 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
                 answer = parse_answer(
                     input(prompt),
                     panel_count,
-                    first_panel_id=first_panel_id,
-                    last_panel_id=last_panel_id,
                 )
                 break
             except ValueError as error:
@@ -444,7 +420,7 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
         if results_handle is not None:
             results_handle.write(json.dumps({
                 "benchmark_run_id": benchmark_run_id,
-                "task": "order_middle_given_first_last" if given_endpoints else "order_all_given_chapter_context",
+                "task": TASK if context_question is None else "order_all_given_chapter_context",
                 "question_number": question_number,
                 "dataset_dir": str(args.dataset_dir.resolve()),
                 "split": context_question.get("split", args.split) if context_question else args.split,
@@ -454,7 +430,6 @@ def run_benchmark(args: argparse.Namespace) -> tuple[int, int]:
                 "reading_order_method": sample["panels"][0].get("reading_order_method"),
                 "reading_direction": sample.get("reading_direction"),
                 "displayed_input_indices": displayed_indices,
-                "given_display_order": [1, panel_count] if given_endpoints else [],
                 "reference_display_order": truth,
                 "answer": answer,
                 "correct": answer == truth,

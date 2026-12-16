@@ -79,12 +79,8 @@ def relation_targets(reference_order: Sequence[int], pair: tuple[int, int]) -> t
     return precedence, precedence if abs(distance) == 1 else 2
 
 
-def enumerate_orders(given_start: int | None = None) -> list[tuple[int, ...]]:
-    """Return all valid displayed-label orders, optionally fixing the first label."""
-    if given_start is not None and given_start not in PANEL_LABELS:
-        raise ValueError("given_start must be a panel label from 1 to 4")
-    return [order for order in itertools.permutations(PANEL_LABELS)
-            if given_start is None or order[0] == given_start]
+def enumerate_orders() -> list[tuple[int, ...]]:
+    return list(itertools.permutations(PANEL_LABELS))
 
 
 # The four legal assistant answers jointly encode precedence and adjacency.
@@ -103,11 +99,11 @@ ORDER_RELATIONS = {
 }
 
 
-def decode_order(pair_scores, given_start=None):
+def decode_order(pair_scores):
     if set(pair_scores) != set(PANEL_PAIRS):
         raise ValueError("Expected text scores for all six pairs")
     log_probs = torch.stack([pair_scores[pair] for pair in PANEL_PAIRS]).float().log_softmax(-1)
-    candidates = enumerate_orders(given_start)
+    candidates = enumerate_orders()
     indices = torch.tensor([ORDER_RELATIONS[order] for order in candidates], device=log_probs.device)
     totals = log_probs[torch.arange(len(PANEL_PAIRS), device=log_probs.device), indices].sum(-1)
     best = int(totals.argmax())

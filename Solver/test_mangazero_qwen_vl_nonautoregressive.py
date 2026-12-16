@@ -74,8 +74,7 @@ class NonAutoregressiveInputTests(unittest.TestCase):
                 for b, conversation in enumerate(model.processor.conversations):
                     content = conversation[0]["content"]
                     prefix = content[0]["text"]
-                    self.assertIn("known opening", prefix)
-                    self.assertIn("known ending", prefix)
+                    self.assertIn("all shuffled panels", prefix)
                     for i in range(4):
                         self.assertIn(f"panel {i}: sample{b}_slot{i}", prefix)
                         self.assertEqual(content[1 + 2 * i]["text"].strip(), f"Panel {i}:")
@@ -154,15 +153,15 @@ class NonAutoregressiveDecoderTests(unittest.TestCase):
         target = torch.tensor([[0, 3, 1, 4, 2, 5], [0, 4, 2, 1, 3, 5]])
         rows, columns = [], []
         for sample in range(2):
-            remaining = [1, 2, 3, 4]
-            for position in range(1, 5):
+            remaining = list(range(6))
+            for position in range(6):
                 panel = target[sample, position].item()
                 rows.append(torch.logsumexp(logits[sample, position, remaining], 0)
                             - logits[sample, position, panel])
                 remaining.remove(panel)
-            for panel in range(1, 5):
+            for panel in range(6):
                 position = target[sample].tolist().index(panel)
-                columns.append(torch.logsumexp(logits[sample, 1:5, panel], 0)
+                columns.append(torch.logsumexp(logits[sample, :, panel], 0)
                                - logits[sample, position, panel])
         row, column = torch.stack(rows).mean(), torch.stack(columns).mean()
         for weight in (0.0, 0.3, 1.0):
@@ -184,26 +183,25 @@ class NonAutoregressiveDecoderTests(unittest.TestCase):
         self.assertEqual(logits.grad[0, 2, 3].item(), 0)
         self.assertGreater(logits.grad[0, 2, 4].item(), 0)
         self.assertLess(logits.grad[0, 2, 1].item(), 0)
-        self.assertEqual(logits.grad[:, (0, 5), :].abs().sum().item(), 0)
-        self.assertEqual(logits.grad[:, :, (0, 5)].abs().sum().item(), 0)
-        self.assertEqual(logits.grad[0, 4].abs().sum().item(), 0)
+        self.assertGreater(logits.grad[0, 0].abs().sum().item(), 0)
+        self.assertEqual(logits.grad[0, 5].abs().sum().item(), 0)
 
     def test_uniform_baseline_and_tied_preference_gradient(self):
         preference = torch.zeros(1, 6, requires_grad=True)
         logits = preference[:, None, :].expand(1, 6, 6)
         target = torch.tensor([[0, 3, 1, 4, 2, 5]])
         loss = nonautoregressive_ordering_loss(logits, target)
-        self.assertAlmostEqual(loss.item(), math.lgamma(5) / 4 + math.log(4), places=6)
+        self.assertAlmostEqual(loss.item(), math.lgamma(7) / 6 + math.log(6), places=6)
         loss.backward()
         self.assertGreater(preference.grad.norm().item(), 0)
 
-    def test_single_middle_panel_has_zero_loss_and_finite_gradients(self):
+    def test_three_panels_have_positive_loss_and_finite_gradients(self):
         logits = torch.randn(2, 3, 3, requires_grad=True)
         loss = nonautoregressive_ordering_loss(logits, torch.tensor([[0, 1, 2]] * 2))
-        self.assertEqual(loss.item(), 0)
+        self.assertGreater(loss.item(), 0)
         loss.backward()
         self.assertTrue(torch.isfinite(logits.grad).all())
-        self.assertEqual(logits.grad.abs().sum().item(), 0)
+        self.assertGreater(logits.grad.abs().sum().item(), 0)
 
     def test_invalid_target_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "permutations"):

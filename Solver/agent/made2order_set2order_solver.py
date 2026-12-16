@@ -218,9 +218,7 @@ class Made2OrderPanelOrderingSolver(nn.Module):
         reading order, matching the dataset's target_order label format.
         """
         scores, _ = self.forward(video)
-        pred_ranks = scores[:, 1:-1, 1:-1].argmax(dim=-1)
-        tail = torch.argsort(pred_ranks, dim=-1) + 1
-        return torch.cat([torch.zeros_like(tail[:, :1]), tail, torch.full_like(tail[:, :1], scores.size(1) - 1)], dim=1)
+        return scores.argmax(dim=-1).argsort(dim=-1, stable=True)
 
     @staticmethod
     def ranking_loss(scores: Tensor, target_order: Tensor) -> Tensor:
@@ -234,18 +232,18 @@ class Made2OrderPanelOrderingSolver(nn.Module):
             raise ValueError(f"Expected (batch, panels, panels) scores, got {tuple(scores.shape)}")
         if target_order.ndim != 2:
             raise ValueError(f"Expected (batch, panels) target_order, got {tuple(target_order.shape)}")
-        from Solver.puzzle import validate_order as validate_given_start
-        validate_given_start(target_order)
-        ranks = torch.argsort(target_order.long(), dim=-1)[:, 1:-1] - 1
+        from Solver.puzzle import validate_order
+        validate_order(target_order)
+        ranks = torch.argsort(target_order.long(), dim=-1)
         return torch.nn.functional.cross_entropy(
-            scores[:, 1:-1, 1:-1].reshape(-1, scores.size(-1) - 2),
+            scores.reshape(-1, scores.size(-1)),
             ranks.reshape(-1),
         )
 
     @staticmethod
     def order_metrics(pred_order: Tensor, target_order: Tensor) -> dict[str, float]:
-        from Solver.puzzle import ordering_metrics as remaining_order_metrics
-        return remaining_order_metrics(pred_order.long(), target_order.long())
+        from Solver.puzzle import ordering_metrics
+        return ordering_metrics(pred_order.long(), target_order.long())
 
     def train_metrics(self, pred_order: Tensor, target_order: Tensor) -> dict[str, float]:
         return self.order_metrics(pred_order, target_order)

@@ -22,7 +22,7 @@ from Solver.data.panel_ordering_dataset import (
     MangaZeroPanelOrderingDataset,
     collate_panel_ordering_batch,
 )
-from Solver.puzzle import shuffle_middle_batch, validate_order
+from Solver.puzzle import shuffle_panel_batch, validate_order
 
 
 TEXT_FIELDS = (
@@ -52,7 +52,7 @@ def make_record(dataset, index, *, seed, shuffle_mode, include_original_images):
         # change the display of a sample already in the review.
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed + index)
-            batch = shuffle_middle_batch(batch)
+            batch = shuffle_panel_batch(batch)
     validate_order(batch["target_order"])
     sample = dataset.samples[index]
     count = len(batch["panels"][0])
@@ -70,7 +70,7 @@ def make_record(dataset, index, *, seed, shuffle_mode, include_original_images):
         panels.append({
             "slot": slot,
             "source_index": int(batch["input_panel_indices"][0, slot]),
-            "role": "START" if slot == 0 else "END" if slot == count - 1 else "MIDDLE",
+            "role": f"Panel {slot}",
             "image_path": str(source_path.resolve()),
             "original_size": original_size,
             "training_size": list(rendered.size),
@@ -89,8 +89,8 @@ def make_record(dataset, index, *, seed, shuffle_mode, include_original_images):
         "source_dir": sample.source_dir, "seed": seed,
         "sample_shuffle_seed": seed + index, "shuffle_mode": shuffle_mode,
         "raw_target_order": sample.target_order,
-        "endpoint_dataset_target_order": item["target_order"].tolist(),
-        "endpoint_dataset_source_indices": item["input_panel_indices"].tolist(),
+        "dataset_target_order": item["target_order"].tolist(),
+        "dataset_source_indices": item["input_panel_indices"].tolist(),
         "target_order": batch["target_order"][0].tolist(),
         "input_source_indices": batch["input_panel_indices"][0].tolist(),
         "panels": panels,
@@ -101,7 +101,7 @@ def export_audit(args):
     dataset = MangaZeroPanelOrderingDataset(
         args.dataset_dir, split=args.split,
         image_size=(args.image_width, args.image_height), use_layout=False,
-        manifest_path=args.manifest_path, given_endpoints=True,
+        manifest_path=args.manifest_path,
     )
     if args.sample_indices is not None:
         indices = args.sample_indices
@@ -146,7 +146,7 @@ def parse_args(argv=None):
     parser.add_argument("--image-width", type=int, default=224)
     parser.add_argument("--image-height", type=int, default=224)
     parser.add_argument("--shuffle-mode", choices=("train", "dataset"), default="train",
-                        help="train applies the shared middle-panel training shuffle; dataset preserves loader order")
+                        help="train applies the shared full-panel training shuffle; dataset preserves loader order")
     parser.add_argument("--no-original-images", action="store_true", help="Omit expandable original images to reduce HTML size")
     parser.add_argument("--output-dir", type=Path, default=Path("output/ordering_audit"))
     args = parse_args_with_config(parser, argv, script_file=__file__)

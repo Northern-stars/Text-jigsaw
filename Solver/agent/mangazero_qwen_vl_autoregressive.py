@@ -15,7 +15,7 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
-from Solver.puzzle import validate_order as validate_given_start
+from Solver.puzzle import validate_order
 
 
 class MangaZeroQwenVLAutoregressiveSolver(nn.Module):
@@ -349,7 +349,7 @@ class MangaZeroQwenVLAutoregressiveSolver(nn.Module):
             memory = self.encode_panels(panel_images, dialog_texts=dialog_texts)
         if target_order is None:
             return self.greedy_decode(memory=memory)
-        validate_given_start(target_order)
+        validate_order(target_order)
         decoder_inputs = self._teacher_forcing_inputs(memory, target_order)
         causal_mask = torch.triu(
             torch.ones(decoder_inputs.size(1), decoder_inputs.size(1), device=memory.device, dtype=torch.bool),
@@ -372,9 +372,9 @@ class MangaZeroQwenVLAutoregressiveSolver(nn.Module):
     def greedy_decode(self, memory: Tensor) -> Tensor:
         """Iteratively select the next panel from the remaining candidates."""
         batch_size = memory.size(0)
-        selected = torch.zeros(batch_size, 1, dtype=torch.long, device=memory.device)
+        selected = torch.empty(batch_size, 0, dtype=torch.long, device=memory.device)
 
-        for _ in range(self.panel_count - 2):
+        for _ in range(self.panel_count):
             decoder_inputs = self._decode_inputs_from_selected(memory, selected)
             causal_mask = torch.triu(
                 torch.ones(decoder_inputs.size(1), decoder_inputs.size(1), device=memory.device, dtype=torch.bool),
@@ -384,11 +384,10 @@ class MangaZeroQwenVLAutoregressiveSolver(nn.Module):
             logits = self._pointer_logits(decoder_states[:, -1:], memory).squeeze(1)
             if selected.numel() > 0:
                 logits.scatter_(1, selected, -torch.inf)
-            logits[:, -1] = -torch.inf
             next_index = logits.argmax(dim=-1, keepdim=True)
             selected = torch.cat([selected, next_index], dim=1)
 
-        return torch.cat([selected, torch.full_like(selected[:, :1], self.panel_count - 1)], dim=1)
+        return selected
 
     def _teacher_forcing_inputs(self, memory: Tensor, target_order: Tensor) -> Tensor:
         batch_size = memory.size(0)
@@ -430,7 +429,6 @@ class MangaZeroQwenVLAutoregressiveSolver(nn.Module):
             if step > 0:
                 previous = target_order[:, :step]
                 selected_mask[:, step, :].scatter_(1, previous, True)
-        selected_mask[:, 1:-1, -1] = True
         return logits.masked_fill(selected_mask, -torch.inf)
 
     # ------------------------------------------------------------------
@@ -528,7 +526,7 @@ def build_ordering_prompt(panel_count: int, dialog_texts: list[str] | None = Non
         f"There are {panel_count} input panels numbered {panel_ids}. "
         "Use visual continuity, reading flow, characters, dialog bubbles, and scene transitions "
         "to infer the correct chronological reading order. "
-        f"Panel 0 is the known opening and panel {panel_count - 1} is the known ending. Order only the middle panels. "
+        "Order all shuffled panels. "
         "Do not generate the order; provide an internal representation for classification."
     )
     if dialog_texts:
@@ -580,5 +578,5 @@ def tensor_to_pil(image: Tensor) -> Image.Image:
 
 
 def pointer_cross_entropy(pointer_logits: Tensor, target_order: Tensor) -> Tensor:
-    from Solver.agent.mangazero_set2seq_solver import pointer_cross_entropy as continuation_loss
-    return continuation_loss(pointer_logits, target_order)
+    from Solver.agent.mangazero_set2seq_solver import pointer_cross_entropy as full_order_loss
+    return full_order_loss(pointer_logits, target_order)

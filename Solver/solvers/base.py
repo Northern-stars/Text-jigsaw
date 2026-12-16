@@ -18,8 +18,8 @@ class OrderingSolver(nn.Module):
         raise NotImplementedError
 
     def prepare_training_batch(self, batch):
-        from Solver.puzzle import shuffle_middle_batch
-        return shuffle_middle_batch(batch)
+        from Solver.puzzle import shuffle_panel_batch
+        return shuffle_panel_batch(batch)
 
     def predict(self, batch):
         raise NotImplementedError

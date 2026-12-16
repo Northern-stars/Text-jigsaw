@@ -194,10 +194,10 @@ def collect_scores(model, processor, puzzles, batch_size, *, dtype: torch.dtype)
     return by_puzzle
 
 
-def decode_predictions(scores, given_start=None):
+def decode_predictions(scores):
     predictions = []
     for puzzle_id, pair_logits in scores.items():
-        order, score = decode_order(pair_logits, given_start)
+        order, score = decode_order(pair_logits)
         predictions.append({
             "puzzle_id": puzzle_id, "order": order, "score": score,
             "pairs": {

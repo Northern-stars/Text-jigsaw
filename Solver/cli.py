@@ -11,7 +11,7 @@ from Solver.solvers import SOLVERS
 
 
 def parse_args(argv=None, *, testing=False):
-    parser = argparse.ArgumentParser(description="Train/test endpoint-conditioned comic ordering solvers")
+    parser = argparse.ArgumentParser(description="Train/test full-order comic ordering solvers")
     parser.add_argument("--solver", choices=tuple(SOLVERS), required=not testing)
     parser.add_argument("--dataset-dir", type=Path, required=True)
     parser.add_argument("--panel-count", type=int, required=not testing)

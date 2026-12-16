@@ -1,0 +1,64 @@
+\begin{thebibliography}{1}
+
+\bibitem{misra2016shuffle}
+Ishan Misra, C.~Lawrence Zitnick, and Martial Hebert.
+\newblock Shuffle and learn: Unsupervised learning using temporal order
+  verification.
+\newblock In {\em ECCV}, pages 527--544, 2016.
+
+\bibitem{yang2024made}
+Charig Yang, Weidi Xie, and Andrew Zisserman.
+\newblock Made to order: Discovering monotonic temporal changes via
+  self-supervised video ordering.
+\newblock In {\em ECCV}, 2024.
+
+\bibitem{iyyer2017gutter}
+Mohit Iyyer, Varun Manjunatha, Anupam Guha, Yogarshi Vyas, Jordan Boyd-Graber,
+  Hal~Daum{\'e} III, and Larry Davis.
+\newblock The amazing mysteries of the gutter: Drawing inferences between
+  panels in comic book narratives.
+\newblock In {\em CVPR}, 2017.
+
+\bibitem{gan2026comicvqa}
+Esther Gan, Hannah Brown, David Herel, Kenji Kawaguchi, Min-Yen Kan, and
+  Michael~Qizhe Shieh.
+\newblock {ComicVQA}: A benchmark for visual reasoning in multimodal {LLMs}.
+\newblock In {\em Findings of ACL}, 2026.
+\newblock ACL Anthology 2026.findings-acl.1268.
+
+\bibitem{hou2026chromic}
+Bingxuan Hou, Jiayi Lin, Chenyang Zhang, Dapeng Yin, Shuyue Zhu, Qingqing Hong,
+  Mengna Gao, and Junli Wang.
+\newblock {CHROMIC}: Chronological reasoning across multi-panel comics.
+\newblock In {\em EACL}, 2026.
+\newblock ACL Anthology 2026.eacl-long.205.
+
+\bibitem{wang2025strip}
+Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
+  Yixin Yang, Yifan Pu, Weiyao Luo, Yiru Wang, Xiangdi Meng, Wenjie Li, and
+  Zhifang Sui.
+\newblock Beyond single frames: Can {LMMs} comprehend implicit narratives in
+  comic strip?
+\newblock In {\em Findings of EMNLP}, 2025.
+\newblock ACL Anthology 2025.findings-emnlp.342.
+
+\bibitem{tian2025position}
+Xinyu Tian, Shu Zou, Zhaoyuan Yang, and Jing Zhang.
+\newblock Identifying and mitigating position bias of multi-image
+  vision-language models.
+\newblock In {\em CVPR}, 2025.
+
+\bibitem{wei2022cot}
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
+  Ed~Chi, Quoc~V. Le, and Denny Zhou.
+\newblock Chain-of-thought prompting elicits reasoning in large language
+  models.
+\newblock In {\em NeurIPS}, 2022.
+
+\bibitem{chen2023frugal}
+Lingjiao Chen, Matei Zaharia, and James Zou.
+\newblock {FrugalGPT}: How to use large language models while reducing cost and
+  improving performance.
+\newblock arXiv:2305.05176, 2023.
+
+\end{thebibliography}

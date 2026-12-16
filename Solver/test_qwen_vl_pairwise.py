@@ -45,9 +45,7 @@ class PairwiseOrderingTests(unittest.TestCase):
             predicted, score = decode_order(scores)
             self.assertEqual(predicted, list(target))
             self.assertLess(score, 0.0)
-            constrained, _ = decode_order(scores, given_start=3)
-            self.assertEqual(constrained[0], 3)
-        self.assertEqual(len(enumerate_orders(3)), 6)
+        self.assertEqual(len(enumerate_orders()), 24)
 
     def test_prompt_is_english_and_contains_each_ocr(self):
         panels = [Image.new("RGB", (8, 8), (index * 30, 0, 0)) for index in range(4)]

@@ -40,7 +40,7 @@ def main(argv=None):
     restore_checkpoint(state, solver)
     dataset = MangaZeroPanelOrderingDataset(args.dataset_dir, split=args.split,
         image_size=(config["image_width"], config["image_height"]),
-        use_layout=options.get("use_layout", False), given_endpoints=True)
+        use_layout=options.get("use_layout", False))
     if any(sample.panel_count != config["panel_count"] for sample in dataset.samples):
         raise ValueError("Dataset panel count differs from checkpoint")
     metrics = evaluate(solver, make_loader(dataset, args), args.device)

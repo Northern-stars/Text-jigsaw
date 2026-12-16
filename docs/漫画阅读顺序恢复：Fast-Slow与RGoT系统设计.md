@@ -22,7 +22,7 @@ v2 按章节划分，并检查各集合的源页、分格和图像内容哈希�
 
 训练题的 `reference_order` 在 `train.jsonl` 中。验证与测试的参考顺序保存在 `local/{split}_answers.jsonl`，验证答案用于开发评估。测试答案在预测文件固定后才由评分器读取。模型和策略共同从公开清单读取章节梗概，从 `pairwise_assets.jsonl` 读取裁图和 OCR。默认带章节梗概，`no-context` 对照在同一批题、同一编号和同一裁图上去掉梗概。术语 `CONTEXT` 在下文专指额外提供第三张分格图。[资产生成入口](../Solver/prepare_qwen_vl_pairwise_data.py)
 
-项目另有给定首格或首尾格的排序任务。移植时直接约束合法排列，并按对应任务的待排序格计算指标。给定首格的四格题只剩 6 种排列，首格已知的先后关系无需查询。该设置单独运行，沿用其任务接口。[Solver 任务约定](../Solver/README.md#puzzle-contract)
+四格题统一在全部 24 种排列上解码，评测覆盖全部位置和 6 对先后关系。[Solver 任务约定](../Solver/README.md#puzzle-contract)
 
 ## 2. 在线推理和两张图
 

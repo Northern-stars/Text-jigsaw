@@ -30,7 +30,6 @@ def parse_args(argv=None):
     parser.add_argument("--cpu", action="store_true")
     parser.add_argument("--batch-size", type=int, default=1, help="Number of pairwise questions per forward batch")
     parser.add_argument("--max-image-tokens", type=int, help="Override the saved processor image budget")
-    parser.add_argument("--given-start", type=int, choices=PANEL_LABELS, help="Fix this display label at the start of every puzzle")
     parser.add_argument("--no-labels", action="store_true", help="Infer without loading local answer labels")
     args = parser.parse_args(argv)
     if args.cpu and args.load_in_4bit:
@@ -46,7 +45,7 @@ def main(argv=None):
     puzzles = load_split(args.dataset_dir, args.split, include_answers=not args.no_labels)
     model, processor = load_scoring_model(args, device, dtype, training=False)
     scores = collect_scores(model, processor, puzzles, args.batch_size, dtype=dtype)
-    predictions = decode_predictions(scores, args.given_start)
+    predictions = decode_predictions(scores)
     output_path = args.output or args.adapter.parent / f"{args.split}_predictions.jsonl"
     write_predictions(output_path, predictions)
     print(f"Wrote {len(predictions)} predictions to {output_path}")

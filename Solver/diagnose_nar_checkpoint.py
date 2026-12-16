@@ -52,15 +52,15 @@ def probe(decoder, memory):
     keys = decoder.key_projection(memory)
     preactivation = queries.unsqueeze(2) + keys.unsqueeze(1)
     activation = preactivation.tanh()
-    scores = decoder.score_projection(activation).squeeze(-1)[:, 1:-1, 1:-1]
+    scores = decoder.score_projection(activation).squeeze(-1)
     probabilities = scores.softmax(dim=-1)
     # Double centering removes row-only and column-only preferences. The
     # residual measures the position-panel interaction needed for ordering.
     interaction = scores - scores.mean(1, keepdim=True) - scores.mean(2, keepdim=True) + scores.mean((1, 2), keepdim=True)
     return {
-        "memory_cosine": off_diagonal_cosine(memory[:, 1:-1]),
-        "decoded_position_cosine": off_diagonal_cosine(decoded[:, 1:-1]),
-        "query_cosine": off_diagonal_cosine(queries[:, 1:-1]),
+        "memory_cosine": off_diagonal_cosine(memory),
+        "decoded_position_cosine": off_diagonal_cosine(decoded),
+        "query_cosine": off_diagonal_cosine(queries),
         "query_vector_norm": queries.norm(dim=-1).mean().item(),
         "key_vector_norm": keys.norm(dim=-1).mean().item(),
         "preactivation_abs_mean": preactivation.abs().mean().item(),
@@ -71,7 +71,7 @@ def probe(decoder, memory):
         "column_logits_std": scores.std(1, unbiased=False).mean().item(),
         "interaction_rms": interaction.square().mean().sqrt().item(),
         "row_entropy": -(probabilities * probabilities.clamp_min(1e-30).log()).sum(-1).mean().item(),
-        "first_middle_scores": scores[0].tolist(),
+        "first_scores": scores[0].tolist(),
         "example_predictions": decoder.predict_order(memory)[:4].tolist(),
     }
 
@@ -134,13 +134,13 @@ def diagnose(checkpoint, *, steps=100, seed=42):
               "config": config, "limits": "No real dataset or Qwen base weights; all activations below use synthetic memory.",
               "probe_objective": {"name": "gt_prefix_masked_row_ce_plus_column_ce", "column_loss_weight": column_weight,
                                   "note": "Probes use the current loss; saved training history may use the older unmasked objective."},
-              "random_baseline": {"loss": math.lgamma(count - 1) / (count - 2) + column_weight * math.log(count - 2), "exact_match": 1 / math.factorial(count - 2),
-                                  "position_accuracy": 1 / (count - 2), "pairwise_accuracy": 0.5},
+              "random_baseline": {"loss": math.lgamma(count + 1) / (count) + column_weight * math.log(count), "exact_match": 1 / math.factorial(count),
+                                  "position_accuracy": 1 / (count), "pairwise_accuracy": 0.5},
               "integrity": {"tensors": len(all_weights), "nonfinite_weights": invalid,
                             "lora_B_tensors": len(lora_b), "lora_B_nonzero_tensors": sum(bool(t.ne(0).any()) for t in lora_b.values())},
               "optimizer": groups, "head_parameter_stats": {key: stats(value) for key, value in head.items()},
               "head_optimizer_moments": moments,
-              "position_parameter_cosine": off_diagonal_cosine(decoder.position_queries[:, 1:-1]),
+              "position_parameter_cosine": off_diagonal_cosine(decoder.position_queries),
               "probes": {}, "synthetic_overfit": {}}
     torch.manual_seed(seed + 1)
     memory = norm(F.layer_norm(torch.randn(16, count, dimension), (dimension,))).detach()
@@ -154,7 +154,7 @@ def diagnose(checkpoint, *, steps=100, seed=42):
     # Same non-uniform targets/features for checkpoint vs fresh. Full decoder
     # only: Qwen and projection are absent, and all updates remain in memory.
     torch.manual_seed(seed + 2)
-    target = torch.stack([torch.cat([torch.tensor([0]), torch.randperm(count - 2) + 1, torch.tensor([count - 1])]) for _ in range(memory.size(0))])
+    target = torch.stack([torch.randperm(count) for _ in range(memory.size(0))])
     for name, model in (("fresh", fresh), ("checkpoint", decoder)):
         optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0)
         trajectory = []

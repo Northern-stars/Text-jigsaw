@@ -29,5 +29,4 @@ example `--grid-rows 1 --grid-cols 4`.
 
 The default four-panel dataset can be passed to the
 [unified solver](../Solver/README.md#train-and-test) with
-`--dataset-dir Data/strip/ordering --panel-count 4`. That task gives the
-solver the first and last panels and scores the two middle panels.
+`--dataset-dir Data/strip/ordering --panel-count 4`. The solver predicts and scores all four panels.

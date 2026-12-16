@@ -96,7 +96,7 @@ def save_checkpoint(path, solver, optimizer, *, epoch, best_val, config):
 def read_checkpoint(path):
     state = torch.load(path, map_location="cpu", weights_only=False)
     if state.get("schema_version") != 1 or state.get("task") != TASK:
-        raise ValueError("Checkpoint task/schema differs: retrain using the endpoint puzzle and unified entry point")
+        raise ValueError("Checkpoint task/schema differs: retrain using the full-order puzzle and unified entry point")
     return state
 
 

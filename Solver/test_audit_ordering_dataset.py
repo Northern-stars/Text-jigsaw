@@ -35,7 +35,7 @@ class OrderingAuditTests(unittest.TestCase):
         other = dict(sample, sequence_id="validation_only")
         (self.root / "val.jsonl").write_text(json.dumps(other) + "\n", encoding="utf-8")
         self.dataset = MangaZeroPanelOrderingDataset(self.root, image_size=(16, 12),
-                                                     use_layout=False, given_endpoints=True)
+                                                     use_layout=False)
 
     def record(self, mode="train", originals=True):
         return make_record(self.dataset, 0, seed=42, shuffle_mode=mode,
@@ -55,8 +55,7 @@ class OrderingAuditTests(unittest.TestCase):
             self.assertEqual(original.size, (40, 28))
         canonical = [record["panels"][slot]["metadata"]["panel_index"] for slot in record["target_order"]]
         self.assertEqual(canonical, list(range(6)))
-        self.assertEqual(record["panels"][0]["metadata"]["panel_index"], 0)
-        self.assertEqual(record["panels"][-1]["metadata"]["panel_index"], 5)
+        self.assertEqual(sorted(record["input_source_indices"]), list(range(6)))
 
     def test_deterministic_shuffle_preserves_external_rng_and_dataset_mode(self):
         torch.manual_seed(123)

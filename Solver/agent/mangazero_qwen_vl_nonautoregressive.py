@@ -24,9 +24,9 @@ from Solver.agent.mangazero_qwen_vl_autoregressive import (
 
 
 def validate_order(target_order: Tensor, panel_count: int | None = None) -> None:
-    """Validate endpoint-conditioned input-slot permutations via the puzzle."""
-    from Solver.puzzle import validate_order as validate_endpoints
-    validate_endpoints(target_order)
+    """Validate full input-slot permutations via the puzzle."""
+    from Solver.puzzle import validate_order as validate_permutation
+    validate_permutation(target_order)
     if panel_count is not None and target_order.size(1) != panel_count:
         raise ValueError(f"expected panel_count={panel_count}, got {target_order.size(1)}")
 
@@ -103,10 +103,7 @@ class NonAutoregressivePointerDecoder(nn.Module):
         available = torch.ones(
             scores.size(0), self.panel_count, dtype=torch.bool, device=scores.device
         )
-        selected[:, -1] = self.panel_count - 1
-        available[:, 0] = False
-        available[:, -1] = False
-        for position in range(1, self.panel_count - 1):
+        for position in range(self.panel_count):
             masked = scores[:, position].masked_fill(~available, -torch.inf)
             selected[:, position] = masked.argmax(dim=-1)
             available.scatter_(1, selected[:, position : position + 1], False)
@@ -127,18 +124,16 @@ def nonautoregressive_ordering_loss(
     the reference's training-only candidate mask. All logits are still
     produced in parallel; inference never reads the GT prefix. The column
     term uses the original, unmasked scores and inverse target permutation.
-    Both terms are averaged over the batch and all middle positions/panels.
+    Both terms are averaged over the batch and all positions/panels.
     """
     if pointer_logits.ndim != 3:
         raise ValueError(f"pointer_logits must have shape [B,K,K], got {tuple(pointer_logits.shape)}")
-    from Solver.puzzle import validate_order as validate_endpoints
-    validate_endpoints(target_order)
+    from Solver.puzzle import validate_order as validate_permutation
+    validate_permutation(target_order)
     if target_order.shape != pointer_logits.shape[:2]:
         raise ValueError("Target and logits shapes differ")
     if pointer_logits.size(2) != pointer_logits.size(1):
         raise ValueError("pointer_logits must be square in its two pointer dimensions")
-    pointer_logits = pointer_logits[:, 1:-1, 1:-1]
-    target_order = target_order[:, 1:-1] - 1
     # Only earlier GT choices are excluded: the current target must remain
     # available. Do not mutate pointer_logits, which also supervises columns.
     selected = F.one_hot(target_order, num_classes=pointer_logits.size(-1)).cumsum(dim=1)
@@ -288,16 +283,14 @@ class MangaZeroQwenVLNonAutoregressiveSolver(nn.Module):
         for batch_index in range(panel_images.size(0)):
             prompt = (
                 f"There are {self.panel_count} comic panels in input-slot order. "
-                f"Panel 0 is the known opening and panel {self.panel_count - 1} is the known ending. "
-                "The middle panels are shuffled. Panel IDs refer to input slots, not reading positions. "
-                "Represent only the middle reading order using visual continuity and panel content."
+                "Infer the complete reading order of all shuffled panels from visual continuity and panel content."
             )
             if dialog_texts:
                 text_lines = [f"panel {i}: {str(text).strip()}" for i, text in enumerate(dialog_texts[batch_index]) if str(text).strip()]
                 if text_lines:
                     prompt += "\nOCR text:\n" + "\n".join(text_lines)
             # The readout pools image-token hidden states from a causal LM.
-            # Put *all* task/OCR text first so even the opening image can see
+            # Put *all* task/OCR text first so even the first displayed image can see
             # it; appending text after the images makes it invisible to them.
             content = [{"type": "text", "text": prompt}]
             for index in range(self.panel_count):

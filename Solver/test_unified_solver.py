@@ -1,4 +1,4 @@
-"""Endpoint semantics and real unified training/checkpoint paths, without downloads."""
+"""FullOrder semantics and real unified training/checkpoint paths, without downloads."""
 
 import contextlib
 import io
@@ -15,7 +15,7 @@ from PIL import Image
 from torch import nn
 
 from Solver.puzzle import (OrderingPuzzle, ordering_metrics, reorder_batch,
-                           shuffle_middle_batch, with_given_endpoints)
+                           shuffle_panel_batch)
 from Solver.runtime import read_checkpoint, train_epoch
 from Solver.solvers import create_solver
 from Solver.train import main as train_main
@@ -54,19 +54,17 @@ class FakeProcessor:
         return {"input_ids": torch.tensor([[9, 1, 9, 2, 9, 3, 9]] * len(text))}
 
 
-class EndpointTests(unittest.TestCase):
-    def test_all_modalities_and_provenance_follow_both_endpoints(self):
+class FullOrderTests(unittest.TestCase):
+    def test_all_modalities_and_provenance_follow_permutations(self):
         for permutation in itertools.permutations(range(4)):
             item = {"target_order": torch.tensor(permutation),
                     "panel_images": torch.arange(4).reshape(4, 1),
                     "layout_features": torch.arange(4).reshape(4, 1),
                     "dialog_texts": list(map(str, range(4))), "panels": list(range(4))}
-            given = with_given_endpoints(item)
-            self.assertEqual(given["panel_images"][0].item(), permutation[0])
-            self.assertEqual(given["panel_images"][-1].item(), permutation[-1])
-            batch = {key: value.unsqueeze(0) if torch.is_tensor(value) else [value] for key, value in given.items()}
+            item["input_panel_indices"] = torch.arange(4)
+            batch = {key: value.unsqueeze(0) if torch.is_tensor(value) else [value] for key, value in item.items()}
             for _ in range(3):
-                batch = shuffle_middle_batch(batch)
+                batch = shuffle_panel_batch(batch)
                 images = batch["panel_images"].flatten().tolist()
                 self.assertEqual(images, batch["layout_features"].flatten().tolist())
                 self.assertEqual(images, list(map(int, batch["dialog_texts"][0])))
@@ -74,9 +72,11 @@ class EndpointTests(unittest.TestCase):
                 self.assertEqual(images, batch["input_panel_indices"][0].tolist())
                 self.assertEqual(batch["panel_images"][0, batch["target_order"][0]].flatten().tolist(), list(permutation))
 
-    def test_metrics_exclude_both_known_panels(self):
+    def test_metrics_score_all_panels(self):
         metrics = ordering_metrics(torch.tensor([[0, 2, 1, 3]]), torch.tensor([[0, 1, 2, 3]]))
-        self.assertEqual(metrics, {"exact_match": 0.0, "position_accuracy": 0.0, "pairwise_accuracy": 0.0})
+        self.assertEqual(metrics["exact_match"], 0)
+        self.assertEqual(metrics["position_accuracy"], 0.5)
+        self.assertAlmostEqual(metrics["pairwise_accuracy"], 5 / 6)
 
     def test_inference_never_receives_gt_or_original_metadata(self):
         class Probe:
@@ -89,15 +89,14 @@ class EndpointTests(unittest.TestCase):
             "input_panel_indices": torch.arange(4).unsqueeze(0)})
         self.assertEqual(solver.keys, {"panel_images"})
 
-    def test_pointer_losses_ignore_both_endpoints(self):
+    def test_pointer_losses_cover_all_panels(self):
         from Solver.agent.mangazero_set2seq_solver import pointer_cross_entropy
         from Solver.agent.mangazero_qwen_vl_nonautoregressive import nonautoregressive_ordering_loss
         for function in (pointer_cross_entropy, nonautoregressive_ordering_loss):
             logits = torch.randn(1, 4, 4, requires_grad=True)
             function(logits, torch.tensor([[0, 2, 1, 3]])).backward()
-            self.assertEqual(logits.grad[:, (0, -1)].abs().sum().item(), 0)
-            self.assertEqual(logits.grad[:, :, (0, -1)].abs().sum().item(), 0)
-            self.assertGreater(logits.grad[:, 1:-1, 1:-1].abs().sum().item(), 0)
+            self.assertTrue((logits.grad.abs().sum(dim=2) > 0).all())
+            self.assertTrue((logits.grad.abs().sum(dim=1) > 0).all())
 
 
 class UnifiedTrainingTests(unittest.TestCase):

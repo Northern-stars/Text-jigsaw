@@ -22,14 +22,13 @@ dialog{max-width:95vw;max-height:94vh}dialog img{max-width:85vw;max-height:80vh;
 <main>
 <p class="muted">所有编号均从 0 开始。正确顺序按数据集标签还原，供人工判断；图片为加载器实际输出的训练尺寸。点击图片可放大，展开原图可检查缩放丢失的细节。附加文字仅供审查，实际传给 solver 的文字单独标注。</p>
 <div id="meta"></div>
-<h2>已知起点 START 与终点 END</h2><div id="endpoints" class="strip"></div>
-<h2>输入顺序（首尾固定，中间打乱）</h2><div id="input" class="strip"></div>
+<h2>全部输入分镜</h2><div id="input" class="strip"></div>
 <h2>按 GT 标签还原的正确顺序 →</h2><div id="correct" class="strip"></div>
 <details><summary>索引映射及原始标签</summary><pre id="mapping"></pre></details>
 <section class="review">
 <strong>人工判定</strong>
 <label>标签是否正确 <select id="verdict"><option value="">未判定</option><option value="correct">正确</option><option value="incorrect">错误</option><option value="uncertain">不确定 / 多种顺序合理</option></select></label>
-<label>建议正确顺序（可选，填写全部输入槽位编号；若首尾标签错误，也可调整首尾）<input id="suggested" placeholder="例如 0 3 1 4 2 5" size="35"></label>
+<label>建议正确顺序（可选，填写全部输入槽位编号）<input id="suggested" placeholder="例如 0 3 1 4 2 5" size="35"></label>
 <label>备注<br><textarea id="notes" placeholder="例如：起点选错、台词不对应、相邻格可互换……"></textarea></label>
 <p class="muted">判定会尽量保存在当前浏览器，请导出 JSONL 留存；移动 HTML 或更换浏览器后可导入继续。</p>
 </section>
@@ -61,11 +60,10 @@ function render(){
  const s=samples[current], saved=reviews[s.review_id]||{};
  $('jump').value=current;$('prev').disabled=current===0;$('next').disabled=current===samples.length-1;
  $('meta').textContent=`${current+1}/${samples.length} · ${s.sequence_id} · split=${s.split} · index=${s.dataset_index} · work=${s.work_id||s.manga_id} · shuffle=${s.shuffle_mode} · seed=${s.sample_shuffle_seed}`;
- for(const id of ['endpoints','input','correct'])$(id).replaceChildren();
- for(const slot of [0,s.panels.length-1])$('endpoints').append(card(s.panels[slot]));
+ for(const id of ['input','correct'])$(id).replaceChildren();
  s.panels.forEach(p=>$('input').append(card(p)));
  s.target_order.forEach((slot,rank)=>$('correct').append(card(s.panels[slot],rank)));
- $('mapping').textContent=JSON.stringify({raw_target_order:s.raw_target_order,endpoint_dataset_target_order:s.endpoint_dataset_target_order,endpoint_dataset_source_indices:s.endpoint_dataset_source_indices,input_source_indices:s.input_source_indices,target_order:s.target_order},null,2);
+ $('mapping').textContent=JSON.stringify({raw_target_order:s.raw_target_order,dataset_target_order:s.dataset_target_order,dataset_source_indices:s.dataset_source_indices,input_source_indices:s.input_source_indices,target_order:s.target_order},null,2);
  $('verdict').value=saved.verdict||'';$('notes').value=saved.notes||'';$('suggested').value=saved.suggested_text||'';
  updateProgress();
 }

@@ -100,18 +100,20 @@ def decoder_probe(checkpoint=None):
     baseline = decoder(memory)
     swapped = memory.clone()
     swapped[:, [0, count - 1]] = swapped[:, [count - 1, 0]]
-    endpoint_difference = (baseline[:, 1:-1, 1:-1] - decoder(swapped)[:, 1:-1, 1:-1]).abs().max().item()
+    restored = decoder(swapped)
+    restored[:, :, [0, count - 1]] = restored[:, :, [count - 1, 0]]
+    swap_difference = (baseline - restored).abs().max().item()
     encoded = decoder.set_encoder(memory)
     decoded = decoder.position_decoder(decoder.position_queries.expand(memory.size(0), -1, -1), encoded)
     projected = decoder.query_projection(decoder.output_norm(decoded))
-    cosine = F.normalize(projected[:, 1:-1], dim=-1)
-    mask = ~torch.eye(count - 2, dtype=torch.bool)
+    cosine = F.normalize(projected, dim=-1)
+    mask = ~torch.eye(count, dtype=torch.bool)
     return {
         "source": str(checkpoint) if checkpoint else "random initialization",
-        "endpoint_swap_middle_logits_max_difference": endpoint_difference,
+        "slot_swap_equivariance_error": swap_difference,
         "position_query_parameter_rms": decoder.position_queries.square().mean().sqrt().item(),
-        "projected_middle_query_cosine_mean": (cosine @ cosine.transpose(-2, -1))[:, mask].mean().item(),
-        "limit": "Decoder-only endpoint swap; real Qwen features can implicitly encode input positions.",
+        "projected_query_cosine_mean": (cosine @ cosine.transpose(-2, -1))[:, mask].mean().item(),
+        "limit": "Decoder-only input slot swap; real Qwen features can implicitly encode input positions.",
     }
 
 
@@ -124,7 +126,7 @@ def tied_position_loss_probe():
     logits = preference[:, None, :].expand(1, 6, 6)
     loss = nonautoregressive_ordering_loss(logits, target)
     gradient, = torch.autograd.grad(loss, preference)
-    return {"loss": loss.item(), "uniform_baseline": math.lgamma(5) / 4 + math.log(4),
+    return {"loss": loss.item(), "uniform_baseline": math.lgamma(7) / 6 + math.log(6),
             "objective": "gt_prefix_masked_row_ce_plus_column_ce",
             "tied_panel_preference_gradient_norm": gradient.norm().item(),
             "limit": "Exactly tied positions are an analytical limiting case, not a claim that saved parameters are identical."}

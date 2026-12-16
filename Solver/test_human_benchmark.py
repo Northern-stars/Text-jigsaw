@@ -54,22 +54,15 @@ class HumanBenchmarkTests(unittest.TestCase):
         self.assertIsInstance(image, Image.Image)
         self.assertEqual(image.size, (68, 128))
 
-    def test_remaining_answer_excludes_given_start(self) -> None:
-        self.assertEqual(parse_answer("3, 2 4", 4, first_panel_id=2), [3, 2, 4])
-        self.assertIsNone(parse_answer("q", 4, first_panel_id=2))
-        for value in ("1 3 2 4", "2 2 4", "3 4", "2 3 5"):
-            with self.assertRaises(ValueError):
-                parse_answer(value, 4, first_panel_id=2)
 
-    def test_given_start_has_its_own_row(self) -> None:
+    def test_panels_use_the_same_grid(self) -> None:
         panels = [np.full((3, 16, 16), value, dtype=np.uint8) for value in (50, 100, 150)]
-        image = make_puzzle_image(panels, [2, 0, 1], columns=2, given_first=True)
+        image = make_puzzle_image(panels, [2, 0, 1], columns=2)
         self.assertEqual(image.getpixel((12, 32)), (150, 150, 150))
-        self.assertEqual(image.getpixel((40, 32)), (233, 233, 233))
-        self.assertEqual(image.getpixel((12, 90)), (50, 50, 50))
-        self.assertEqual(image.getpixel((40, 90)), (100, 100, 100))
+        self.assertEqual(image.getpixel((40, 32)), (50, 50, 50))
+        self.assertEqual(image.getpixel((12, 90)), (100, 100, 100))
 
-    def test_benchmark_scores_only_remaining_panels_and_records_given_start(self) -> None:
+    def test_benchmark_scores_all_panels(self) -> None:
         target = [2, 0, 3, 1]  # The opening panel is not input slot zero.
         sample = {
             "target_order": torch.tensor(target),
@@ -91,10 +84,8 @@ class HumanBenchmarkTests(unittest.TestCase):
                      patch("builtins.print") as output, patch("builtins.input") as user_input:
                     def respond(prompt):
                         display = render.call_args.args[1]
-                        self.assertEqual(display[0], target[0])
                         self.assertEqual(sorted(display), list(range(4)))
-                        self.assertTrue(render.call_args.kwargs["given_first"])
-                        answer = [display.index(index) + 1 for index in target[1:-1]]
+                        answer = [display.index(index) + 1 for index in target]
                         if outcome == "quit":
                             return "q"
                         if outcome == "incorrect":
@@ -112,12 +103,11 @@ class HumanBenchmarkTests(unittest.TestCase):
                     self.assertEqual(records, [])
                     continue
                 record = json.loads(records[0])
-                self.assertEqual(record["task"], "order_middle_given_first_last")
-                self.assertEqual(record["given_display_order"], [1, 4])
+                self.assertEqual(record["task"], "order_all")
                 self.assertEqual(record["correct"], outcome == "correct")
                 display = record["displayed_input_indices"]
-                self.assertEqual([display[i - 1] for i in record["reference_display_order"]], target[1:-1])
-                self.assertEqual(sorted(record["answer"]), [2, 3])
+                self.assertEqual([display[i - 1] for i in record["reference_display_order"]], target)
+                self.assertEqual(sorted(record["answer"]), [1, 2, 3, 4])
 
     def test_source_paths_follow_manifest_source_root_and_displayed_panel_ids(self):
         with tempfile.TemporaryDirectory() as directory:

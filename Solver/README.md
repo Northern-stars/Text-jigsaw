@@ -6,7 +6,7 @@ model-specific losses or decoding algorithms.
 
 ## Structure
 
-- `puzzle.py`: shared endpoint task, synchronized shuffling, dispatch and metrics.
+- `puzzle.py`: shared full-order task, synchronized shuffling, dispatch and metrics.
 - `data/panel_ordering_dataset.py`: shared dataset reader, split manifests and collate.
 - `solvers/`: registry and solver-owned `training_loss`, `predict`, training
   augmentation and checkpoint policies; `agent/` contains the model architectures.
@@ -178,29 +178,16 @@ python -m Solver.infer_qwen_vl_pairwise --adapter Solver/checkpoints/qwen_vl_7b_
 
 The prediction JSONL and metrics are saved beside the adapter. Use `--no-labels`
 to predict from `test.jsonl`, `pairwise_assets.jsonl`, and the panel crops alone.
-For a task with a supplied opening panel, `--given-start LABEL` constrains the
-decoder to that label. Pass `--model-name` if the saved base model path has moved.
+The decoder scores all 24 orders. Pass `--model-name` if the base model path has moved.
 
 ## Puzzle contract
 
-The GT opening panel is placed in input slot **0**, and the GT ending panel in
-slot **K-1**. Only the **K-2 middle panels** are shuffled and predicted. All
-modalities move together, including dialogue, layout features and provenance.
-`target_order` is a sequence of input slots in reading order, not a vector of
-per-slot ranks. Full target/prediction permutations retain both endpoints.
-
-`panel_count` includes both given panels and must be at least 3. Images for all
-panels remain available as context. Pointer and rank losses omit both endpoint
-rows/columns; classifiers enumerate `(K-2)!` orders. Text generation emits only
-middle panel IDs. Exact match, position and pairwise accuracy score only middle
-panels; a single middle panel is a trivial puzzle with accuracy 1.
-
-No dataset regeneration is needed: `load_panel_ordering_splits` enables endpoint
-conditioning by default. The raw dataset reader still defaults to the original
-indices, for first-panel studies. Pass `given_endpoints=True` when constructing
-it directly for ordering. `data/given_start.py` retains compatibility imports for
-first-only studies. The standard human benchmark and the RQ ordering code use
-the same endpoint contract.
+The unified task is `order_all`. Each example contains K shuffled panels (K >= 3).
+The target lists zero-based input slots in reading order. Training shuffles all
+slots together with their dialogue, layout and source indices. Validation and
+test use the saved display order. All K positions contribute to supervision
+and evaluation. For four panels, uniform random predictions yield 1/24 exact
+match, 1/4 position accuracy and 1/2 pairwise accuracy across six pairs.
 
 ## Human benchmark
 
@@ -208,11 +195,8 @@ the same endpoint contract.
 python -m Solver.human_benchmark --dataset-dir Data/comix/6panel-ordering --split test --num-questions 20 --output-dir output/human_benchmark --results-path output/human_benchmark/results.jsonl
 ```
 
-Enter the displayed IDs of the middle panels in reading order. For six
-panels, an example answer is `3 2 5 4`. The numbered endpoints are 1 and 6.
-The JSONL uses task `order_middle_given_first_last` and records these fixed
-IDs in `given_display_order`. Its `answer` and `reference_display_order`
-contain the middle IDs.
+Enter all displayed IDs in reading order, for example `3 2 6 5 1 4`.
+The JSONL records the full answer and reference using one-based display IDs.
 
 Pass `--chapter-context-questions PATH` to run the four-panel variant.
 Each question row needs `sequence_id`, `chapter_id`, `chapter_summary`, and
@@ -229,7 +213,7 @@ python Solver/audit_ordering_dataset.py --dataset-dir Data/comix/6panel-ordering
 ```
 
 Open `output/comix_audit/audit.html` in a browser. Each question shows the
-given START/END, shuffled input and GT reading order, with dialogue, original
+shuffled input and GT reading order, with dialogue, original
 text, translations and descriptions when present. The images are exported from
 the actual dataset tensors, at the same 224×224 default used by training.
 Use `--image-width` / `--image-height` to match a different training run.
@@ -240,25 +224,22 @@ so the HTML can be copied from a server and viewed offline.
 Choose correct/incorrect/uncertain, optionally enter a corrected full order and
 notes, then **export the review JSONL**. The page supports importing those
 reviews to continue later; browser local storage is only a convenience. Panel
-IDs and corrected orders use **zero-based input slots**, including both given
-endpoints. A suggested correction may change the endpoints if their labels are
-wrong. `solver dialog_text` is the field supplied by the shared loader;
+IDs and corrected orders use **zero-based input slots**.
+`solver dialog_text` is the field supplied by the shared loader and
 other text fields are shown for auditing and may not be consumed by a solver.
 
-The tool reuses the training loader, endpoint transform and synchronized
-middle-panel shuffle. It draws questions without replacement from the requested
+The tool reuses the training loader and synchronized
+full-panel shuffle. It draws questions without replacement from the requested
 split and assigns a reproducible per-question shuffle seed (`seed + split index`);
 this reproduces the transformation, not an exact batch from a past training run.
 Use `--sample-indices 0 5 12` to inspect specific split indices, or
-`--shuffle-mode dataset` to keep the endpoint-conditioned dataset order without
+`--shuffle-mode dataset` to keep the original dataset order without
 the extra training shuffle. `--manifest-path` accepts experiment manifests.
 
 The output also contains `audit_samples.json` with original labels, index
 mapping, panel metadata and text, plus `startup_config.json` with the launch
 parameters. Defaults live in `config/Solver/audit_ordering_dataset.json`.
-For label review, check the GT sequence for narrative consistency, the endpoints
-for correctness, and whether text and original-source indices follow their
-images through shuffling.
+Check the narrative sequence and verify that dialogue and source indices follow each image.
 
 ## Available solvers
 
@@ -271,8 +252,8 @@ images through shuffling.
 | `qwen_vl_autoregressive` | Qwen2.5-VL + LoRA and autoregressive pointer |
 | `qwen_vl_nonautoregressive` | Qwen2.5-VL + LoRA, set encoder, parallel pointer and row/column loss |
 | `qwen_vl_classifier` | Qwen2.5-VL + LoRA permutation classifier |
-| `qwen_vl` | Qwen2.5-VL generates middle ordering as text |
-| `qwen_vl_vector_expert` | vector-conditioned experts on an endpoint-trained Qwen pointer checkpoint |
+| `qwen_vl` | Qwen2.5-VL generates the complete order as text |
+| `qwen_vl_vector_expert` | vector-conditioned experts on a full-order Qwen pointer checkpoint |
 
 Made2Order loads `third_party/made2order/model.py` at runtime. Set up the
 upstream checkout and install `einops` before selecting this solver.
@@ -295,7 +276,7 @@ to select a different config file.
 | Setting | Training default | Test default |
 | --- | --- | --- |
 | `solver` | `qwen_vl_nonautoregressive` | restored from checkpoint |
-| `panel_count` | 6, including both given endpoints | restored from checkpoint |
+| `panel_count` | 6 | restored from checkpoint |
 | `dataset_dir` | required via CLI or config | required via CLI or config |
 | `checkpoint` | use `resume` to continue training | required via CLI or config |
 | `epochs` / `grad_accum_steps` | 10 / 8 | not applicable |
@@ -316,8 +297,7 @@ heads, dropout 0.1 and column loss weight 1.0. Quantization is disabled.
 
 The NAR row loss excludes panels already selected in the GT prefix during
 training; column loss uses unmasked scores. Inference uses predicted choices
-only. For six panels with given endpoints, uniform loss is now **2.180808**
-(previously 2.772589). Use a new save directory when comparing the objectives.
+only. With six panels and column weight 1, uniform loss is **2.888301**.
 
 Start with the default non-autoregressive solver using only the dataset path:
 
@@ -404,9 +384,8 @@ store constructor options, task/schema, optimizer, best validation score and
 Python/NumPy/Torch/CUDA random states. Gradient accumulation normalizes by the
 actual number of samples, including partial final windows.
 
-Earlier full-order or first-only checkpoints have different task semantics and
-are rejected by the new entry points; retrain them for comparable endpoint
-results. Vector experts require a new endpoint-trained stage-one checkpoint.
+Training resume and evaluation require a checkpoint with task `order_all`.
+Train the stage-one pointer on the same task before fitting vector experts.
 
 ## Regression checks
 

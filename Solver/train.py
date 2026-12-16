@@ -36,7 +36,7 @@ def main(argv=None):
     logger = ExperimentLogger(args.save_dir, logger_config, resume=state is not None)
     save_startup_config(args, args.save_dir)
     datasets = load_panel_ordering_splits(args.dataset_dir, (args.image_width, args.image_height),
-                                         options.get("use_layout", False), given_endpoints=True)
+                                         options.get("use_layout", False))
     for dataset in datasets:
         if any(sample.panel_count != args.panel_count for sample in dataset.samples):
             raise ValueError("Dataset panel count differs from --panel-count")

@@ -1,4 +1,4 @@
-"""Made2Order rank prediction and middle-only supervision."""
+"""Made2Order rank prediction and full-order supervision."""
 
 from Solver.solvers.base import OrderingSolver
 

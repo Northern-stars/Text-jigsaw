@@ -7,7 +7,7 @@ from Solver.data.panel_ordering_dataset import (
     load_panel_ordering_splits,
     pairwise_accuracy,
 )
-from Solver.data.given_start import TASK, remaining_order_metrics, shuffle_remaining_batch, with_given_start
+from Solver.puzzle import TASK, ordering_metrics, shuffle_panel_batch
 
 __all__ = [
     "MangaZeroPanelOrderingDataset",
@@ -16,7 +16,6 @@ __all__ = [
     "load_panel_ordering_splits",
     "pairwise_accuracy",
     "TASK",
-    "with_given_start",
-    "shuffle_remaining_batch",
-    "remaining_order_metrics",
+    "shuffle_panel_batch",
+    "ordering_metrics",
 ]
