@@ -47,6 +47,29 @@ match, pairwise accuracy, position accuracy and the valid-order rate.
 Invalid answers score zero. The highest validation exact match selects the
 exported adapter.
 
+### RQ2 style comparison with Scheme A
+
+Run from the repository root with the MangaZero v2 crops, the COMIX
+chapter-context manifests and composites, and original pages under
+`Data/comix/raw`. The first run caches display-ordered COMIX crops under
+`experiments/rq2/scheme_a`. Add `--prepare-only` to verify files without training.
+
+```sh
+python -m Solver.train_scheme_a_style mixed
+python -m Solver.train_scheme_a_style comics_only
+python -m Solver.train_scheme_a_style manga_eval
+```
+
+The first two runs start from the base model with 1,500 examples from each
+source (sampling seed 42) or all 3,000 COMIX examples. Both use the MangaZero
+prompt and read hyperparameters from `--baseline-dir` (default
+`Solver/checkpoints/qwen_vl_7b_chapter_context_crops/startup_config.json`,
+pass the parent directory). The last command evaluates the original adapter.
+Compare step 752 across all runs using the separate manga and comics metrics
+on the same 100+100 validation puzzles. The exported best adapter is selected
+on pooled EM and may correspond to another step. This pilot uses the existing
+chapter split for MangaZero, so it cannot establish unseen-title transfer.
+
 ```sh
 python -m Solver.train_qwen_vl_chapter_context --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 --max-steps 1 --grad-accum-steps 1 --train-limit 2 --validation-limit 2 --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_smoke
 python -m Solver.train_qwen_vl_chapter_context --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 --eval-only --adapter Solver/checkpoints/qwen_vl_7b_chapter_context/best_adapter --save-dir Solver/checkpoints/qwen_vl_7b_chapter_context_eval

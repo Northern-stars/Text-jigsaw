@@ -19,7 +19,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch.nn.utils.rnn import pad_sequence
 from transformers import AutoProcessor, BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration
-from transformers import Trainer, TrainingArguments, set_seed
+from transformers import Trainer, TrainerCallback, TrainingArguments, set_seed
 
 from config.cli import parse_args_with_config, save_startup_config
 from Solver.data.four_panel_puzzles import PANEL_COUNT, Puzzle, load_puzzles, load_records, valid_order
@@ -170,12 +170,34 @@ def evaluate_orders(model, collator, puzzles, batch_size, max_new_tokens, predic
         for row in predictions:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     count = len(puzzles)
-    return {
+    scores = {
         "exact_match": exact / count,
         "pairwise_accuracy": pairwise / count,
         "position_accuracy": positions / count,
         "valid_order_rate": valid / count,
     }
+    groups = {"manga": "MZV", "comics": "CXV"}
+    if all(any(p.puzzle_id.startswith(prefix) for p in puzzles) for prefix in groups.values()):
+        for name, prefix in groups.items():
+            pairs = [(p.reference_order, pred["order"]) for p, pred in zip(puzzles, predictions)
+                     if p.puzzle_id.startswith(prefix)]
+            scores[f"{name}_exact_match"] = sum(a == b for a, b in pairs) / len(pairs)
+            scores[f"{name}_pairwise_accuracy"] = sum(
+                pairwise_accuracy(b, a) for a, b in pairs if b is not None
+            ) / len(pairs)
+    return scores
+
+
+class StopAtStep(TrainerCallback):
+    """Keep the baseline scheduler horizon while stopping at a matched checkpoint."""
+    def __init__(self, step):
+        self.step = step
+
+    def on_step_end(self, args, state, control, **kwargs):
+        if state.global_step >= self.step:
+            # The epoch-end hooks handle evaluation and saving even on early stop.
+            control.should_training_stop = True
+        return control
 
 
 class PuzzleTrainer(Trainer):
@@ -262,6 +284,7 @@ def parse_args(argv=None):
                         help="Weight of the auxiliary panel-to-position loss. Requires --panel-crops when positive.")
     parser.add_argument("--max-new-tokens", type=int, default=32)
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument("--stop-at-step", type=int)
     parser.add_argument("--train-limit", type=int)
     parser.add_argument("--validation-limit", type=int)
     parser.add_argument("--seed", type=int, default=42)
@@ -406,6 +429,8 @@ def main(argv=None):
         train_dataset=train_puzzles, eval_dataset=val_puzzles, max_new_tokens=args.max_new_tokens,
         sinkhorn_loss_weight=args.sinkhorn_loss_weight,
     )
+    if args.stop_at_step:
+        trainer.add_callback(StopAtStep(args.stop_at_step))
     if args.eval_before_training and not args.resume_from_checkpoint:
         trainer.evaluate(metric_key_prefix="baseline")
     trainer.train(resume_from_checkpoint=str(args.resume_from_checkpoint) if args.resume_from_checkpoint else None)
