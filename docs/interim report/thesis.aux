@@ -63,68 +63,88 @@
 \@writefile{toc}{\contentsline {section}{\numberline {3.2}Dataset construction}{12}{section.3.2}\protected@file@percent }
 \newlabel{sec:construction}{{3.2}{12}{Dataset construction}{section.3.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Sources and sampling}{12}{subsection.3.2.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces MangaZero v2 puzzles by split and page boundary.}}{12}{table.3.1}\protected@file@percent }
-\newlabel{tab:mzsplit}{{3.1}{12}{MangaZero v2 puzzles by split and page boundary}{table.3.1}{}}
-\citation{yang2024made}
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces MangaZero v2 puzzles by split and page boundary.}}{13}{table.3.1}\protected@file@percent }
+\newlabel{tab:mzsplit}{{3.1}{13}{MangaZero v2 puzzles by split and page boundary}{table.3.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Text, chapter context and reference orders}{13}{subsection.3.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}Characterising transitions}{13}{subsection.3.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Baseline models}{13}{section.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}Input representation and model adaptation}{13}{section.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Input formats}{13}{subsection.3.4.1}\protected@file@percent }
-\newlabel{sec:formats}{{3.4.1}{13}{Input formats}{subsection.3.4.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Pairwise supervision}{14}{subsection.3.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}Sequence supervision}{14}{subsection.3.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.5}Controlled experiments}{14}{section.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Training scale and diversity (RQ1 and RQ2)}{14}{subsection.3.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Evidence modalities and chapter context (RQ3)}{14}{subsection.3.5.2}\protected@file@percent }
-\newlabel{sec:rq3}{{3.5.2}{14}{Evidence modalities and chapter context (RQ3)}{subsection.3.5.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Input information and presentation}{13}{section.3.3}\protected@file@percent }
+\newlabel{sec:inputs}{{3.3}{13}{Input information and presentation}{section.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Input formats}{13}{subsection.3.3.1}\protected@file@percent }
+\newlabel{sec:formats}{{3.3.1}{13}{Input formats}{subsection.3.3.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Image inputs for MZE0001}}{14}{figure.3.1}\protected@file@percent }
+\newlabel{fig:formats}{{3.1}{14}{Image inputs for MZE0001}{figure.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Artwork and dialogue (RQ3)}{14}{subsection.3.3.2}\protected@file@percent }
+\newlabel{sec:rq3}{{3.3.2}{14}{Artwork and dialogue (RQ3)}{subsection.3.3.2}{}}
+\citation{yang2024made}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.3}Chapter context and image format}{15}{subsection.3.3.3}\protected@file@percent }
+\newlabel{sec:contextmethod}{{3.3.3}{15}{Chapter context and image format}{subsection.3.3.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Models and training}{15}{section.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Baseline models}{15}{subsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Four-way pairwise supervision}{15}{subsection.3.4.2}\protected@file@percent }
 \citation{tian2025position}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}Prompting and repeated shuffles (RQ4)}{15}{subsection.3.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.6}Evaluation metrics}{15}{section.3.6}\protected@file@percent }
-\citation{iyyer2017gutter}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Preliminary Results and Discussion}{16}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}Sequence supervision}{16}{subsection.3.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.4}Binary pairwise supervision}{16}{subsection.3.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Inference strategies and presentation sensitivity (RQ4)}{16}{section.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Prompting strategies}{16}{subsection.3.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Repeated shuffles}{16}{subsection.3.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}Isolating presentation cues}{16}{subsection.3.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Joint and isolated changes to panel presentation}}{17}{figure.3.2}\protected@file@percent }
+\newlabel{fig:shuffles}{{3.2}{17}{Joint and isolated changes to panel presentation}{figure.3.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Evaluation metrics}{17}{section.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Preliminary Results and Discussion}{18}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:results}{{4}{16}{Preliminary Results and Discussion}{chapter.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Relationships between consecutive panels}{16}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Baseline performance}{16}{section.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Four-panel ordering baselines}}{16}{table.4.1}\protected@file@percent }
-\newlabel{tab:baselines}{{4.1}{16}{Four-panel ordering baselines}{table.4.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Made to Order training and validation}}{17}{figure.4.1}\protected@file@percent }
-\newlabel{fig:made2order}{{4.1}{17}{Made to Order training and validation}{figure.4.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Supervision, image inputs and chapter context}{17}{section.4.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Qwen input and context comparisons}}{17}{table.4.2}\protected@file@percent }
-\newlabel{tab:inputresults}{{4.2}{17}{Qwen input and context comparisons}{table.4.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Visual and textual evidence}{18}{section.4.4}\protected@file@percent }
-\newlabel{sec:rq3results}{{4.4}{18}{Visual and textual evidence}{section.4.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Artwork and dialogue}{18}{subsection.4.4.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Evidence modalities on MangaZero v2}}{18}{table.4.3}\protected@file@percent }
-\newlabel{tab:rq3results}{{4.3}{18}{Evidence modalities on MangaZero v2}{table.4.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Chapter context and image presentation}{19}{subsection.4.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Chapter context and image presentation}}{19}{table.4.4}\protected@file@percent }
-\newlabel{tab:astra_context}{{4.4}{19}{Chapter context and image presentation}{table.4.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Prompting strategies}{19}{section.4.5}\protected@file@percent }
-\newlabel{sec:promptresults}{{4.5}{19}{Prompting strategies}{section.4.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces Prompting results}}{19}{table.4.5}\protected@file@percent }
-\newlabel{tab:prompts}{{4.5}{19}{Prompting results}{table.4.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.6}Sensitivity to panel presentation}{20}{section.4.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces Repeated shuffles}}{20}{table.4.6}\protected@file@percent }
-\newlabel{tab:shuffles}{{4.6}{20}{Repeated shuffles}{table.4.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.7}{\ignorespaces Planned presentation controls}}{20}{table.4.7}\protected@file@percent }
-\newlabel{tab:factorresults}{{4.7}{20}{Planned presentation controls}{table.4.7}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Reflection and Revised Work Plan}{21}{chapter.5}\protected@file@percent }
+\newlabel{ch:results}{{4}{18}{Preliminary Results and Discussion}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Input information and presentation}{18}{section.4.1}\protected@file@percent }
+\newlabel{sec:rq3results}{{4.1}{18}{Input information and presentation}{section.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}Artwork and dialogue}{18}{subsection.4.1.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Evidence modalities on MangaZero v2}}{18}{table.4.1}\protected@file@percent }
+\newlabel{tab:rq3results}{{4.1}{18}{Evidence modalities on MangaZero v2}{table.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.2}Chapter context and image presentation}{19}{subsection.4.1.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Chapter context and image presentation}}{19}{table.4.2}\protected@file@percent }
+\newlabel{tab:astra_context}{{4.2}{19}{Chapter context and image presentation}{table.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.3}Qwen input format and chapter context}{19}{subsection.4.1.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Qwen input and context comparisons}}{19}{table.4.3}\protected@file@percent }
+\newlabel{tab:inputresults}{{4.3}{19}{Qwen input and context comparisons}{table.4.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Models and training}{20}{section.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Baseline performance}{20}{subsection.4.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Four-panel ordering baselines}}{20}{table.4.4}\protected@file@percent }
+\newlabel{tab:baselines}{{4.4}{20}{Four-panel ordering baselines}{table.4.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Made to Order training and validation}}{21}{figure.4.1}\protected@file@percent }
+\newlabel{fig:made2order}{{4.1}{21}{Made to Order training and validation}{figure.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Pairwise and sequence supervision}{21}{subsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Inference strategies and presentation sensitivity}{22}{section.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Prompting strategies}{22}{subsection.4.3.1}\protected@file@percent }
+\newlabel{sec:promptresults}{{4.3.1}{22}{Prompting strategies}{subsection.4.3.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces Prompting results}}{22}{table.4.5}\protected@file@percent }
+\newlabel{tab:prompts}{{4.5}{22}{Prompting results}{table.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Repeated shuffles}{22}{subsection.4.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces Repeated shuffles}}{22}{table.4.6}\protected@file@percent }
+\newlabel{tab:shuffles}{{4.6}{22}{Repeated shuffles}{table.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}Isolating presentation cues}{23}{subsection.4.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.7}{\ignorespaces Presentation sensitivity by cue}}{23}{table.4.7}\protected@file@percent }
+\newlabel{tab:factorresults}{{4.7}{23}{Presentation sensitivity by cue}{table.4.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Summary of findings}{23}{section.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Reflection}{25}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:reflection}{{5}{21}{Reflection and Revised Work Plan}{chapter.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Progress against the original plan}{21}{section.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Lessons from the experiments}{21}{section.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Checking reading order across pages}{21}{subsection.5.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Separating input design from model adaptation}{21}{subsection.5.2.2}\protected@file@percent }
+\newlabel{ch:reflection}{{5}{25}{Reflection}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Progress against the original plan}{25}{section.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Lessons from the experiments}{25}{section.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Checking reading order across pages}{25}{subsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Separating input design from model adaptation}{25}{subsection.5.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Deciding when to spend more inference time}{26}{subsection.5.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Ongoing and Future Work}{27}{chapter.6}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:future}{{6}{27}{Ongoing and Future Work}{chapter.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Transfer across styles (RQ2)}{27}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Identifying useful evidence (RQ3)}{27}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Selective Fast--Slow reasoning (RQ4)}{28}{section.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.1}Fast pass and routing}{28}{subsection.6.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.2}Slow pass and local verification}{28}{subsection.6.3.2}\protected@file@percent }
 \bibstyle{unsrt}
 \bibdata{bibliography/bibliography}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Deciding when to spend more inference time}{22}{subsection.5.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Revised experimental priorities}{22}{section.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.1}Fast--Slow reasoning with supervised local tasks}{22}{subsection.5.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.3}Evaluation}{29}{subsection.6.3.3}\protected@file@percent }
 \bibcite{iyyer2017gutter}{1}
 \bibcite{hou2026chromic}{2}
 \bibcite{wang2025strip}{3}
@@ -136,12 +156,9 @@
 \bibcite{tian2025position}{9}
 \bibcite{wei2022cot}{10}
 \bibcite{chen2023frugal}{11}
-\@writefile{toc}{\contentsline {chapter}{References}{23}{chapter*.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{Appendices}{24}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Example: Source Code Samples}{24}{appendix.a.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{References}{30}{chapter*.10}\protected@file@percent }
+\citation{iyyer2017gutter}
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Exploratory annotation of panel transitions}{31}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {chapter}{\numberline {B}Example: Surveys}{25}{appendix.a.B}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\gdef \@abspage@last{26}
+\gdef \@abspage@last{32}

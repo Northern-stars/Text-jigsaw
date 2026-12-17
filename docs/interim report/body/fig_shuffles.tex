@@ -1,0 +1,21 @@
+\begin{figure}[htbp]
+\centering
+\newcommand{\cuepic}[2]{\makebox[1.36cm]{\includegraphics[height=1.05cm]{images/MZE0001/#1.png}\kern1pt\textbf{#2}}}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.24}
+\small\sffamily
+\begin{tabular}{@{}lcc@{}}
+\hline
+Condition & Composite (left to right) & Crops (first to last)\\ \hline
+Control & \colorbox{white}{\cuepic{1}{1}\cuepic{2}{2}\cuepic{3}{3}\cuepic{4}{4}} & \colorbox{white}{\cuepic{1}{1}\cuepic{2}{2}\cuepic{3}{3}\cuepic{4}{4}}\\
+Joint shift & \colorbox{blue!9}{\cuepic{2}{1}\cuepic{3}{2}\cuepic{4}{3}\cuepic{1}{4}} & \colorbox{blue!9}{\cuepic{2}{1}\cuepic{3}{2}\cuepic{4}{3}\cuepic{1}{4}}\\
+\hline
+Labels only & \colorbox{blue!9}{\cuepic{1}{4}\cuepic{2}{1}\cuepic{3}{2}\cuepic{4}{3}} & \colorbox{blue!9}{\cuepic{1}{4}\cuepic{2}{1}\cuepic{3}{2}\cuepic{4}{3}}\\
+Columns only & \colorbox{blue!9}{\cuepic{2}{2}\cuepic{3}{3}\cuepic{4}{4}\cuepic{1}{1}} & \colorbox{white}{\cuepic{1}{1}\cuepic{2}{2}\cuepic{3}{3}\cuepic{4}{4}}\\
+Crops only & \colorbox{white}{\cuepic{1}{1}\cuepic{2}{2}\cuepic{3}{3}\cuepic{4}{4}} & \colorbox{blue!9}{\cuepic{2}{2}\cuepic{3}{3}\cuepic{4}{4}\cuepic{1}{1}}\\
+Independent & \colorbox{blue!9}{\cuepic{2}{1}\cuepic{3}{4}\cuepic{4}{3}\cuepic{1}{2}} & \colorbox{blue!9}{\cuepic{3}{4}\cuepic{4}{3}\cuepic{1}{2}\cuepic{2}{1}}\\
+\hline
+\end{tabular}
+\caption[Joint and isolated changes to panel presentation]{Illustrative layouts using MZE0001. Each thumbnail identifies a panel and the digit gives its current label. Shading marks changes relative to the control. The joint shift shows one of the eight layouts used to measure consistency. The lower rows show the supplementary diagnostic. Transcripts stay with their panels and are omitted here.}
+\label{fig:shuffles}
+\end{figure}

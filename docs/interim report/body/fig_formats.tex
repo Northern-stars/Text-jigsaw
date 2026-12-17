@@ -1,0 +1,11 @@
+\begin{figure}[htbp]
+\centering
+\newcommand{\singlecrop}[1]{\fbox{\includegraphics[height=1.55cm]{images/MZE0001/#1.png}}\kern2pt\textsf{#1}}
+\textsf{\textbf{One composite image}}\par
+\includegraphics[width=.79\linewidth]{images/MZE0001/composite.png}\par
+\textsf{\textbf{Four separate images}}\par
+\singlecrop{1}\quad\singlecrop{2}\quad\singlecrop{3}\quad\singlecrop{4}\par
+\colorbox{blue!7}{\strut\quad\textsf{\textbf{Scheme A}\quad Composite $\longrightarrow$ Crop 1 $\longrightarrow$ Crop 2 $\longrightarrow$ Crop 3 $\longrightarrow$ Crop 4}\quad}
+\caption[Image inputs for MZE0001]{Image inputs for MZE0001 (Figure~\ref{fig:mze0001}). The composite contains the synopsis, panels and transcripts in one image. Separate crops are individually labelled. Scheme A supplies both views in sequence. Prompt text is omitted.}
+\label{fig:formats}
+\end{figure}

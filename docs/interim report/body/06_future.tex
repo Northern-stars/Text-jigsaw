@@ -1,0 +1,43 @@
+\chapter{Ongoing and Future Work}
+\label{ch:future}
+
+The next experiments will use direct sequence prediction with Scheme A as a reference. Two questions remain open after the interim evaluation. Does the model transfer across works with different visual conventions? Can additional evidence improve decisions on the particular panels that the model confuses?
+
+\section{Transfer across styles (RQ2)}
+
+The current MangaZero split holds out chapters of a title seen during training. A model could recognise recurring characters, settings and drawing conventions. The first step will therefore be to reserve complete titles before constructing training windows. The same held-out manga and Western comics will be used to evaluate both training conditions.
+
+One condition will use manga alone. In the other, Western comic windows will replace a fixed fraction of the manga windows. Both conditions will use the same sample count, input format, update schedule and visual token limits. Exact match and pairwise accuracy will be reported by title and averaged across titles so that long works do not dominate the comparison. A gain confined to Western comics would indicate a narrower transfer benefit than a gain shared by both groups. Differences in language, lettering and panel extraction will be documented because they can also affect transfer.
+
+A separate scale experiment (RQ1) will use nested subsets of the manga training pool with the update budget held fixed. This will estimate the benefit of exposure to more distinct puzzles at comparable training cost.
+
+\section{Identifying useful evidence (RQ3)}
+
+The current comparison restores embedded lettering and supplies OCR transcripts in the same step. A follow-up will cross two factors on the same puzzles: whether lettering is visible and whether transcripts are supplied. In particular, comparing original crops with and without transcripts will measure the added value of OCR when the model can already read the artwork. Masked crops with transcripts will test whether explicitly supplied words can compensate for removing lettering.
+
+The chapter experiment will compare the correct synopsis, a length-matched synopsis from another chapter and no synopsis. Each model will use the same test puzzles across conditions, with its checkpoint, prompt template and decoding settings recorded. Comparing a relevant synopsis with an unrelated one will test whether gains depend on narrative relevance. The analysis will count both corrected and newly introduced errors, separating pairs with missing OCR from those with text in both panels.
+
+\section{Selective Fast--Slow reasoning (RQ4)}
+
+The proposed framework targets cases in which several plausible orders differ in a small number of relations. Its central hypothesis is that directing additional computation to these disagreements can improve accuracy at lower average cost than reviewing every puzzle. The sequence checkpoint is available. The routing policy and the benefit of local review remain to be evaluated.
+
+\subsection{Fast pass and routing}
+
+The fast pass will score all 24 legal answers by the conditional log-likelihood of their answer tokens under a common output format. The first feasibility check will measure how often the published order appears among the top $k$ candidates for $k=1,2,3,5,10$. This coverage bounds the accuracy attainable by reranking a fixed shortlist. The cost of scoring all candidates will be included in the latency measurement.
+
+A policy will initially use the score gap between the two leading candidates. A large gap will return the leading order directly. A small gap will trigger a comparison of the relations on which the candidates disagree. Development data will determine whether the gap predicts errors reliably enough to support this decision.
+
+\subsection{Slow pass and local verification}
+
+A reasoning graph will connect candidate orders to disputed relations and the local questions used to check them. Two proposed operators will be trained on labels derived from published training sequences. At inference, each receives only the selected panels and a question.
+
+\begin{itemize}
+\item \textbf{Two-panel precedence.} Which panel appears first in the published sequence? This question distinguishes candidates that reverse the two panels, including transitions into flashbacks.
+\item \textbf{Three-panel intervention.} Does a specified third panel appear between two targets? A positive answer rules out adjacency. A negative answer still permits the fourth panel to intervene.
+\end{itemize}
+
+For example, the orders $(4,2,3,1)$ and $(4,2,1,3)$ in Figure~\ref{fig:mze0001} share the same opening. Asking whether panel 3 intervenes between panels 2 and 1 focuses the comparison on the woman's reference to her age. The operator's confidence will adjust the scores of compatible candidates. Review will stop when the leading order has sufficient support or the question budget is exhausted.
+
+\subsection{Evaluation}
+
+Local accuracy will first be measured on held-out questions. The full comparison will include greedy prediction, likelihood ranking alone, selective review and review of every puzzle. Reporting exact match, corrections, newly introduced errors, review frequency and end-to-end latency will separate improvements due to candidate scoring from those due to local verification. The routing policy will be assessed against reviewing a random subset of the same size.
