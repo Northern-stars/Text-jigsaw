@@ -83,6 +83,48 @@ source puzzle as a cluster, not each layout as an independent sample.
 
 ## Experiment B: presentation controls (Table 4.7)
 
+### Matched perturbations on all 100 validation puzzles
+
+Run from the repository root. Keep the original Scheme A composite, crops,
+prompt and ground truth for the control. Reuse the previous Direct responses
+with the matching adapter, or omit `--control-run` to regenerate the control.
+Reused rows retain their original timing and are rescored from raw text.
+
+```bash
+python -m experiment.RQ_4.rq4_prompting \
+  --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 \
+  --matched-repeats 5 --split validation --seed 42 --modes direct \
+  --load-in-4bit --local-files-only --max-image-tokens 512 --max-new-tokens 512 \
+  --control-run experiments/rq4/scheme_no_adapter \
+  --run-root experiments/rq4 --run-id matched_base_100_r5
+
+python -m experiment.RQ_4.rq4_prompting \
+  --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 \
+  --adapter Solver/checkpoints/qwen_vl_7b_chapter_context_crops/checkpoint-752 \
+  --matched-repeats 5 --split validation --seed 42 --modes direct \
+  --load-in-4bit --local-files-only --max-image-tokens 512 --max-new-tokens 512 \
+  --control-run experiments/rq4/scheme_a_752 \
+  --run-root experiments/rq4 --run-id matched_sft752_100_r5
+```
+
+The deterministic schedule is reproduced in [matched_validation_seed42.csv](matched_validation_seed42.csv).
+Each digit is a one-based source panel ID in ascending label, left-to-right
+column or crop sequence order. Images are assembled in memory from the v2
+files. Repeat 0 is the original puzzle. Repeats 1–5 sample distinct
+non-identity orders per puzzle. Each repeat applies the same order separately
+to each cue. The secondary independent condition assigns three distinct orders
+to create a conflict and is excluded from the matched single-factor comparison.
+
+Read `direct.by_factor` in `rq4_results.json`. Control has 100 rows and each
+other factor has 500. Use puzzle IDs for paired analysis of repeated measures.
+`vs_control.change_rate` compares valid predictions in original panel IDs.
+`reversed_cue_pairs` considers only pairs reversed by the manipulated cue with
+valid predictions on both inputs. `flip_rate` counts either direction of change.
+`follow_rate` requires agreement with the cue both before and after the change.
+All three factors have 1,524 reversed pairs before validity filtering.
+
+### Legacy 30-puzzle pilot
+
 Use the Scheme A dataset and Direct prompt. Run from the repository root.
 
 ```bash

@@ -58,6 +58,10 @@ def parse_args(argv=None):
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--max-image-tokens", type=int, default=512)
     layouts = parser.add_mutually_exclusive_group()
+    layouts.add_argument("--matched-repeats", type=int, choices=range(1, 24), metavar="N",
+                         help="Original control plus N matched perturbations per factor (1-23)")
+    parser.add_argument("--control-run", type=Path,
+                        help="Reuse original Direct outputs from a compatible full Scheme A run")
     layouts.add_argument("--presentation-controls", action="store_true",
                          help="Run five Scheme A presentation controls on a seeded sample")
     layouts.add_argument("--permutation-consistency", action="store_true",
@@ -69,6 +73,10 @@ def parse_args(argv=None):
     add_model_args(parser, require_checkpoint=False)
     parser.set_defaults(max_new_tokens=512, torch_dtype="auto")
     args = parse_args_with_config(parser, argv, script_file=__file__)
+    if args.matched_repeats:
+        args.presentation_controls = True
+    if args.control_run and (not args.matched_repeats or list(args.modes) != ["direct"]):
+        parser.error("--control-run requires --matched-repeats and --modes direct")
     if bool(args.dataset_dir) == bool(args.manifest):
         parser.error("Choose exactly one of --dataset-dir and --manifest")
     if args.batch_size != 1 or args.max_new_tokens < 1 or args.max_image_tokens < 1:
@@ -176,6 +184,33 @@ def error_profile(prediction, target, raw, valid):
     }
 
 
+def load_controls(directory, config, puzzles):
+    previous = json.loads((directory / "config.json").read_text(encoding="utf-8"))
+    current = json.loads(json.dumps(config, default=str))
+    keys = ("dataset_dir", "split", "adapter", "model_name", "model_revision", "load_in_4bit",
+            "compute_dtype", "attn_implementation", "max_image_tokens", "min_pixels", "max_pixels",
+            "max_new_tokens", "batch_size", "input_format")
+    mismatches = [key for key in keys if previous.get(key) != current.get(key)]
+    if previous.get("prompts", {}).get("direct") != current["prompts"]["direct"]:
+        mismatches.append("direct prompt")
+    if previous.get("presentation_controls") or previous.get("permutation_consistency") or mismatches:
+        raise ValueError(f"Expected an original-layout Direct run, incompatible settings: {mismatches}")
+    rows = {}
+    with (directory / "metrics.jsonl").open(encoding="utf-8") as file:
+        for line in file:
+            row = json.loads(line)
+            if row.get("type") != "prediction" or row.get("condition") != "direct":
+                continue
+            pid = row["puzzle_id"]
+            if pid in rows:
+                raise ValueError(f"Duplicate control: {pid}")
+            rows[pid] = row
+    for p in puzzles:
+        if rows.get(p.puzzle_id, {}).get("target") != p.reference_order:
+            raise ValueError(f"Missing or incompatible control: {p.puzzle_id}")
+    return rows
+
+
 @torch.inference_mode()
 def run_scheme_a(args, config):
     from Solver.train_qwen_vl_chapter_context import PuzzleCollator, load_model, load_puzzles
@@ -195,7 +230,8 @@ def run_scheme_a(args, config):
         config["puzzle_ids"] = [p.puzzle_id for p in puzzles]
     else:
         puzzles = puzzles[:args.limit]
-    count = len(puzzles) * (len(FACTORS) if args.presentation_controls else
+    count = len(puzzles) * (1 + (len(FACTORS)-1)*args.matched_repeats if args.matched_repeats else
+                            len(FACTORS) if args.presentation_controls else
                             8 if args.permutation_consistency else 1)
     prompt = (args.dataset_dir / "prompt.txt").read_text(encoding="utf-8").strip()
     prefix, separator, _ = prompt.partition("Return a JSON object")
@@ -203,6 +239,9 @@ def run_scheme_a(args, config):
         raise ValueError("Expected Scheme A prompt.txt with the JSON output instruction")
     prompts = {mode: prompt if mode == "direct" else prefix + instruction(mode) for mode in args.modes}
     config.update(prompts=prompts, input_format="composite-crops", compute_dtype=str(dtype))
+    if args.matched_repeats:
+        config["layout_protocol"] = "matched-v1"
+    controls = load_controls(args.control_run, config, puzzles) if args.control_run else {}
     logger = ExperimentLogger(args.run_root / args.run_id, config)
     options = argparse.Namespace(**vars(args), revision=args.model_revision, resume_from_checkpoint=None, eval_only=True)
     model, processor = load_model(options, device, dtype)
@@ -216,20 +255,28 @@ def run_scheme_a(args, config):
         collators = {(1, 2, 3, 4): collator}
         rows = variants(puzzles, args.seed) if args.permutation_consistency else ((p, {}) for p in puzzles)
         if args.presentation_controls:
-            rows = presentation_variants(puzzles, args.seed)
+            rows = presentation_variants(puzzles, args.seed, args.matched_repeats)
         for index, (puzzle, layout) in enumerate(rows, 1):
             if args.presentation_controls:
                 labels = tuple(layout["crop_labels"])
                 if labels not in collators:
                     collators[labels] = PuzzleCollator(processor, question, panel_crops=True, crop_labels=labels)
                 collator = collators[labels]
-            started = perf_counter()
-            inputs = collator.encode_prompt([puzzle], padding_side="left").to(device)
-            with torch.autocast("cuda", dtype=dtype, enabled=device.type == "cuda" and dtype != torch.float32):
-                output = model.generate(**inputs, max_new_tokens=args.max_new_tokens, do_sample=False, use_cache=True)
-            tokens = output[:, inputs["input_ids"].shape[1]:]
-            raw = processor.tokenizer.batch_decode(tokens, skip_special_tokens=True)[0]
-            elapsed = perf_counter() - started
+            if controls and layout["factor"] == "control":
+                cached = controls[puzzle.puzzle_id]
+                raw = cached["raw_output"]
+                generated = cached["metrics"]["generated_tokens"]
+                elapsed = cached["metrics"]["latency_seconds"]
+                layout["reused_from"] = str(args.control_run)
+            else:
+                started = perf_counter()
+                inputs = collator.encode_prompt([puzzle], padding_side="left").to(device)
+                with torch.autocast("cuda", dtype=dtype, enabled=device.type == "cuda" and dtype != torch.float32):
+                    output = model.generate(**inputs, max_new_tokens=args.max_new_tokens, do_sample=False, use_cache=True)
+                tokens = output[:, inputs["input_ids"].shape[1]:]
+                generated = tokens.size(1)
+                raw = processor.tokenizer.batch_decode(tokens, skip_special_tokens=True)[0]
+                elapsed = perf_counter() - started
             target = [x - 1 for x in puzzle.reference_order]
             try:
                 order = parse_rq4_order(raw, 4)
@@ -239,8 +286,8 @@ def run_scheme_a(args, config):
             errors[profile["error_type"]] += 1
             metrics = ordering_metrics(order, target) if order else dict(
                 exact_match=0., position_accuracy=0., pairwise_accuracy=0.)
-            metrics.update(valid_output=order is not None, generated_tokens=tokens.size(1),
-                           latency_seconds=elapsed, reached_budget=tokens.size(1) == args.max_new_tokens)
+            metrics.update(valid_output=order is not None, generated_tokens=generated,
+                           latency_seconds=elapsed, reached_budget=generated == args.max_new_tokens)
             if layout:
                 ids = layout["display_to_original"]
                 original = [ids[i] for i in order] if order else None
@@ -249,7 +296,8 @@ def run_scheme_a(args, config):
                     edges = set(zip(target, target[1:]))
                     metrics["adjacency_f1"] = (len(edges.intersection(zip(order, order[1:]))) / 3
                                                if order else 0.)
-                    factor_groups[puzzle.puzzle_id][layout["factor"]] = dict(layout, metrics=metrics)
+                    key = (layout["factor"], layout["repeat"]) if layout.get("repeat") else layout["factor"]
+                    factor_groups[puzzle.puzzle_id][key] = dict(layout, metrics=metrics)
                 else:
                     groups[puzzle.puzzle_id].append((original, ids) if original else None)
             sums.update(metrics)
@@ -266,7 +314,7 @@ def run_scheme_a(args, config):
         if groups:
             results[mode].update(summarize(groups))
         if factor_groups:
-            results[mode]["by_factor"] = summarize_factors(factor_groups)
+            results[mode]["by_factor"] = summarize_factors(factor_groups, args.matched_repeats)
         logger.log(f"{mode} {results[mode]}")
     return logger, results
 
