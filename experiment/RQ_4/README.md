@@ -80,3 +80,31 @@ fewer than two valid predictions. Check valid_pairs and puzzles_without_pairs.
 input_order_rate_valid counts copies of the displayed order among valid answers.
 EM and pairwise accuracy still include invalid predictions as zeros. Treat each
 source puzzle as a cluster, not each layout as an independent sample.
+
+## Experiment B: presentation controls (Table 4.7)
+
+Use the Scheme A dataset and Direct prompt. Run from the repository root.
+
+```bash
+python -m experiment.RQ_4.rq4_prompting \
+  --dataset-dir Mangazero/output/chapter_context_4panel_distill_v2 \
+  --presentation-controls --split validation --limit 30 --seed 42 --modes direct \
+  --load-in-4bit --local-files-only --max-image-tokens 512 --max-new-tokens 512 \
+  --run-root experiments/rq4 --run-id factors_base_30
+```
+
+Repeat with `--run-id factors_sft752_30` and add
+`--adapter Solver/checkpoints/qwen_vl_7b_chapter_context_crops/checkpoint-752`.
+Do not combine with `--permutation-consistency`. Control uses layout 0 of
+experiment A. Each puzzle receives three distinct non-control permutations
+for numeric order, composite position and crop order. Apply each separately,
+then combine all three in the independent condition. OCR travels with artwork.
+Labels in the composite and crop prompt always identify the same panels.
+
+Use `rq4_results.json` under `direct.by_factor` for the five rows, in fractions.
+Invalid responses score zero for EM, PA and directed adjacency F1.
+`copy_rate_valid` tracks complete matches to each cue among valid predictions.
+`cue_comparisons` counts matches only where the two cues disagree. The remaining
+eligible predictions match neither. `vs_control.changed` compares valid pairs
+in original panel identities, while corrections and regressions use all puzzles.
+Each row in `metrics.jsonl` includes the mapping, cue orders, prediction and target.

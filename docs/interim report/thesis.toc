@@ -34,17 +34,19 @@
 \contentsline {section}{\numberline {4.2}Baseline performance}{16}{section.4.2}%
 \contentsline {section}{\numberline {4.3}Supervision, image inputs and chapter context}{17}{section.4.3}%
 \contentsline {section}{\numberline {4.4}Visual and textual evidence}{18}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Prompting strategies}{18}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Sensitivity to panel presentation}{19}{section.4.6}%
-\contentsline {chapter}{\numberline {5}Reflection and Revised Work Plan}{20}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Progress against the original plan}{20}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Lessons from the experiments}{20}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Checking reading order across pages}{20}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Separating input design from model adaptation}{20}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Deciding when to spend more inference time}{21}{subsection.5.2.3}%
-\contentsline {section}{\numberline {5.3}Revised experimental priorities}{21}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Fast--Slow reasoning with supervised local tasks}{21}{subsection.5.3.1}%
-\contentsline {chapter}{References}{22}{chapter*.10}%
-\contentsline {chapter}{Appendices}{23}{section*.11}%
-\contentsline {chapter}{\numberline {A}Example: Source Code Samples}{23}{appendix.a.A}%
-\contentsline {chapter}{\numberline {B}Example: Surveys}{24}{appendix.a.B}%
+\contentsline {subsection}{\numberline {4.4.1}Artwork and dialogue}{18}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Chapter context and image presentation}{19}{subsection.4.4.2}%
+\contentsline {section}{\numberline {4.5}Prompting strategies}{19}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Sensitivity to panel presentation}{20}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Reflection and Revised Work Plan}{21}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Progress against the original plan}{21}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Lessons from the experiments}{21}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Checking reading order across pages}{21}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Separating input design from model adaptation}{21}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Deciding when to spend more inference time}{22}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Revised experimental priorities}{22}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Fast--Slow reasoning with supervised local tasks}{22}{subsection.5.3.1}%
+\contentsline {chapter}{References}{23}{chapter*.10}%
+\contentsline {chapter}{Appendices}{24}{section*.11}%
+\contentsline {chapter}{\numberline {A}Example: Source Code Samples}{24}{appendix.a.A}%
+\contentsline {chapter}{\numberline {B}Example: Surveys}{25}{appendix.a.B}%

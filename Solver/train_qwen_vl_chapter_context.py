@@ -54,11 +54,14 @@ def parse_order(text):
 
 
 class PuzzleCollator:
-    def __init__(self, processor, prompt, *, panel_crops=False, sinkhorn=False):
+    def __init__(self, processor, prompt, *, panel_crops=False, sinkhorn=False, crop_labels=None):
         self.processor = processor
         content = [{"type": "image"}]
         if panel_crops:
-            for label in range(1, PANEL_COUNT + 1):
+            labels = list(crop_labels) if crop_labels is not None else list(range(1, PANEL_COUNT + 1))
+            if not valid_order(labels):
+                raise ValueError("Crop labels must be a permutation of 1 through 4")
+            for label in labels:
                 content.extend([{"type": "text", "text": f"\nPanel {label} from the composite\n"}, {"type": "image"}])
         content.append({"type": "text", "text": "\n" + prompt if panel_crops else prompt})
         messages = [{"role": "user", "content": content}]

@@ -1,8 +1,10 @@
 \begin{abstract}
 Comic panels often shift viewpoint or omit intermediate actions, requiring readers to infer narrative links from visual cues and dialogue. This study investigates how input representation, supervised fine-tuning and prompting affect visual semantic understanding and reasoning in multimodal large language models. A benchmark constructed from MangaZero, Manga109 and COMIX requires models to recover the published order of four shuffled panels without access to the original page layout.
 
-On 100 MangaZero v2 validation puzzles, adding individually numbered panel crops to a composite image increased exact-match accuracy from 7\% to 17\% for Qwen2.5-VL-7B, although the additional images also increased the visual token budget. Across eight layouts of 30 puzzles, fine-tuning reduced the frequency of copying the displayed order from 67.08\% to 3.75\% under direct prompting. In a separate prompt comparison, the fine-tuned model achieved 19\% accuracy with direct answers and 10\% with chain-of-thought prompting, which increased mean inference time more than tenfold.
+On 100 MangaZero v2 test puzzles, Astra 6.2 recovered 20\% of sequences from masked artwork, 34\% from transcripts and 49\% from both original panels and transcripts. Adding a chapter synopsis to the separate panels and transcripts raised accuracy to 72\%.
 
-These findings suggest that fine-tuning can reduce sensitivity to panel presentation while substantial ordering errors persist. Further experiments will isolate the contributions of artwork and dialogue and test whether selective review of disputed panel relations improves accuracy at lower cost than full explanations.
+On 100 MangaZero v2 validation puzzles, adding numbered crops to a composite increased Qwen2.5-VL-7B exact match from 7\% to 17\%, with a larger visual token budget. A separate evaluation without the synopsis yielded 13\%. Across eight layouts of 30 puzzles, fine-tuning reduced copying of the displayed order from 67.08\% to 3.75\% under direct prompting. In a separate prompt comparison, the fine-tuned model achieved 19\% accuracy with direct answers and 10\% with chain-of-thought prompting, which increased mean inference time more than tenfold.
+
+Most net gains in pairwise accuracy involved at least one panel without recognised text. Qwen's gains were sensitive to individual puzzles, motivating selective review of uncertain relations.
 \end{abstract}
 \clearpage

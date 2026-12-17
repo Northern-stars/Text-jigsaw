@@ -6,7 +6,7 @@
 
 The original proposal scheduled training scale and style diversity experiments immediately after baseline evaluation. Near-chance performance in early runs complicated the interpretation of any subsequent learning curve. A plateau could reflect either limited gains from additional data or insufficient access to visual detail. The gap between training loss and validation performance in Made to Order further motivated examining how models combine visual and textual evidence. Input representation and prompting therefore took priority over RQ1 and RQ2.
 
-The revised plan established a sequence baseline and a measure of presentation sensitivity. Completed work includes puzzles from three collections, matched evidence conditions for RQ3 and a comparison of four RQ4 prompts. The current chapter split leaves transfer to unseen titles untested.
+The revised plan established a sequence baseline and a measure of presentation sensitivity. Completed work includes puzzles from three collections, matched modality and context evaluations for RQ3 and a comparison of four RQ4 prompts. The current chapter split leaves transfer to unseen titles untested.
 
 \section{Lessons from the experiments}
 
@@ -31,7 +31,7 @@ These findings motivate testing whether short, supervised questions about specif
 \section{Revised experimental priorities}
 
 \textbf{Evidence and presentation.}
-The matched RQ3 evaluation will identify transitions affected by dialogue removal. Independent variation of numbering, composite position and crop order will isolate presentation effects. Composite-only, crop-only and combined inputs will be compared at closely matched total visual budgets, with actual token counts recorded.
+The context comparison will be repeated on a common test set with fixed weights and decoding settings for each model. Recording the adapter path and comparing correct, unrelated and omitted synopses will help distinguish use of narrative evidence from sensitivity to the prompt. Further controls will vary numbering, composite position and crop order independently and compare input formats at matched visual token budgets.
 
 \textbf{Training scale and transfer.}
 RQ1 will measure marginal gains across nested subsets at fixed input format and update budget. For RQ2, complete works will be reserved before sampling equally sized manga-only and mixed-style training sets. Reporting performance by held-out title will reveal whether gains generalise across works.

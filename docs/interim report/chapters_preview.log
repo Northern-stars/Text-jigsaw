@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  16 DEC 2026 23:35
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  17 DEC 2026 15:52
 entering extended mode
  %&-line parsing enabled.
 **chapters_preview
@@ -636,22 +636,22 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 16.
 (c:/texlive/2022/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-<images/MZE0001/1.png, id=176, 213.79875pt x 568.1225pt>
+<images/MZE0001/1.png, id=184, 213.79875pt x 568.1225pt>
 File: images/MZE0001/1.png Graphic file (type png)
 <use images/MZE0001/1.png>
 Package pdftex.def Info: images/MZE0001/1.png  used on input line 17.
 (pdftex.def)             Requested size: 34.79897pt x 92.47145pt.
-<images/MZE0001/2.png, id=177, 211.79124pt x 191.71625pt>
+<images/MZE0001/2.png, id=185, 211.79124pt x 191.71625pt>
 File: images/MZE0001/2.png Graphic file (type png)
 <use images/MZE0001/2.png>
 Package pdftex.def Info: images/MZE0001/2.png  used on input line 18.
 (pdftex.def)             Requested size: 102.15631pt x 92.47145pt.
-<images/MZE0001/3.png, id=178, 205.76875pt x 500.87125pt>
+<images/MZE0001/3.png, id=186, 205.76875pt x 500.87125pt>
 File: images/MZE0001/3.png Graphic file (type png)
 <use images/MZE0001/3.png>
 Package pdftex.def Info: images/MZE0001/3.png  used on input line 19.
 (pdftex.def)             Requested size: 37.98811pt x 92.47145pt.
-<images/MZE0001/4.png, id=179, 209.78375pt x 311.1625pt>
+<images/MZE0001/4.png, id=187, 209.78375pt x 311.1625pt>
 File: images/MZE0001/4.png Graphic file (type png)
 <use images/MZE0001/4.png>
 Package pdftex.def Info: images/MZE0001/4.png  used on input line 20.
@@ -671,28 +671,29 @@ Chapter 3.
 
 ] [6] [7]) (./body/04_results.tex [8]
 Chapter 4.
-<images/made2order_curves.pdf, id=259, 455.30101pt x 169.1118pt>
+<images/made2order_curves.pdf, id=267, 455.30101pt x 169.1118pt>
 File: images/made2order_curves.pdf Graphic file (type pdf)
 <use images/made2order_curves.pdf>
 Package pdftex.def Info: images/made2order_curves.pdf  used on input line 35.
 (pdftex.def)             Requested size: 455.24411pt x 169.09589pt.
 [9
 
-] [10 <./images/made2order_curves.pdf>] [11])) (./body/05_reflection.tex [12]
+] [10 <./images/made2order_curves.pdf>] [11] [12])) (./body/05_reflection.tex [
+13]
 Chapter 5.
-[13
+[14
 
-]) (./chapters_preview.bbl [14]) [15
+]) (./chapters_preview.bbl [15]) [16
 
 ] (./chapters_preview.aux)
 Package rerunfilecheck Info: File `chapters_preview.out' has not changed.
-(rerunfilecheck)             Checksum: 16BA5C1F198562D83F930F11C5382555;8538.
+(rerunfilecheck)             Checksum: BF3407FA36015F84867344184E4E886B;8970.
  ) 
 Here is how much of TeX's memory you used:
- 16778 strings out of 478268
- 266919 string characters out of 5850345
- 614117 words of memory out of 5000000
- 34586 multiletter control sequences out of 15000+600000
+ 16785 strings out of 478268
+ 267022 string characters out of 5850345
+ 614189 words of memory out of 5000000
+ 34589 multiletter control sequences out of 15000+600000
  479782 words of font info for 69 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  115i,13n,109p,653b,587s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -712,10 +713,10 @@ c/amsfonts/cm/cmti12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfont
 s/cm/cmtt12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/symbols
 /msbm10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pf
 b>
-Output written on chapters_preview.pdf (16 pages, 605898 bytes).
+Output written on chapters_preview.pdf (17 pages, 610270 bytes).
 PDF statistics:
- 404 PDF objects out of 1000 (max. 8388607)
- 342 compressed objects within 4 object streams
- 78 named destinations out of 1000 (max. 500000)
- 354 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 423 PDF objects out of 1000 (max. 8388607)
+ 359 compressed objects within 4 object streams
+ 82 named destinations out of 1000 (max. 500000)
+ 370 words of extra memory for PDF output out of 10000 (max. 10000000)
 

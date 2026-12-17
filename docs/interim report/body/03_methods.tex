@@ -99,7 +99,9 @@ Three versions of each of the 100 MangaZero v2 test puzzles shared labels, shuff
 
 Relative to text alone, the combined condition adds original panels. Relative to masked artwork, it restores lettering and adds transcripts jointly. A sensitivity analysis excludes MZE0083, the only puzzle with four empty OCR strings, from all conditions.
 
-A separate Scheme A training comparison varied $C$ in the composite while retaining all panel images and transcripts.
+Two further Astra 6.2 runs used the same 100 puzzles, cleaned crops and transcripts. One combined the four crops and transcripts into a single image without $C$. The other retained separate crops and supplied $C$. The earlier Astra 6.2 S composite run with $C$ serves as a historical reference. Exploratory subgroups count panels with non-empty OCR per puzzle.
+
+For Qwen, the step-752 Scheme A predictions were compared with a separate inference run without $C$ on the same 100 validation puzzles. The synopsis area was blanked and references to it removed from the prompt. Crops, OCR and composite dimensions were unchanged. The run name indicates step 752, but the evaluation log omits the adapter path, so identical weights could not be verified.
 
 \subsection{Prompting and repeated shuffles (RQ4)}
 

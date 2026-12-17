@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 from collections import Counter, defaultdict
 from experiment.RQ_4.permutation import variants, summarize
+from experiment.RQ_4.presentation import FACTORS, presentation_variants, summarize_factors
 from time import perf_counter
 
 import torch
@@ -56,7 +57,10 @@ def parse_args(argv=None):
     parser.add_argument("--adapter", type=Path, help="Scheme A LoRA directory (omit for base model)")
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--max-image-tokens", type=int, default=512)
-    parser.add_argument("--permutation-consistency", action="store_true",
+    layouts = parser.add_mutually_exclusive_group()
+    layouts.add_argument("--presentation-controls", action="store_true",
+                         help="Run five Scheme A presentation controls on a seeded sample")
+    layouts.add_argument("--permutation-consistency", action="store_true",
                         help="Run eight balanced layouts per Scheme A puzzle; --limit samples by seed")
     parser.add_argument("--limit", type=int, help="First N validation puzzles for smoke testing")
     parser.add_argument("--split", choices=("val", "validation", "test"), default="validation")
@@ -71,8 +75,8 @@ def parse_args(argv=None):
         parser.error("Use batch size 1 and positive token budgets")
     if not args.modes or len(set(args.modes)) != len(args.modes):
         parser.error("Select distinct prompt modes")
-    if args.permutation_consistency and not args.dataset_dir:
-        parser.error("Permutation consistency requires --dataset-dir")
+    if (args.permutation_consistency or args.presentation_controls) and not args.dataset_dir:
+        parser.error("Layout experiments require --dataset-dir")
     if args.dataset_dir:
         if args.checkpoint or args.panel_count != 4:
             parser.error("Scheme A uses four panels and accepts --adapter for fine-tuned weights")
@@ -184,14 +188,15 @@ def run_scheme_a(args, config):
         torch.float16 if device.type == "cuda" else torch.float32
     )
     puzzles = load_puzzles(args.dataset_dir, args.split, panel_crops=True)
-    if args.permutation_consistency:
+    if args.permutation_consistency or args.presentation_controls:
         puzzles = sorted(puzzles, key=lambda p: p.puzzle_id)
         if args.limit:
             puzzles = random.Random(args.seed).sample(puzzles, args.limit)
         config["puzzle_ids"] = [p.puzzle_id for p in puzzles]
     else:
         puzzles = puzzles[:args.limit]
-    count = len(puzzles) * (8 if args.permutation_consistency else 1)
+    count = len(puzzles) * (len(FACTORS) if args.presentation_controls else
+                            8 if args.permutation_consistency else 1)
     prompt = (args.dataset_dir / "prompt.txt").read_text(encoding="utf-8").strip()
     prefix, separator, _ = prompt.partition("Return a JSON object")
     if not separator:
@@ -207,8 +212,17 @@ def run_scheme_a(args, config):
         collator = PuzzleCollator(processor, question, panel_crops=True)
         sums, errors = Counter(), Counter()
         groups = defaultdict(list)
+        factor_groups = defaultdict(dict)
+        collators = {(1, 2, 3, 4): collator}
         rows = variants(puzzles, args.seed) if args.permutation_consistency else ((p, {}) for p in puzzles)
+        if args.presentation_controls:
+            rows = presentation_variants(puzzles, args.seed)
         for index, (puzzle, layout) in enumerate(rows, 1):
+            if args.presentation_controls:
+                labels = tuple(layout["crop_labels"])
+                if labels not in collators:
+                    collators[labels] = PuzzleCollator(processor, question, panel_crops=True, crop_labels=labels)
+                collator = collators[labels]
             started = perf_counter()
             inputs = collator.encode_prompt([puzzle], padding_side="left").to(device)
             with torch.autocast("cuda", dtype=dtype, enabled=device.type == "cuda" and dtype != torch.float32):
@@ -227,13 +241,19 @@ def run_scheme_a(args, config):
                 exact_match=0., position_accuracy=0., pairwise_accuracy=0.)
             metrics.update(valid_output=order is not None, generated_tokens=tokens.size(1),
                            latency_seconds=elapsed, reached_budget=tokens.size(1) == args.max_new_tokens)
-            sums.update(metrics)
-            sums.update({k: v for k, v in profile.items() if isinstance(v, bool)})
             if layout:
                 ids = layout["display_to_original"]
                 original = [ids[i] for i in order] if order else None
                 layout["original_prediction"] = original
-                groups[puzzle.puzzle_id].append((original, ids) if original else None)
+                if args.presentation_controls:
+                    edges = set(zip(target, target[1:]))
+                    metrics["adjacency_f1"] = (len(edges.intersection(zip(order, order[1:]))) / 3
+                                               if order else 0.)
+                    factor_groups[puzzle.puzzle_id][layout["factor"]] = dict(layout, metrics=metrics)
+                else:
+                    groups[puzzle.puzzle_id].append((original, ids) if original else None)
+            sums.update(metrics)
+            sums.update({k: v for k, v in profile.items() if isinstance(v, bool)})
             logger.log_metrics({
                 **layout, "type": "prediction", "condition": mode, "puzzle_id": puzzle.puzzle_id,
                 "target": puzzle.reference_order, "prediction": [x + 1 for x in order] if order else None,
@@ -245,6 +265,8 @@ def run_scheme_a(args, config):
         results[mode].update(count=count, errors=dict(errors))
         if groups:
             results[mode].update(summarize(groups))
+        if factor_groups:
+            results[mode]["by_factor"] = summarize_factors(factor_groups)
         logger.log(f"{mode} {results[mode]}")
     return logger, results
 

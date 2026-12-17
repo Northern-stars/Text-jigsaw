@@ -50,14 +50,14 @@ On 600 validation pairs, binary accuracy rose from 51.17\% at initialisation to 
 
 \begin{table}[H]
 \centering\small
-\caption[Sequence training at step 752]{Qwen2.5-VL-7B sequence training at step 752. All runs used the same 100 MangaZero v2 validation puzzles and a 32-token answer limit. Scores are percentages.}
+\caption[Qwen input and context comparisons]{Qwen2.5-VL-7B on 100 MangaZero v2 validation puzzles (\%). The first two rows report step 752. The final row reports the inference ablation described in Section~\ref{sec:rq3}.}
 \label{tab:inputresults}
 \begin{tabular}{llrrr}
 \hline
 Image input & Chapter synopsis & EM & PA & Adj.\ F1\\ \hline
 Composite & Included & 7 & 50.67 & 24.67\\
 Scheme A & Included & 17 & 58.00 & 38.67\\
-Scheme A & Omitted throughout & 12 & 59.33 & 32.33\\ \hline
+Scheme A & Omitted at inference & 13 & 55.83 & 34.33\\ \hline
 \end{tabular}
 \end{table}
 
@@ -65,29 +65,56 @@ Scheme A & Omitted throughout & 12 & 59.33 & 32.33\\ \hline
 Adding crops increased EM by ten percentage points and recovered 42 additional directed adjacencies out of 300 (Table~\ref{tab:inputresults}). Crops may preserve expressions and lettering lost during resizing, while the composite may provide useful context before each crop. Causal attention prevents earlier decoder tokens from accessing later images, although answer tokens can attend to all images. Attribution remains uncertain because Scheme A increased the total visual budget. The crop-only pairwise run also changed the objective and reduced the per-image limit.
 
 \textbf{Chapter context.}
-Including $C$ recovered five additional sequences and 19 more directed adjacencies. Omitting $C$ recovered eight more pairwise relations. A single swap can disrupt several adjacencies while preserving most relative positions.
+With $C$, Qwen recovered six previously incorrect sequences but lost two, a net gain of four. Cross-page puzzles accounted for three of these four additional matches. Two complete reversals without $C$ accounted for 12 of the 13 net gains in correctly ordered pairs.
 
 \section{Visual and textual evidence}
 \label{sec:rq3results}
 
+\subsection{Artwork and dialogue}
+
 \begin{table}[H]
 \centering
-\caption[Evidence modalities on MangaZero v2]{MangaZero v2 test performance by evidence condition (\%). All conditions omit chapter context. The second block excludes MZE0083, whose four OCR strings are empty. Dashes mark results awaiting entry.}
+\caption[Evidence modalities on MangaZero v2]{Astra 6.2 on MangaZero v2 (\%). All conditions omit chapter context. The second block excludes MZE0083, whose four OCR strings are empty.}
 \label{tab:rq3results}
 \small
 \begin{tabular}{lrrrrr}
 \hline
 Evidence & Puzzles & EM & PA & Adjacency F1 & Valid\\ \hline
-Visual only     & 100 & -- & -- & -- & -- \\
-Text only       & 100 & -- & -- & -- & -- \\
-Visual and text & 100 & -- & -- & -- & -- \\ \hline
-Visual only     & 99 & -- & -- & -- & -- \\
-Text only       & 99 & -- & -- & -- & -- \\
-Visual and text & 99 & -- & -- & -- & -- \\ \hline
+Visual only     & 100 & 20.00 & 62.67 & 38.33 & 100 \\
+Text only       & 100 & 34.00 & 66.83 & 50.33 & 100 \\
+Visual and text & 100 & 49.00 & 75.67 & 63.67 & 100 \\ \hline
+Visual only     & 99 & 19.19 & 62.29 & 37.71 & 100 \\
+Text only       & 99 & 34.34 & 67.00 & 50.84 & 100 \\
+Visual and text & 99 & 49.49 & 76.43 & 64.31 & 100 \\ \hline
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:rq3results} reports the planned full-sample comparison and the matched sensitivity analysis for missing transcripts.
+Astra recovered 49 sequences with both sources, compared with 34 from transcripts and 20 from masked artwork (Table~\ref{tab:rq3results}). Excluding MZE0083 changed each EM by less than one percentage point. On 22 puzzles, only the combined input yielded the published order. In Figure~\ref{fig:mze0001}, the transcript names the baby clothes but leaves panel 4 blank. The artwork identifies the object of the woman's gaze, while her words link it to a childhood memory. Only the combined condition recovered the full sequence.
+
+The advantage was not uniform. On 18 puzzles, at least one single modality succeeded where the combined input failed. Masking can obscure artwork, and restoring embedded lettering alongside OCR prevents separate attribution of their effects.
+
+\subsection{Chapter context and image presentation}
+
+\begin{table}[H]
+\centering\small
+\caption[Chapter context and image presentation]{Astra results on the same 100 MangaZero v2 test puzzles (\%). The last two columns report EM by number of panels with non-empty OCR (30 and 70 puzzles, respectively). All predictions were valid.}
+\label{tab:astra_context}
+\begin{tabular}{llrrrrr}
+\hline
+Input & Synopsis & EM & PA & Adj.\ F1 & 0--2 & 3--4\\ \hline
+Separate & No  & 49 & 75.67 & 63.67 & 13.33 & 64.29\\
+Separate & Yes & 72 & 88.50 & 80.33 & 43.33 & 84.29\\
+Composite & No & 57 & 82.33 & 71.67 & 23.33 & 71.43\\
+Composite (6.2 S) & Yes & 79 & 91.33 & 86.67 & 63.33 & 85.71\\ \hline
+\end{tabular}
+\end{table}
+
+With separate crops, the synopsis corrected 28 Astra predictions and introduced five errors, raising EM by 23 percentage points (Table~\ref{tab:astra_context}). The gain was larger with OCR in at most two panels (9 additional matches out of 30) than with more extensive coverage (14 out of 70). OCR coverage is an imperfect proxy for dialogue, and the puzzles share 17 source scans.
+
+Without a synopsis, the composite corrected 15 errors and introduced seven relative to separate crops. Simultaneous presentation may aid visual comparison, although resizing and OCR placement also changed. The historical 79\% result used a different model designation and preceded marginal-number cleaning. Its 22-point advantage over the composite without context is descriptive. The earlier 76\% result without context used different puzzles (Table~\ref{tab:baselines}) and cannot estimate the effect of removing the synopsis.
+
+\textbf{Interpreting context gains.}
+A synopsis may clarify which event precedes a silent reaction. Pairs with at least one empty transcript accounted for all 13 net pairwise gains in Qwen and 57 of 77 in Astra with separate crops. Both models changed their predictions with context, but Qwen's 53 pairwise corrections were largely offset by 40 new errors, compared with 98 corrections and 21 new errors for Astra. This pattern suggests less consistent use of narrative cues by Qwen. Different splits and input formats preclude attributing the gap to model capacity alone.
 
 \section{Prompting strategies}
 \label{sec:promptresults}
