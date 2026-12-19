@@ -3,9 +3,16 @@
 
 The next experiments will use direct sequence prediction with Scheme A as a reference. Two questions remain open after the interim evaluation. Does the model transfer across works with different visual conventions? Can additional evidence improve decisions on the particular panels that the model confuses?
 
-\section{Transfer across styles (RQ2)}
+\section{Training scale and transfer across styles (RQ1 and RQ2)}
 
-The immediate priority is to complete the three-way pilot in Section~\ref{sec:rq2} and compare the same training step across conditions. The planned learning curve in Section~\ref{sec:rq1} will address training scale separately.
+\subsection{Single-source controls with 1,500 puzzles}
+\label{sec:halfcontrols}
+
+Two additional models will use the exact subsets sampled for the mixed run. One will train on its 1,500 MangaZero puzzles alone and the other on its 1,500 COMIX puzzles alone. Both will start from the same base weights and retain Scheme A, the prompt, effective batch size, learning-rate schedule and 752 updates. All five checkpoints will be reloaded and scored on the same two validation sets using EM, PA and directed adjacency F1.
+
+Within each collection, comparing 1,500 with 3,000 single-source puzzles will estimate the benefit of seeing more distinct examples at a fixed update budget (RQ1). Comparing each 1,500-puzzle run with the mixed model will test whether adding the other collection helps more than repeating the same examples (RQ2). The smaller datasets are revisited twice as often, so these comparisons measure the trade-off between repetition and diversity. Repeating the comparisons across seeds will assess sensitivity to sampling and training variation.
+
+\subsection{Transfer to unseen works}
 
 For the work-level comparison, exact match and pairwise accuracy will be averaged across titles so that long works do not dominate. A gain confined to Western comics would indicate a narrower transfer benefit than a gain shared by both groups. Differences in language, lettering and panel extraction will be documented because they can also affect transfer.
 

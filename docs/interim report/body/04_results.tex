@@ -1,7 +1,7 @@
 \chapter{Preliminary Results and Discussion}
 \label{ch:results}
 
-The results follow the three comparisons defined in Chapter~\ref{ch:methods}. Input effects are assessed within each model on matched puzzles. The baseline results span different collections and protocols, so their scores provide context for the controlled experiments.
+The results are grouped by the factor varied. The first section examines evidence and image format. The second compares baselines, training data composition and supervision. The third evaluates prompts and sensitivity to panel presentation.
 
 \section{Input information and presentation}
 \label{sec:rq3results}
@@ -106,6 +106,42 @@ Training loss fell from 1.401 to 0.0067 over 100 epochs, yet validation EM peake
 
 Made to Order generalised poorly to held-out puzzles. It also differed from the multimodal systems in architecture, image resolution and access to transcripts. The comparison cannot isolate the contribution of any one of these factors.
 
+\subsection{Training data composition (RQ2)}
+\label{sec:rq2results}
+
+Replacing half of the MangaZero training puzzles with COMIX examples had opposite effects on the two validation sets (Table~\ref{tab:rq2mix}). Relative to manga-only training, the mixed model recovered 16 more sequences on COMIX and 11 fewer on MangaZero.
+
+\begin{table}[H]
+\centering\small
+\caption[Training mixture and ordering accuracy]{Scheme A at step 752 on 100 validation puzzles per collection (\%). Each row uses 3,000 training puzzles. The mixed run uses equal numbers from both sources. All 600 predictions were valid.}
+\label{tab:rq2mix}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{\hspace{1.5em}}rrrr@{}}
+\hline
+ & \multicolumn{3}{c}{MangaZero v2} & \multicolumn{3}{c}{COMIX} & Mean \\
+\cline{2-4}\cline{5-7}
+Training data & EM & PA & Adj.\ F1 & EM & PA & Adj.\ F1 & EM \\ \hline
+MangaZero only & 19 & 57.67 & 40.00 & 15 & 58.00 & 33.33 & 17.0 \\
+Mixed & 8 & 57.33 & 30.00 & 31 & 71.50 & 50.33 & 19.5 \\
+COMIX only & 9 & 53.00 & 33.33 & 30 & 73.00 & 48.67 & 19.5 \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{MangaZero.}
+The mixed model corrected two errors and introduced 13, a change of $-11$ percentage points in EM (95\% interval $-18.5$ to $-3.1$). It recovered only two fewer pairwise relations out of 600 (344 versus 346), yet recovered 30 fewer directed adjacencies out of 300 (90 versus 120). Similar pairwise accuracy thus concealed a substantial difference in how often consecutive panels appeared together in the correct order.
+
+\textbf{COMIX.}
+The mixed model corrected 23 manga-only errors and introduced seven, raising EM by 16 points (95\% interval 4.0 to 27.0). Its one-point advantage over COMIX-only training was uncertain (95\% interval $-13.0$ to 14.0). The two models agreed on just 15 correct sequences despite similar totals of 31 and 30.
+
+\textbf{Overall performance.}
+The mixed and COMIX-only models each recovered 39 of 200 sequences, compared with 34 for the manga-only model. The mean EM gain of 2.5 points over manga-only training had a 95\% interval of $-4.4$ to 9.4. The pilot therefore provides no clear evidence of an overall improvement in complete ordering.
+
+\textbf{Transfer between collections.}
+After training on manga alone, PA was 57.67\% on MangaZero and 58.00\% on COMIX. For the COMIX-only model, PA fell from 73.00\% on COMIX to 53.00\% on MangaZero. This asymmetry suggests that some ordering cues may transfer more readily in one direction. Differences in puzzle difficulty, page boundaries and the way works were held out also affect the comparison.
+
+\textbf{Evaluation consistency.}
+The reloaded manga-only checkpoint recovered 19 MangaZero sequences, compared with 17 during training (Table~\ref{tab:inputresults}). With identical references, 13 predictions changed. The reloaded model retained all 17 correct answers and gained two. The reason remains unresolved. Using 17\% as the reference would reduce the estimated decline to nine points without changing its direction.
+
 \subsection{Pairwise and sequence supervision}
 
 Across three epochs, four-way training loss remained between 1.399 and 1.403. Decoding all six relations yielded 5\% validation EM throughout, with PA between 50.33\% and 52.00\%.
@@ -193,6 +229,8 @@ SFT & Original & 19.00 & 57.67 & 40.00 & 100 & -- & --\\
 Of the 1,524 pairs reversed by moving columns, the base model followed the spatial order in both layouts for 809 pairs (53.08\%), compared with 146 (9.58\%) after fine-tuning. Sensitivity to crop order increased from 33.33\% to 58.20\% of valid sequence comparisons. This change alone cannot establish better use of visual detail.
 
 \section{Summary of findings}
+
+For RQ2, the mixed model matched the overall EM of COMIX-only training. Relative to manga-only training, gains on COMIX coincided with losses on MangaZero. The effect of the training mixture depended on the evaluation collection and the ordering metric.
 
 For RQ3, Astra recovered more sequences with artwork and transcripts together than with either source alone. A relevant chapter synopsis further improved accuracy with separate crops. For Qwen, adding crops to the composite improved sequence prediction under a larger total visual budget. Binary pairwise training yielded no further gain over the sequence checkpoint on the same validation pairs.
 

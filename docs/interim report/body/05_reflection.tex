@@ -6,7 +6,7 @@
 
 The original proposal scheduled training scale and style diversity experiments immediately after baseline evaluation. Near-chance performance in early runs complicated the interpretation of any subsequent learning curve. A plateau could reflect either limited gains from additional data or insufficient access to visual detail. The gap between training loss and validation performance in Made to Order further motivated examining how models combine visual and textual evidence. Input representation and prompting therefore took priority over RQ1 and RQ2.
 
-The revised plan established a sequence baseline and a measure of presentation sensitivity. Completed work includes puzzles from three collections, matched modality and context evaluations for RQ3 and a comparison of four RQ4 prompts. The current chapter split leaves transfer to unseen titles untested.
+The revised plan established a sequence baseline and a measure of presentation sensitivity. Completed work includes puzzles from three collections, matched modality and context evaluations for RQ3 and a comparison of four RQ4 prompts. The three-way RQ2 pilot is complete (Section~\ref{sec:rq2results}). The RQ1 learning curve and the RQ2 comparison on unseen titles in both collections remain open.
 
 \section{Lessons from the experiments}
 
@@ -23,6 +23,12 @@ Initial experiments focused on simplifying the prediction target. Holding the se
 The fixed per-image token limit increased the total visual budget for five images. The comparison therefore confounds access to finer detail with the potential benefit of combining an overview and individual crops.
 
 Higher permutation consistency coincided with less reliance on left-to-right composite order (Tables~\ref{tab:shuffles} and~\ref{tab:factorresults}). Varying any one cue still changed over half of the adapted model's predictions.
+
+\subsection{Interpreting the training mixture}
+
+The pilot held the total sample count and update budget constant. Replacing 1,500 MangaZero puzzles also halved the number of distinct manga examples. The lower MangaZero score could therefore reflect reduced exposure to manga, interference from COMIX or both. Similarly, the mixed model's performance on COMIX could mean that 1,500 COMIX puzzles already suffice to reach this level. The single-source controls in Section~\ref{sec:halfcontrols} will help distinguish these explanations.
+
+The discrepancy between the training evaluation and the reloaded adapter also exposed a reproducibility issue. Future comparisons will reload every checkpoint through the same evaluation procedure, record the model revision and decoding settings, and check prediction agreement on a fixed sample before scoring.
 
 \subsection{Deciding when to spend more inference time}
 

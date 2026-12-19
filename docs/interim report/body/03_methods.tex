@@ -66,9 +66,13 @@ The baseline scores establish reference points. Differences between model famili
 
 \subsection{Pilot on the existing splits}
 
-The pilot varies the source of 3,000 training puzzles while retaining the same Qwen base model, prompt and sequence training procedure. Each input contains a composite and four numbered crops (Scheme A, Section~\ref{sec:formats}). The manga-only condition uses MangaZero v2. The mixed run replaces half of those puzzles with COMIX examples, sampling 1,500 from each collection without replacement (seed 42). A third condition uses all 3,000 COMIX training puzzles.
+Three Qwen2.5-VL-7B runs used 3,000 distinct training puzzles each. The single-source runs used all 3,000 examples from MangaZero v2 or COMIX. The mixed run drew 1,500 from each pool without replacement (seed 42). All runs used the same base model, prompt, chapter context format and sequence objective. Scheme A supplied one composite and four numbered crops (Section~\ref{sec:formats}).
 
-The manga-only and mixed runs reached the comparison point of 752 updates. The full comparison requires the comics-only run and evaluation of all three checkpoints on the same 100 validation puzzles per collection. Scores will be reported separately for each collection. MangaZero holds out chapters of a familiar title, whereas COMIX holds out books. COMIX windows also stay within one page. These differences limit the pilot to measuring the effect of changing the training mixture on the existing splits.
+All three models were compared at update 752 (four epochs) on the same 100 validation puzzles per collection. This checkpoint had previously been selected using MangaZero validation performance. The manga-only adapter was reloaded for evaluation on both collections. The mixed and comics-only predictions came from the corresponding training evaluations. All used greedy decoding with a 32-token limit. Each prediction was matched to its reference by puzzle identifier.
+
+MangaZero validation covers five chapters of a familiar title, whereas COMIX validation holds out ten books. All COMIX puzzles come from a single page, compared with 75\% of MangaZero puzzles. The pilot therefore measures the effect of changing the training mixture on these particular splits.
+
+To account for overlapping puzzles, paired differences in exact match were estimated by resampling the 22 MangaZero scans and ten COMIX books independently with replacement. Each resampled group retained all its puzzles and their predictions under every condition. Exploratory 95\% intervals use the percentile method with 20,000 replicates. The overall difference gives equal weight to each collection. These intervals capture validation sample variation for one training seed.
 
 \subsection{Planned transfer to unseen works}
 
