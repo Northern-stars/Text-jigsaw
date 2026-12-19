@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  18 DEC 2026 00:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  19 DEC 2026 17:31
 entering extended mode
  %&-line parsing enabled.
 **thesis
@@ -620,7 +620,7 @@ LaTeX Info: Redefining \nameref on input line 11.
 \openout4 = `thesis.out'.
 
 \c@lstlisting=\count325
-<images/nottingham-logo.png, id=253, 191.94913pt x 70.8246pt>
+<images/nottingham-logo.png, id=257, 191.94913pt x 70.8246pt>
 File: images/nottingham-logo.png Graphic file (type png)
 <use images/nottingham-logo.png>
 Package pdftex.def Info: images/nottingham-logo.png  used on input line 21.
@@ -678,22 +678,22 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 No file thesis.nls.
 ) (./body/00_body.tex (./body/01_introduction.tex
 Chapter 1.
-<images/MZE0001/1.png, id=459, 213.79875pt x 568.1225pt>
+<images/MZE0001/1.png, id=465, 213.79875pt x 568.1225pt>
 File: images/MZE0001/1.png Graphic file (type png)
 <use images/MZE0001/1.png>
 Package pdftex.def Info: images/MZE0001/1.png  used on input line 17.
 (pdftex.def)             Requested size: 34.79897pt x 92.47145pt.
-<images/MZE0001/2.png, id=460, 211.79124pt x 191.71625pt>
+<images/MZE0001/2.png, id=466, 211.79124pt x 191.71625pt>
 File: images/MZE0001/2.png Graphic file (type png)
 <use images/MZE0001/2.png>
 Package pdftex.def Info: images/MZE0001/2.png  used on input line 18.
 (pdftex.def)             Requested size: 102.15631pt x 92.47145pt.
-<images/MZE0001/3.png, id=461, 205.76875pt x 500.87125pt>
+<images/MZE0001/3.png, id=467, 205.76875pt x 500.87125pt>
 File: images/MZE0001/3.png Graphic file (type png)
 <use images/MZE0001/3.png>
 Package pdftex.def Info: images/MZE0001/3.png  used on input line 19.
 (pdftex.def)             Requested size: 37.98811pt x 92.47145pt.
-<images/MZE0001/4.png, id=462, 209.78375pt x 311.1625pt>
+<images/MZE0001/4.png, id=468, 209.78375pt x 311.1625pt>
 File: images/MZE0001/4.png Graphic file (type png)
 <use images/MZE0001/4.png>
 Package pdftex.def Info: images/MZE0001/4.png  used on input line 20.
@@ -712,8 +712,8 @@ Chapter 2.
 Chapter 3.
 [12
 
-] [13] (./body/fig_formats.tex
-<images/MZE0001/composite.png, id=528, 1216.545pt x 540.0175pt>
+] [13] [14] [15] (./body/fig_formats.tex
+<images/MZE0001/composite.png, id=541, 1216.545pt x 540.0175pt>
 File: images/MZE0001/composite.png Graphic file (type png)
 <use images/MZE0001/composite.png>
 Package pdftex.def Info: images/MZE0001/composite.png  used on input line 5.
@@ -734,8 +734,7 @@ File: images/MZE0001/4.png Graphic file (type png)
 <use images/MZE0001/4.png>
 Package pdftex.def Info: images/MZE0001/4.png  used on input line 7.
 (pdftex.def)             Requested size: 29.73123pt x 44.10185pt.
-) [14 <./images/MZE0001/composite.png (PNG copy)>] [15] (./body/fig_shuffles.te
-x
+) [16 <./images/MZE0001/composite.png (PNG copy)>] (./body/fig_shuffles.tex
 File: images/MZE0001/1.png Graphic file (type png)
 <use images/MZE0001/1.png>
 Package pdftex.def Info: images/MZE0001/1.png  used on input line 10.
@@ -928,43 +927,43 @@ File: images/MZE0001/2.png Graphic file (type png)
 <use images/MZE0001/2.png>
 Package pdftex.def Info: images/MZE0001/2.png  used on input line 16.
 (pdftex.def)             Requested size: 33.0018pt x 29.87547pt.
-) [16]) (./body/04_results.tex [17]
+) [17]) (./body/04_results.tex [18]
 Chapter 4.
-[18
+[19
 
-] [19]
-<images/made2order_curves.pdf, id=576, 455.30101pt x 169.1118pt>
+] [20]
+<images/made2order_curves.pdf, id=589, 455.30101pt x 169.1118pt>
 File: images/made2order_curves.pdf Graphic file (type pdf)
 <use images/made2order_curves.pdf>
 Package pdftex.def Info: images/made2order_curves.pdf  used on input line 100.
 (pdftex.def)             Requested size: 455.24411pt x 169.09589pt.
-[20] [21 <./images/made2order_curves.pdf>] [22])) (./body/05_reflection.tex [23
-] [24]
+[21] [22 <./images/made2order_curves.pdf>] [23])) (./body/05_reflection.tex [24
+] [25]
 Chapter 5.
-[25
+[26
 
-]) (./body/06_future.tex [26]
+]) (./body/06_future.tex [27]
 Chapter 6.
-[27
+[28
 
-] [28]) (./thesis.bbl [29]) (./appendices/transitions.tex [30
+]) [29] (./thesis.bbl [30]) (./appendices/transitions.tex [31
 
 ]
 Appendix A.
-) [31
+) [32
 
 ] (./thesis.aux)
 Package rerunfilecheck Info: File `thesis.out' has not changed.
-(rerunfilecheck)             Checksum: DDCD363C6410459D8090B69E571FF472;11876.
+(rerunfilecheck)             Checksum: 773135A4E0861229A49A37B450D9B70E;12448.
  ) 
 Here is how much of TeX's memory you used:
- 16942 strings out of 478268
- 269546 string characters out of 5850345
- 619438 words of memory out of 5000000
- 34669 multiletter control sequences out of 15000+600000
+ 16951 strings out of 478268
+ 269684 string characters out of 5850345
+ 619677 words of memory out of 5000000
+ 34673 multiletter control sequences out of 15000+600000
  481588 words of font info for 75 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 117i,15n,111p,641b,633s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 117i,15n,111p,635b,666s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {c:/texlive/2022/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}<c:/tex
 live/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><c:/texlive/2022
 /texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><c:/texlive/2022/texmf-di
@@ -984,10 +983,10 @@ msy10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb>
 ve/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb><c:/texlive/2022/t
 exmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb><c:/texlive/2022/texmf
 -dist/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on thesis.pdf (32 pages, 1009167 bytes).
+Output written on thesis.pdf (33 pages, 1012031 bytes).
 PDF statistics:
- 761 PDF objects out of 1000 (max. 8388607)
- 667 compressed objects within 7 object streams
- 123 named destinations out of 1000 (max. 500000)
- 532 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 777 PDF objects out of 1000 (max. 8388607)
+ 682 compressed objects within 7 object streams
+ 128 named destinations out of 1000 (max. 500000)
+ 540 words of extra memory for PDF output out of 10000 (max. 10000000)
 

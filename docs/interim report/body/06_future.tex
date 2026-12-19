@@ -5,11 +5,9 @@ The next experiments will use direct sequence prediction with Scheme A as a refe
 
 \section{Transfer across styles (RQ2)}
 
-The current MangaZero split holds out chapters of a title seen during training. A model could recognise recurring characters, settings and drawing conventions. The first step will therefore be to reserve complete titles before constructing training windows. The same held-out manga and Western comics will be used to evaluate both training conditions.
+The immediate priority is to complete the three-way pilot in Section~\ref{sec:rq2} and compare the same training step across conditions. The planned learning curve in Section~\ref{sec:rq1} will address training scale separately.
 
-One condition will use manga alone. In the other, Western comic windows will replace a fixed fraction of the manga windows. Both conditions will use the same sample count, input format, update schedule and visual token limits. Exact match and pairwise accuracy will be reported by title and averaged across titles so that long works do not dominate the comparison. A gain confined to Western comics would indicate a narrower transfer benefit than a gain shared by both groups. Differences in language, lettering and panel extraction will be documented because they can also affect transfer.
-
-A separate scale experiment (RQ1) will use nested subsets of the manga training pool with the update budget held fixed. This will estimate the benefit of exposure to more distinct puzzles at comparable training cost.
+For the work-level comparison, exact match and pairwise accuracy will be averaged across titles so that long works do not dominate. A gain confined to Western comics would indicate a narrower transfer benefit than a gain shared by both groups. Differences in language, lettering and panel extraction will be documented because they can also affect transfer.
 
 \section{Identifying useful evidence (RQ3)}
 

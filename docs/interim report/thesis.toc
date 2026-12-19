@@ -18,45 +18,52 @@
 \contentsline {section}{\numberline {3.2}Dataset construction}{12}{section.3.2}%
 \contentsline {subsection}{\numberline {3.2.1}Sources and sampling}{12}{subsection.3.2.1}%
 \contentsline {subsection}{\numberline {3.2.2}Text, chapter context and reference orders}{13}{subsection.3.2.2}%
-\contentsline {section}{\numberline {3.3}Input information and presentation}{13}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Input formats}{13}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Artwork and dialogue (RQ3)}{14}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Chapter context and image format}{15}{subsection.3.3.3}%
-\contentsline {section}{\numberline {3.4}Models and training}{15}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Baseline models}{15}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Four-way pairwise supervision}{15}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Sequence supervision}{16}{subsection.3.4.3}%
-\contentsline {subsection}{\numberline {3.4.4}Binary pairwise supervision}{16}{subsection.3.4.4}%
-\contentsline {section}{\numberline {3.5}Inference strategies and presentation sensitivity (RQ4)}{16}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Prompting strategies}{16}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}Repeated shuffles}{16}{subsection.3.5.2}%
-\contentsline {subsection}{\numberline {3.5.3}Isolating presentation cues}{16}{subsection.3.5.3}%
-\contentsline {section}{\numberline {3.6}Evaluation metrics}{17}{section.3.6}%
-\contentsline {chapter}{\numberline {4}Preliminary Results and Discussion}{18}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Input information and presentation}{18}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Artwork and dialogue}{18}{subsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.1.2}Chapter context and image presentation}{19}{subsection.4.1.2}%
-\contentsline {subsection}{\numberline {4.1.3}Qwen input format and chapter context}{19}{subsection.4.1.3}%
-\contentsline {section}{\numberline {4.2}Models and training}{20}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Baseline performance}{20}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Pairwise and sequence supervision}{21}{subsection.4.2.2}%
-\contentsline {section}{\numberline {4.3}Inference strategies and presentation sensitivity}{22}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Prompting strategies}{22}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Repeated shuffles}{22}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Isolating presentation cues}{23}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}Summary of findings}{23}{section.4.4}%
-\contentsline {chapter}{\numberline {5}Reflection}{25}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Progress against the original plan}{25}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Lessons from the experiments}{25}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Checking reading order across pages}{25}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Separating input design from model adaptation}{25}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Deciding when to spend more inference time}{26}{subsection.5.2.3}%
-\contentsline {chapter}{\numberline {6}Ongoing and Future Work}{27}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Transfer across styles (RQ2)}{27}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Identifying useful evidence (RQ3)}{27}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Selective Fast--Slow reasoning (RQ4)}{28}{section.6.3}%
-\contentsline {subsection}{\numberline {6.3.1}Fast pass and routing}{28}{subsection.6.3.1}%
-\contentsline {subsection}{\numberline {6.3.2}Slow pass and local verification}{28}{subsection.6.3.2}%
-\contentsline {subsection}{\numberline {6.3.3}Evaluation}{29}{subsection.6.3.3}%
-\contentsline {chapter}{References}{30}{chapter*.10}%
-\contentsline {chapter}{\numberline {A}Exploratory annotation of panel transitions}{31}{appendix.A}%
+\contentsline {section}{\numberline {3.3}RQ1. Baseline performance and training data scale}{13}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Baseline models}{13}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Planned learning curve}{13}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}RQ2. Training data composition and transfer}{14}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Pilot on the existing splits}{14}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Planned transfer to unseen works}{14}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}RQ3. Evidence modalities and chapter context}{14}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Artwork and dialogue}{14}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Chapter context and image format}{15}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Planned evaluation of the adapted model}{15}{subsection.3.5.3}%
+\contentsline {section}{\numberline {3.6}RQ4. Input representation, training and inference}{15}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Input representation}{15}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Training methods}{16}{subsection.3.6.2}%
+\contentsline {subsubsection}{Four-way pairwise supervision}{16}{subsubsection*.10}%
+\contentsline {subsubsection}{Sequence supervision}{17}{subsubsection*.11}%
+\contentsline {subsubsection}{Binary pairwise supervision}{17}{subsubsection*.12}%
+\contentsline {subsection}{\numberline {3.6.3}Inference strategies}{17}{subsection.3.6.3}%
+\contentsline {subsubsection}{Prompting strategies}{17}{subsubsection*.13}%
+\contentsline {subsubsection}{Repeated shuffles}{17}{subsubsection*.14}%
+\contentsline {subsubsection}{Isolating presentation cues}{17}{subsubsection*.15}%
+\contentsline {section}{\numberline {3.7}Evaluation metrics}{18}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Preliminary Results and Discussion}{19}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Input information and presentation}{19}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Artwork and dialogue}{19}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Chapter context and image presentation}{20}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Qwen input format and chapter context}{20}{subsection.4.1.3}%
+\contentsline {section}{\numberline {4.2}Models and training}{21}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Baseline performance}{21}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Pairwise and sequence supervision}{22}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Inference strategies and presentation sensitivity}{23}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Prompting strategies}{23}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Repeated shuffles}{23}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Isolating presentation cues}{24}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Summary of findings}{24}{section.4.4}%
+\contentsline {chapter}{\numberline {5}Reflection}{26}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Progress against the original plan}{26}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Lessons from the experiments}{26}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Checking reading order across pages}{26}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Separating input design from model adaptation}{26}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Deciding when to spend more inference time}{27}{subsection.5.2.3}%
+\contentsline {chapter}{\numberline {6}Ongoing and Future Work}{28}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Transfer across styles (RQ2)}{28}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Identifying useful evidence (RQ3)}{28}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Selective Fast--Slow reasoning (RQ4)}{29}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Fast pass and routing}{29}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Slow pass and local verification}{29}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Evaluation}{30}{subsection.6.3.3}%
+\contentsline {chapter}{References}{31}{chapter*.16}%
+\contentsline {chapter}{\numberline {A}Exploratory annotation of panel transitions}{32}{appendix.A}%
