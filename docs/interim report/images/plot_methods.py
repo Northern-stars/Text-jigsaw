@@ -165,7 +165,7 @@ def supervision():
             box(ax, u-46, v-11, 92, 22, sand)
         label(ax, u, v, f"({x},{y}) → {token}", ochre if (x,y)==(2,3) else navy, True, 8.5)
     label(ax, 528, 176, "A means panel 2 comes\nimmediately before 3\nin this query.", ochre, size=8.5)
-    label(ax, 198, 267, "Scheme A   ·   Composite + four crops", teal, True)
+    label(ax, 198, 267, "Composite + crops", teal, True)
     picture(ax, SOURCE/puzzle["image_file"], 88, 321, 160, 78)
     label(ax, 198, 378, "Which order recovers the published sequence?", teal)
     label(ax, 528, 308, '{"order":[' + ",".join(map(str,truth)) + ']}', teal, True, 8.4,

@@ -1,54 +1,54 @@
 \chapter{Ongoing and Future Work}
 \label{ch:future}
 
-I plan to continue experiments over the winter break and finish the main runs by the end of February 2027. This leaves about a month for writing and revision. The first priority is to complete the comparisons in the proposal, using direct sequence prediction with Scheme A as the reference. I will then expand the collection of puzzles with checked chapter summaries. Any time saved on the main experiments will support trials of new inference strategies.
+The main experiments will continue over the winter break, with completion scheduled for the end of February 2027. March is reserved for writing and revision. The training comparisons in the proposal will take priority, followed by expansion of the collection of puzzles with verified chapter summaries.
 
-The main scheduling risks are the availability of a single GPU and the time needed to check new summaries. Before starting the work-level runs, I will count eligible titles and windows in each collection and estimate training time from the pilot. If time is limited, I will defer the experimental reasoning framework to protect the planned comparisons and writing period.
+The schedule depends on access to a single GPU and the time required to check new summaries. Before training begins on the work-level splits, the number of eligible titles and four-panel windows in each collection will determine the feasible sample size. Timings from the pilot will guide the allocation of GPU hours. If resources are limited, exploratory inference trials will be deferred to protect the main comparisons and the writing period.
 
 \section{Training scale and transfer across styles (RQ1 and RQ2)}
 
 \subsection{Single-source controls with 1,500 puzzles}
 \label{sec:halfcontrols}
 
-The first planned comparison uses 1,500 and 3,000 puzzles. These two points estimate one change in accuracy. Identifying diminishing returns will require at least one additional nested subset. The remaining subset sizes and number of repeats depend on the available training time.
+The first comparison will estimate how much accuracy changes when the number of distinct training puzzles doubles from 1,500 to 3,000 at a fixed update budget. The smaller set will therefore be seen twice as often. A further nested subset, subject to available training time, would allow a comparison of marginal gains at different scales (RQ1).
 
-Two additional models will use the exact subsets sampled for the mixed run. One will train on its 1,500 MangaZero puzzles alone and the other on its 1,500 COMIX puzzles alone. Both will start from the same base weights and retain Scheme A, the prompt, effective batch size, learning-rate schedule and 752 updates. All five checkpoints will be reloaded and scored on the same two validation sets using EM, PA and directed adjacency F1.
+The same experiment will help explain the loss of MangaZero accuracy in the mixed run (RQ2). Two single-source controls will each use the exact 1,500 puzzles contributed by one collection to the mixture. All five models will be evaluated at update 752 on the same two validation sets.
 
-Within each collection, comparing 1,500 with 3,000 single-source puzzles will estimate the benefit of seeing more distinct examples at a fixed update budget (RQ1). Comparing each 1,500-puzzle run with the mixed model will test whether adding the other collection helps more than repeating the same examples (RQ2). The smaller datasets are revisited twice as often, so these comparisons measure the trade-off between repetition and diversity. Repeating the comparisons across seeds will assess sensitivity to sampling and training variation.
+If the 1,500-puzzle manga control performs as well as the mixed model but falls short of the 3,000-puzzle manga model, reduced exposure to distinct manga examples could explain the decline. A difference between the control and the mixed model would indicate whether training on COMIX helps more or less than revisiting the same manga examples. The corresponding COMIX control will test whether the mixed model gains from the inclusion of manga.
 
 \subsection{Transfer to unseen works}
 
-For the work-level comparison, exact match and pairwise accuracy will be averaged across titles so that long works do not dominate. A gain confined to Western comics would indicate a narrower transfer benefit than a gain shared by both groups. Differences in language, lettering and panel extraction will be documented because they can also affect transfer.
+The pilot evaluated MangaZero on new chapters of a familiar title and COMIX on unseen books. Holding out entire works in both collections will test whether the observed trade-off extends to unfamiliar characters and settings. Averaging exact match and pairwise accuracy across titles will give short and long works equal weight. The interpretation will also account for differences in language, lettering and panel extraction.
 
 \section{Identifying useful evidence (RQ3)}
 
-A follow-up experiment will cross two factors on the same puzzles: whether lettering is visible and whether transcripts are supplied. In particular, comparing original crops with and without transcripts will measure the added value of OCR when the model can already read the artwork. Masked crops with transcripts will test whether explicitly supplied words can compensate for removing lettering.
+The current comparison between masked artwork and the combined input restores embedded lettering and adds transcripts at the same time. Varying these factors independently on the same puzzles will separate their contributions. With the lettering visible, the comparison will measure what OCR adds when the model can read the original text. With the lettering masked, it will test how far transcripts compensate for its removal.
 
-The chapter experiment will compare the correct synopsis, a length-matched synopsis from another chapter and no synopsis. Each model will use the same test puzzles across conditions, with its checkpoint, prompt template and decoding settings recorded. Comparing a relevant synopsis with an unrelated one will test whether gains depend on narrative relevance. The analysis will count both corrected and newly introduced errors, separating pairs with missing OCR from those with text in both panels.
+The chapter experiment will test whether the benefit of a synopsis depends on its relevance to the story. Each model will receive the same puzzles with the correct synopsis, a length-matched synopsis from another chapter and no synopsis. The analysis will track both corrections and newly introduced errors. Separate results for pairs with and without empty transcripts will show whether the pattern observed in the pilot persists.
 
 \section{Selective Fast--Slow reasoning (RQ4)}
 
-My supervisor suggested exploring the distinction between fast and slow thinking. One interpretation I propose to test is whether a model can use a short second pass to resolve a specific disagreement. The accuracy and cost criteria below are my working hypothesis. The design remains exploratory.
+Among the four prompts tested, the fine-tuned model achieved its highest exact match with Direct. Generating a full explanation took longer and recovered fewer sequences. When two plausible orders differ in the placement of a single panel, can a second reasoning pass resolve the disagreement?
 
-The proposed framework targets cases in which several plausible orders differ in a small number of relations. Its central hypothesis is that directing additional computation to these disagreements can improve accuracy at lower average cost than reviewing every puzzle. The sequence checkpoint is available. The routing policy and the benefit of local review remain to be evaluated.
+The exploratory study will use the fine-tuned model's Direct predictions as the baseline. It will examine which errors a second pass corrects, which correct predictions it disrupts and what evidence helps resolve a disputed relation.
 
 \subsection{Fast pass and routing}
 
-The fast pass will score all 24 legal answers by the conditional log-likelihood of their answer tokens under a common output format. The first feasibility check will measure how often the published order appears among the top $k$ candidates for $k=1,2,3,5,10$. This coverage bounds the accuracy attainable by reranking a fixed shortlist. The cost of scoring all candidates will be included in the latency measurement. If shortlist coverage leaves little room to improve on the leading order, I will examine candidate generation before training a verifier.
+One option is to rank the 24 possible orders by the conditional log-likelihood of their answer tokens under a common output format. The proportion of puzzles for which the published order appears among the top $k$ candidates would give an upper bound on the accuracy attainable by reranking that shortlist. Low coverage would point to a problem with candidate generation.
 
-A policy will initially use the score gap between the two leading candidates. A large gap will return the leading order directly. A small gap will trigger a comparison of the relations on which the candidates disagree. Development data will determine whether the gap predicts errors reliably enough to support this decision.
+The score gap between the leading candidates could help identify puzzles for review. Development data will show whether a small gap reliably identifies errors in the initial ranking.
 
 \subsection{Slow pass and local verification}
 
-A reasoning graph will connect candidate orders to disputed relations and the local questions used to check them. Two proposed operators will be trained on labels derived from published training sequences. At inference, each receives only the selected panels and a question.
+A second pass could focus on the relations that distinguish the leading candidates. Published training sequences supply labels for two types of question that a verifier could answer from the selected panels.
 
 \begin{itemize}
 \item \textbf{Two-panel precedence.} Which panel appears first in the published sequence? This question distinguishes candidates that reverse the two panels, including transitions into flashbacks.
 \item \textbf{Three-panel intervention.} Does a specified third panel appear between two targets? A positive answer rules out adjacency. A negative answer still permits the fourth panel to intervene.
 \end{itemize}
 
-For example, the orders $(4,2,3,1)$ and $(4,2,1,3)$ in Figure~\ref{fig:mze0001} share the same opening. Asking whether panel 3 intervenes between panels 2 and 1 focuses the comparison on the woman's reference to her age. The operator's confidence will adjust the scores of compatible candidates. Review will stop when the leading order has sufficient support or the question budget is exhausted.
+For example, the orders $(4,2,3,1)$ and $(4,2,1,3)$ in Figure~\ref{fig:mze0001} share the same opening. Asking whether panel 3 intervenes between panels 2 and 1 focuses the comparison on the woman's reference to her age. The answer could then inform the choice between the two orders.
 
 \subsection{Evaluation}
 
-The earlier binary model predicted all six relations in every puzzle. The proposed verifier will focus on relations where the leading candidates disagree. We will first compare its accuracy on these held-out disagreements with that of the leading candidate. If the verifier cannot improve on the leading candidate on these relations, I will report this limitation before committing resources to a full routing experiment. If it improves on them, the full comparison will include greedy prediction, likelihood ranking alone, selective review and review of every puzzle. Reporting exact match, corrections, newly introduced errors, review frequency and end-to-end latency will separate improvements due to candidate scoring from those due to local verification. The routing policy will be assessed against reviewing a random subset of the same size.
+The main comparison will examine changes in exact match relative to Direct on the same puzzles. Reviewing individual corrections and newly introduced errors will help identify the kinds of transition for which a second pass is useful. If candidate ranking is used, its predictions before review will provide a separate measure of the contribution of ranking alone. End-to-end latency will include both candidate scoring and verification, allowing any accuracy gains to be assessed alongside their computational cost.

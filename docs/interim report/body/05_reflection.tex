@@ -17,16 +17,16 @@ Period & Work completed and decisions taken \\ \hline
 Mid-Oct. to early Nov. & Shifted from spatial jigsaws to comic ordering and defined the task. \\
 Early to mid-Nov. & Prepared the three collections and checked sampled orders against the source pages. \\
 28 Nov. & Ran the initial closed-model baseline. \\
-11--13 Dec. & Investigated weak pairwise results. The combined-input sequence run reached step 752 on 13 Dec. \\
+11--13 Dec. & Investigated weak pairwise results. The sequence run with the composite-plus-crops format reached step 752 on 13 Dec. \\
 18--19 Dec. & Saved the mixed and COMIX-only checkpoints at the same update count, completing the training runs for the pilot. \\ \hline
 \end{tabular}
 \end{table}
 
 \section{Supervision and resource allocation}
 
-I meet my supervisor on Tuesday and Friday afternoons. I present recent results and bring unexpected predictions to the discussion. When a result is difficult to explain, we identify which experimental conditions to check.
+At twice-weekly supervision meetings, I presented recent results and used unexpected predictions to identify possible sources of error. One question was whether the MangaZero inputs revealed information about the reference order. I examined how the inputs and references were constructed. In checking the source scans, I also identified a separate error in the order of pages used to construct some reference sequences.
 
-Training runs share one university GPU. For the manga Scheme A run, about seven hours elapsed between saving the run configuration and reaching update 752. Each further epoch took about 105 minutes and neither of the next two improved validation EM. This made a common four-epoch comparison practical. Because generating and checking synopses also takes substantial time, I deferred large-scale dataset expansion until the pilot comparisons could inform which material to collect.
+I planned the training runs around access to a single university GPU. The manga-only model took about seven hours to reach update 752, and each additional epoch took about 105 minutes. Neither of the next two epochs improved validation EM, so I used four epochs as the common budget for the pilot. I also postponed large-scale expansion of the dataset until the pilot could help me decide which chapter summaries were worth preparing and checking.
 
 \begin{figure}[htbp]
 \centering
@@ -41,22 +41,27 @@ Training runs share one university GPU. For the manga Scheme A run, about seven 
 
 I first solved a sample of puzzles independently, then compared my answers with the published pages. For each discrepancy, I checked the order of the pages within the scan and the reading order of the panels on each page.
 
-For the original MangaZero evaluation with chapter context, we checked all 24 cross-page puzzles against the source scans. This audit informed the construction of MangaZero v2, where page sequence determines the order across pages and panel geometry determines the order within each page.
+For the original MangaZero evaluation with chapter context, I independently checked all 24 cross-page reference orders against the source scans. I found that even when the panels on each page were in the correct order, reversing the pages could reverse two intact groups of panels. In constructing MangaZero v2, I therefore treated page sequence and panel order as separate decisions, using geometry to order panels within each page.
 
 \subsection{Choosing an input format}
 
-Initial experiments focused on simplifying the prediction target. I retained the sequence target and compared two input formats at step 752. I chose Scheme A for the prompting experiments because it recovered 17 of 100 validation sequences, compared with seven for the composite alone (Table~\ref{tab:inputresults}).
+I initially focused on simplifying the prediction target after the weak results with pairwise supervision. To examine the role of visual detail, I kept the sequence target fixed and varied the input format. Adding individual crops improved validation performance, so I chose the composite-plus-crops format for the prompting experiments. The improvement suggested that limited access to visual detail may also have contributed to the weak early results.
 
-Higher permutation consistency coincided with less reliance on left-to-right composite order (Tables~\ref{tab:shuffles} and~\ref{tab:factorresults}). Varying any one cue still changed over half of the adapted model's predictions.
+The shuffle experiments changed how I interpreted the decline in copying after fine-tuning. Fine-tuning reduced reliance on the left-to-right order of the composite, yet changing any single presentation cue still altered more than half of the adapted model's predictions (Tables~\ref{tab:shuffles} and~\ref{tab:factorresults}).
 
 \subsection{Interpreting the training mixture}
+\widowpenalty=10000
 
-The pilot held the total sample count and update budget constant. Replacing 1,500 MangaZero puzzles also halved the number of distinct manga examples. The lower MangaZero score could therefore reflect reduced exposure to manga, interference from COMIX or both. Similarly, the mixed model's performance on COMIX could mean that 1,500 COMIX puzzles already suffice to reach this level. The single-source controls in Section~\ref{sec:halfcontrols} will help distinguish these explanations.
+I chose a 50:50 mixture to compare the two training sources under a fixed budget. Replacing 1,500 manga puzzles with COMIX examples also halved the number of distinct manga examples. The decline in MangaZero accuracy could therefore reflect reduced exposure to manga, interference from COMIX or a combination of the two. I designed the single-source controls in Section~\ref{sec:halfcontrols} to distinguish between these explanations.
 
+\begin{samepage}
 \subsection{Deciding when to spend more inference time}
 
 The hypothesis that explanations facilitate evidence integration received limited support. For the adapted model, CoT increased mean latency from 0.84 to 8.75 seconds and reduced EM from 19\% to 10\%. Across repeated shuffles, the base model copied the display order in 231 of 238 valid CoT responses (Table~\ref{tab:shuffles}). Explanations alone did little to resolve presentation bias.
 
-These findings motivate testing whether short, supervised questions about specific disagreements between candidate sequences improve ordering accuracy at lower cost than full explanations.
+\nopagebreak
+My supervisor suggested exploring the distinction between fast and slow thinking. The results led me to ask which errors in a direct prediction might be corrected by reconsidering a particular relation between panels.
+\par
+\end{samepage}
 
 \par\endgroup

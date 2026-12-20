@@ -34,14 +34,13 @@ Each puzzle presents four shuffled consecutive panels without the original layou
 
 Previous studies examine comic pages and wordless strips~\cite{hou2026chromic,wang2025strip}. In dialogue-rich manga, speech may establish the order of two panels while visual cues determine the placement of a silent reaction. The relative contributions of these cues remain unclear.
 
-The project asks how reliably multimodal models can recover published panel order when the available evidence and the presentation of the same story change. We investigate how training data affect this ability and whether extra inference time helps resolve uncertain transitions. We measure success by ordering accuracy, consistency across shuffles and inference cost. A correct order alone cannot establish which cues a model used. Four research questions guide the experiments.
+The project asks how reliably multimodal models can recover published panel order when the available evidence and the presentation of the same story change. The experiments examine how training data affect this ability and whether extra inference time helps resolve uncertain transitions. The evaluation measures ordering accuracy, consistency across shuffles and inference cost. A correct order alone cannot establish which cues a model used. Four research questions guide the experiments.
 
 \begin{description}
 \item[RQ1. Baselines and training data scale.] How well do reference models recover published orders? How does ordering accuracy vary with training set size, and when do marginal gains diminish?
 \item[RQ2. Style diversity.] At fixed sample and update counts, how does replacing half the manga training puzzles with Western comics affect ordering on each collection? Do the effects extend to unseen works?
 \item[RQ3. Evidence modalities.] How does accuracy on the same puzzles vary across artwork alone, transcripts alone and both sources combined? What does a chapter synopsis add?
-\item[RQ4. Input representation, training and inference.] How do image format and supervision affect ordering accuracy? How do four prompting strategies compare in accuracy and cost, and how stable are direct and chain-of-thought predictions across shuffles? Can selective review improve on direct prediction at lower cost than reviewing every puzzle?
+\item[RQ4. Input representation, training and inference.] How do image format and supervision affect ordering accuracy? How do four prompting strategies compare in accuracy and cost, and how stable are direct and chain-of-thought predictions across shuffles? Can selective review improve on the fine-tuned model's direct predictions, and which ordering errors can it correct?
 \end{description}
 
-
-The original plan began with training set size and style diversity. In the first pairwise fine-tuning runs, validation performance remained close to chance. Under these conditions, a flat learning curve would be difficult to interpret. The experiments therefore prioritised finding an input format and inference strategy that could recover meaningful panel relations. This baseline has since supported a pilot comparison of training mixtures. The learning curve and transfer to unseen works remain to be tested.
+This interim report presents baseline evaluations, a pilot comparison of training mixtures and experiments on evidence modalities, input representation and inference strategies. The learning curve, transfer to unseen works and selective verification remain to be investigated.

@@ -1,7 +1,7 @@
 \chapter{Preliminary Results and Discussion}
 \label{ch:results}
 
-We first examine what the models gain from artwork, dialogue and chapter context (RQ3), then ask how image format affects the use of that evidence (RQ4). The baseline and training experiments establish the reference scores for RQ1 and test the training mixture in RQ2. We return to RQ4 to examine supervision, prompting and sensitivity to presentation.
+The first comparisons examine the contributions of artwork, dialogue and chapter context (RQ3) and the effect of image format (RQ4). The baseline and training experiments establish the reference scores for RQ1 and test the training mixture in RQ2. The remaining RQ4 experiments examine supervision, prompting and sensitivity to presentation.
 
 \section{Input information and presentation}
 \label{sec:rq3results}
@@ -10,7 +10,7 @@ We first examine what the models gain from artwork, dialogue and chapter context
 
 \begin{table}[H]
 \centering
-\caption[Evidence modalities on MangaZero v2]{ChatGPT-6.2 Astra (Ultra high) on MangaZero v2 (\%). All conditions omit chapter context. The second block excludes MZE0083, whose four OCR strings are empty.}
+\caption[Evidence modalities on MangaZero v2]{Astra on MangaZero v2 (\%). All conditions omit chapter context. The second block excludes MZE0083, whose four OCR strings are empty.}
 \label{tab:rq3results}
 \small
 \begin{tabular}{lrrrrr}
@@ -25,15 +25,15 @@ Visual and text & 99 & 49.49 & 76.43 & 64.31 & 100 \\ \hline
 \end{tabular}
 \end{table}
 
-With both sources, ChatGPT-6.2 Astra (Ultra high) recovered 49 sequences, compared with 34 from transcripts and 20 from masked artwork (Table~\ref{tab:rq3results}). Excluding MZE0083 changed each EM by less than one percentage point. On 22 puzzles, only the combined input yielded the published order. In Figure~\ref{fig:mze0001}, the transcript names the baby clothes but leaves panel 4 blank. The artwork identifies the object of the woman's gaze, while her words link it to a childhood memory. Only the combined condition recovered the full sequence.
+With both sources, Astra recovered 49 sequences, compared with 34 from transcripts and 20 from masked artwork (Table~\ref{tab:rq3results}). Excluding MZE0083 changed each EM by less than one percentage point. On 22 puzzles, only the combined input yielded the published order. In Figure~\ref{fig:modality-example}, the transcript for panel 2 mentions baby clothes, while the transcript for panel 4 is empty. The artwork identifies the object of the woman's gaze, while her words link it to a childhood memory. Only the combined condition recovered the full sequence.
 
-The 34 correct text-only answers show how much ordering information the dialogue can supply, a concern for interpreting multimodal scores raised by Asadi et al.~\cite{asadi2026mirage}. Here the transcripts are part of the story. The 22 successes unique to the combined input suggest that the two sources can complement each other, as in \emph{Sort Story}~\cite{agrawal2016sort}. On 18 other puzzles, at least one single modality succeeded where the combination failed.
+The 34 correct text-only answers illustrate a difficulty in interpreting multimodal scores raised by Asadi et al.~\cite{asadi2026mirage}. In comics, a question and its reply can establish the order of two panels even without the artwork. The 22 sequences recovered only with both sources suggest that visual and textual cues can also complement each other, as in \emph{Sort Story}~\cite{agrawal2016sort}. Combining the sources sometimes introduced errors, however. On 18 puzzles, at least one single modality succeeded where the combination failed.
 
-\subsection{Chapter context and image presentation}
+\subsection{Chapter context and image presentation in Astra}
 
 \begin{table}[H]
 \centering\small
-\caption[Chapter context and image presentation]{ChatGPT-6.2 Astra (Ultra high) results on the same 100 MangaZero v2 test puzzles (\%). The last two columns report EM by number of panels with non-empty OCR (30 and 70 puzzles, respectively). All predictions were valid.}
+\caption[Chapter context and image presentation]{Astra results on the same 100 MangaZero v2 test puzzles (\%). The last two columns report EM by number of panels with non-empty OCR (30 and 70 puzzles, respectively). All predictions were valid.}
 \label{tab:astra_context}
 \begin{tabular}{llrrrrr}
 \hline
@@ -45,45 +45,50 @@ Composite (earlier run) & Yes & 79 & 91.33 & 86.67 & 63.33 & 85.71\\ \hline
 \end{tabular}
 \end{table}
 
-With separate crops, adding the synopsis corrected 28 errors and introduced five new ones, raising EM by 23 percentage points (Table~\ref{tab:astra_context}). Of the 30 puzzles with non-empty OCR in at most two panels, the model recovered nine additional sequences (30 percentage points). For the remaining 70 puzzles, the net gain was 14 sequences (20 points).
+With separate crops, adding the synopsis corrected 28 errors and introduced five new ones, raising EM from 49\% to 72\% (Table~\ref{tab:astra_context}).
 
-Without a synopsis, the composite yielded 57\% EM. Relative to separate crops, it corrected 15 errors and introduced seven. The earlier composite run with a synopsis achieved 79\% EM.
+Without a synopsis, presenting the panels and transcripts in a single composite increased EM from 49\% to 57\%, correcting 15 errors and introducing seven. The earlier composite evaluation with a synopsis reached 79\% EM and is shown separately for reference.
 
-\subsection{Qwen input format and chapter context}
+\subsection{Input representation and chapter context in Qwen}
 
 \begin{table}[H]
 \centering\small
-\caption[Qwen input and context comparisons]{Qwen2.5-VL-7B on 100 MangaZero v2 validation puzzles (\%). The first two rows report step 752. The final row reports the separate inference run described in Section~\ref{sec:contextmethod}.}
+\caption[Qwen input and context comparisons]{Qwen2.5-VL-7B on 100 MangaZero v2 validation puzzles (\%). All rows use reloaded adapters. The first two compare formats and the last two compare synopsis conditions.}
 \label{tab:inputresults}
 \begin{tabular}{llrrr}
 \hline
-Image input & Chapter synopsis & EM & PA & Adj.\ F1\\ \hline
-Composite & Included & 7 & 50.67 & 24.67\\
-Scheme A & Included & 17 & 58.00 & 38.67\\
-Scheme A & Omitted at inference & 13 & 55.83 & 34.33\\ \hline
+Image input (step) & Chapter synopsis & EM & PA & Adj.\ F1\\ \hline
+Composite (1128) & Included & 7 & 49.50 & 26.00\\
+Composite + crops (1128) & Included & 14 & 59.67 & 36.00\\
+Composite + crops (752) & Included & 19 & 57.67 & 40.00 \\
+Composite + crops (752) & Omitted at inference & 13 & 55.83 & 34.33\\ \hline
 \end{tabular}
 \end{table}
 
-At step 752, Scheme A recovered ten more complete sequences and 42 more directed adjacencies than the composite alone (Table~\ref{tab:inputresults}).
+With the composite alone, Qwen ordered 49.50\% of panel pairs correctly, close to the random expectation of 50\%. Adding individual crops raised PA to 59.67\% and EM from 7\% to 14\% at step 1128 (Table~\ref{tab:inputresults}). Qwen also recovered 30 more directed adjacencies. The crops may have preserved details obscured by resizing the composite, although the larger total visual token budget could also explain part of the gain.
 
-On the same validation puzzles, Scheme A achieved 17\% EM with the synopsis during training evaluation and 13\% in the separate inference run without it. Six sequences were correct only in the former run and two only in the latter.
+The chapter context comparison held the composite-plus-crops format fixed and used the step-752 checkpoint. Adding the synopsis raised EM from 13\% to 19\%. Eight previously incorrect sequences became correct and two previously correct sequences became incorrect. The smaller change in PA, from 55.83\% to 57.67\%, reflects how often gains on individual relations were offset by new errors.
 
-\textbf{Pairwise results by OCR coverage.}
-Pairs with at least one empty transcript accounted for all 13 net pairwise gains in the Qwen comparison and 57 of 77 in the ChatGPT-6.2 Astra (Ultra high) comparison with separate crops. Relative to the predictions without context, Qwen corrected 53 pairwise errors and introduced 40. For ChatGPT-6.2 Astra (Ultra high), the corresponding counts were 98 and 21.
+\subsection{Chapter context and OCR coverage}
+Astra gained more in percentage points on puzzles where fewer panels contained recognised text. With separate crops, the synopsis yielded nine additional correct sequences among the 30 puzzles with non-empty OCR in at most two panels, a gain of 30 percentage points. The remaining 70 puzzles gained 14 correct sequences, or 20 points.
+
+At the level of individual panel pairs, adding context corrected 98 errors and introduced 21 for Astra. Pairs with at least one empty transcript accounted for 57 of the 77 net gains. For Qwen, 60 corrections and 49 new errors produced a net gain of 11 correct relations. Among the 224 pairs with at least one empty transcript, Qwen corrected 34 errors and introduced 24. Among the 376 pairs with text in both panels, it corrected 26 and introduced 25.
+
+The concentration of gains in pairs with an empty transcript suggests that chapter context may help when local text provides few clues to the order. An empty transcript can also result from missed lettering, so these counts do not distinguish silent panels from OCR failures.
 
 \section{Models and training}
 \subsection{Baseline performance}
 
 \begin{table}[H]
 \centering\small
-\caption[Four-panel ordering baselines]{Four-panel ordering accuracy (\%, 100 puzzles per set). ChatGPT-6.2 Astra (Ultra high) results use separate evaluation sets. Pos.\ denotes position accuracy. Dashes indicate unreported metrics.}
+\caption[Four-panel ordering baselines]{Four-panel ordering accuracy (\%, 100 puzzles per set). The MZN and MangaZero v2 evaluations used different puzzles. The Astra result for MangaZero v2 is the composite run with a synopsis from Table~\ref{tab:astra_context}. Pos.\ denotes position accuracy. Dashes indicate unreported metrics.}
 \label{tab:baselines}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrrr}
 \hline
 Model & Evaluation set & EM & Pos. & PA & Adj.\ F1\\ \hline
 Uniform random & Expected value & 4.17 & 25.00 & 50.00 & 25.00\\
-\multirow{4}{*}{\shortstack[l]{ChatGPT-6.2 Astra\\(Ultra high)}} & COMIX, with $C$ & 80 & -- & 95.00 & 85.33\\
+\multirow{4}{*}{Astra} & COMIX, with $C$ & 80 & -- & 95.00 & 85.33\\
  & Manga109, with $C$ & 65 & -- & 86.33 & 76.67\\
  & MangaZero v2, with $C$ & 79 & -- & 91.33 & 86.67\\
  & MangaZero (MZN), without $C$ & 76 & -- & 92.67 & 84.67\\ \hline
@@ -92,9 +97,8 @@ Made to Order & MangaZero v2, test & 5 & 29.25 & 56.67 & --\\ \hline
 \end{tabular}
 \end{table}
 
-Across collections, ChatGPT-6.2 Astra (Ultra high) achieved 65--80\% EM (Table~\ref{tab:baselines}). Four Manga109 errors followed the pattern $ABCD\rightarrow CDAB$, preserving both local pairs but reversing all four cross-pair relations. The vertical strips in Figure~\ref{fig:m109-layouts}(a) illustrate how grouping panels into columns can matter for reading order. We cannot tell from these four predictions whether the model misidentified such groups. Nor does the absence of overlap among the 600 within-puzzle pairs of frame boxes rule out truncated artwork or lost layout cues. The comparison with COMIX does not isolate the effects of layout, cropping or language.
+Across collections, Astra achieved 65--80\% EM (Table~\ref{tab:baselines}). Four Manga109 errors followed the pattern $ABCD\rightarrow CDAB$. Each prediction preserved the order within both pairs but reversed all four relations between them. This pattern illustrates how a model can recover local transitions yet misplace whole groups of panels. The vertical strips in Figure~\ref{fig:m109-layouts}(a) show how column grouping can guide reading order on the original page. The predictions alone do not establish whether loss of this cue caused the four errors. Layout, cropping and language also varied across collections.
 
-The MangaZero baselines cover two puzzle sets. The MZN run without a synopsis achieved 76\% EM. The MangaZero v2 entry reports the earlier composite run with a synopsis from Table~\ref{tab:astra_context}.
 
 \begin{figure}[H]
 \centering
@@ -110,11 +114,11 @@ Made to Order generalised poorly to held-out puzzles. It also differed from the 
 \subsection{Training data composition (RQ2)}
 \label{sec:rq2results}
 
-Replacing half of the MangaZero training puzzles with COMIX examples had opposite effects on the two validation sets (Table~\ref{tab:rq2mix}). Relative to manga-only training, the mixed model recovered 16 more sequences on COMIX and 11 fewer on MangaZero.
+Each model trained on a single collection achieved the highest observed EM on its own collection (Table~\ref{tab:rq2mix}). Replacing half the MangaZero training puzzles with COMIX examples moved performance in opposite directions on the two validation sets.
 
 \begin{table}[H]
 \centering\small
-\caption[Training mixture and ordering accuracy]{Scheme A at step 752 on 100 validation puzzles per collection (\%). Each row uses 3,000 training puzzles. The mixed run uses equal numbers from both sources. All 600 predictions were valid.}
+\caption[Training mixture and ordering accuracy]{Qwen with the composite-plus-crops format at step 752 on 100 validation puzzles per collection (\%). Each row uses 3,000 training puzzles. The mixed run uses equal numbers from both sources. All 600 predictions were valid.}
 \label{tab:rq2mix}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrrr@{\hspace{1.5em}}rrrr@{}}
@@ -123,32 +127,25 @@ Replacing half of the MangaZero training puzzles with COMIX examples had opposit
 \cline{2-4}\cline{5-7}
 Training data & EM & PA & Adj.\ F1 & EM & PA & Adj.\ F1 & EM \\ \hline
 MangaZero only & 19 & 57.67 & 40.00 & 15 & 58.00 & 33.33 & 17.0 \\
-Mixed & 8 & 57.33 & 30.00 & 31 & 71.50 & 50.33 & 19.5 \\
-COMIX only & 9 & 53.00 & 33.33 & 30 & 73.00 & 48.67 & 19.5 \\ \hline
+Mixed & 10 & 57.33 & 31.67 & 31 & 71.00 & 49.00 & 20.5 \\
+COMIX only & 6 & 52.67 & 31.33 & 35 & 74.67 & 52.33 & 20.5 \\ \hline
 \end{tabular}
 \end{table}
 
-\textbf{MangaZero.}
-The mixed model corrected two errors and introduced 13, a change of $-11$ percentage points in EM (95\% interval $-18.5$ to $-3.1$). It recovered only two fewer pairwise relations out of 600 (344 versus 346), yet recovered 30 fewer directed adjacencies out of 300 (90 versus 120). Similar pairwise accuracy thus concealed a substantial difference in how often consecutive panels appeared together in the correct order.
+On MangaZero, the mixed model corrected three errors made by the manga-only model and introduced 12. EM fell by nine percentage points (95\% interval $-16.8$ to $-1.0$), although the two models differed by just two correct pairwise relations out of 600 (344 versus 346). The mixed model recovered 25 fewer directed adjacencies out of 300 (95 versus 120). A model can preserve the relative order of two panels while inserting a third between them, so similar PA can conceal differences in how well models reconstruct consecutive events.
 
-\textbf{COMIX.}
-The mixed model corrected 23 manga-only errors and introduced seven, raising EM by 16 points (95\% interval 4.0 to 27.0). Its one-point advantage over COMIX-only training was uncertain (95\% interval $-13.0$ to 14.0). The two models agreed on just 15 correct sequences despite similar totals of 31 and 30.
+On COMIX, the mixed model corrected 23 manga-only errors and introduced seven, raising EM by 16 points (95\% interval 4.0 to 27.0). Its EM was four points below that of the COMIX-only model, although the interval for this difference spanned zero (95\% interval $-18.0$ to 10.0). Of the 31 and 35 sequences recovered by the two models respectively, only 18 were correct under both conditions.
 
-\textbf{Overall performance.}
-The mixed and COMIX-only models each recovered 39 of 200 sequences, compared with 34 for the manga-only model. The mean EM gain of 2.5 points over manga-only training had a 95\% interval of $-4.4$ to 9.4. The pilot therefore provides no clear evidence of an overall improvement in complete ordering. MaD-Mix~\cite{xie2026madmix} found that the choice of weights mattered in a different multimodal setting. Our single 50:50 mixture leaves open whether another ratio would reduce the loss on MangaZero while retaining gains on COMIX.
+Across the two collections, the mixed and COMIX-only models each recovered 41 of 200 sequences. The mixed model's four additional matches on MangaZero exactly offset its four fewer matches on COMIX. Relative to the manga-only model, which recovered 34 sequences, the mixed model gained 3.5 percentage points in mean EM (95\% interval $-3.6$ to 10.5). The pilot therefore provides no clear evidence of an overall gain. Whether a different mixture could retain the improvement on COMIX while reducing the loss on MangaZero remains an open question.
 
-\textbf{Pairwise accuracy across collections.}
-After training on manga alone, PA was 57.67\% on MangaZero and 58.00\% on COMIX. For the COMIX-only model, PA fell from 73.00\% on COMIX to 53.00\% on MangaZero.
-
+\newpage
 \subsection{Pairwise and sequence supervision}
 
-Across three epochs, four-way training loss remained between 1.399 and 1.403. Decoding all six relations yielded 5\% validation EM throughout, with PA between 50.33\% and 52.00\%.
+Across three epochs of four-way pairwise supervision, training loss remained between 1.399 and 1.403. Decoding all six relations yielded 5\% validation EM throughout, with PA between 50.33\% and 52.00\%. Directly predicting complete sequences provided a stronger working baseline, reaching 14\% EM with the composite-plus-crops format (Table~\ref{tab:inputresults}). The four-way run used separate crops and a lower per-image token limit, so the comparison does not isolate the effect of supervision.
 
-The next runs trained Qwen to generate complete orders. Validation EM reached 7\% with the composite and 17\% with Scheme A (Table~\ref{tab:inputresults}).
+A follow-up experiment tested whether explicit precedence judgements could improve an existing sequence model. The step-752 adapter was fine-tuned on binary questions about each panel pair. On 600 validation pairs, binary accuracy rose from 51.17\% at initialisation to 55.83\% and 57.17\% after successive epochs. Compared with the step-752 training evaluation of the sequence model (58.00\% PA), binary decisions corrected 70 errors and introduced 75, a net loss of five correct relations.
 
-To test whether explicit pair supervision could further improve the sequence model, the Scheme A checkpoint was fine-tuned on binary precedence questions. On 600 validation pairs, binary accuracy rose from 51.17\% at initialisation to 55.83\% and 57.17\% after successive epochs. Compared with the original Scheme A sequence prediction, binary decisions corrected 70 errors and introduced 75, a net loss of five correct relations.
-
-Scheme A with sequence supervision was therefore retained for the inference experiments. These experiments compare prompts on both the base and adapted model.
+The sequence model with the composite-plus-crops format was therefore retained for the prompting experiments.
 
 \section{Inference strategies and presentation sensitivity}
 \subsection{Prompting strategies}
@@ -172,9 +169,11 @@ SFT & Direct & 19 & 57.67 & 40.00 & 100 & 0.84\\
 \end{tabular}
 \end{table}
 
-After fine-tuning, Direct achieved the highest EM (Table~\ref{tab:prompts}). CoT took over ten times as long and recovered nine fewer sequences. Only ten of 98 valid CoT responses were correct, indicating that formatting failures explain little of the decline. Contrastive reached the 512-token limit in 32 base and 18 SFT responses.
+After fine-tuning, Direct achieved the highest EM and the lowest mean latency of the four prompts (Table~\ref{tab:prompts}). CoT took over ten times as long and recovered nine fewer sequences. Only ten of the 98 valid CoT responses were correct, so invalid outputs accounted for little of the decline.
 
-Jin et al.~\cite{jin2026look} reported gains from CoT on multi-image reasoning tasks, yet the adapted model recovered fewer complete sequences with CoT on these manga puzzles. Their finding that CoT can impair visual grounding suggests one possible explanation. The ordering scores alone cannot distinguish a misread visual cue from an incorrect inference about the relation between two panels. Asking explicitly for observations or competing orders also failed to improve EM over Direct, although invalid outputs were more frequent with both structured prompts.
+Jin et al.~\cite{jin2026look} reported gains from CoT on multi-image reasoning tasks, but also found that CoT could impair visual grounding. In comic ordering, a misread visual cue and a mistaken inference about the relation between two panels can produce the same ordering error. The training objective offers another possible explanation for the advantage of Direct. The adapted model had been trained to output only the final order, which may have favoured the response format used by Direct.
+
+The two structured prompts also yielded lower EM than Direct after fine-tuning. Evidence produced valid orders in 87\% of responses and Contrastive in 80\%. Contrastive required the model to propose and compare two orders. It reached the 512-token limit in 32 base-model responses and 18 fine-tuned responses.
 
 \subsection{Repeated shuffles}
 
@@ -232,6 +231,6 @@ For RQ1, Made to Order recovered five of 100 test sequences, close to the random
 
 For RQ2, the mixed model matched the overall EM of COMIX-only training. Relative to manga-only training, gains on COMIX coincided with losses on MangaZero. The effect of the training mixture depended on the evaluation collection and the ordering metric.
 
-For RQ3, ChatGPT-6.2 Astra (Ultra high) recovered more sequences with artwork and transcripts together than with either source alone. With separate crops and transcripts held fixed, adding a chapter synopsis improved EM by 23 percentage points. On the Qwen validation set, Scheme A achieved 17\% EM in the training evaluation with context and 13\% in the separate inference run without context.
+For RQ3, Astra recovered more sequences with artwork and transcripts together than with either source alone. Adding a chapter synopsis increased EM by 23 percentage points for Astra on the test set and six points for Qwen on the validation set. For both models, most of the net gains in pairwise accuracy involved at least one panel with an empty OCR transcript.
 
-For RQ4, Scheme A achieved 17\% validation EM compared with 7\% for the composite alone at step 752. Further training on binary precedence questions yielded no gain in pairwise accuracy. Direct prediction was the most accurate and fastest of the four prompts for the adapted model. Fine-tuning reduced copying, yet changing a single presentation cue still altered over half of its predictions. These findings motivate checking disputed relations selectively and measuring how often review corrects or introduces errors.
+For RQ4, supplementing the composite with individual crops improved ordering accuracy under a larger visual token budget. Binary fine-tuning improved precedence accuracy but did not surpass the pairwise accuracy of the sequence model. Direct achieved the highest EM and lowest mean latency among the four prompts tested with the adapted model. Fine-tuning reduced copying, although changing any one presentation cue still altered more than half of the predictions.

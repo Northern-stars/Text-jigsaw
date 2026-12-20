@@ -2,6 +2,7 @@
 % Modified template was made by Denis Stepanov, June 2020
 
 %initialize format of your paper
+\RequirePackage{fix-cm}
 \documentclass[a4paper,12pt,oneside]{report}
 \usepackage[left=2.5cm,right=2.5cm,top=2cm,bottom=3cm]{geometry}
 
@@ -32,12 +33,18 @@ Reordering}
 
 % body command is located in thesis.sty. it adds lists of figures, abbreviations and tables. Modify if needed
 \body
+\begingroup
+\setlength{\emergencystretch}{3em}
+\appto\normalsize{\fontsize{13pt}{21.6pt}\selectfont}
+\normalsize
 \setlength{\parskip}{1em}
 
 % include all your "body" files
 \input{body/00_body}
 \input{body/05_reflection}
 \input{body/06_future}
+\clearpage
+\endgroup
 
 % last, include bibliography
 \bibliographystyle{unsrt}
