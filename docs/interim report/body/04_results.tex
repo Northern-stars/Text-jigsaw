@@ -47,7 +47,7 @@ Composite (earlier run) & Yes & 79 & 91.33 & 86.67 & 63.33 & 85.71\\ \hline
 
 With separate crops, adding the synopsis corrected 28 errors and introduced five new ones, raising EM from 49\% to 72\% (Table~\ref{tab:astra_context}).
 
-Without a synopsis, presenting the panels and transcripts in a single composite increased EM from 49\% to 57\%, correcting 15 errors and introducing seven. The earlier composite evaluation with a synopsis reached 79\% EM and is shown separately for reference.
+Without a synopsis, presenting the panels and transcripts in a single composite increased EM from 49\% to 57\%, correcting 15 errors and introducing seven.
 
 \subsection{Input representation and chapter context in Qwen}
 
@@ -97,7 +97,7 @@ Made to Order & MangaZero v2, test & 5 & 29.25 & 56.67 & --\\ \hline
 \end{tabular}
 \end{table}
 
-Across collections, Astra achieved 65--80\% EM (Table~\ref{tab:baselines}). Four Manga109 errors followed the pattern $ABCD\rightarrow CDAB$. Each prediction preserved the order within both pairs but reversed all four relations between them. This pattern illustrates how a model can recover local transitions yet misplace whole groups of panels. The vertical strips in Figure~\ref{fig:m109-layouts}(a) show how column grouping can guide reading order on the original page. The predictions alone do not establish whether loss of this cue caused the four errors. Layout, cropping and language also varied across collections.
+Across collections, Astra achieved 65--80\% EM (Table~\ref{tab:baselines}). Four Manga109 errors followed the pattern $ABCD\rightarrow CDAB$. Each prediction preserved the order within both pairs but reversed all four relations between them. This pattern illustrates how a model can recover local transitions yet misplace whole groups of panels. The vertical strips in Figure~\ref{fig:m109-layouts}(a) show how column grouping can guide reading order on the original page. Differences in layout, cropping and language may all contribute to variation in accuracy across collections.
 
 
 \begin{figure}[H]
@@ -107,9 +107,7 @@ Across collections, Astra achieved 65--80\% EM (Table~\ref{tab:baselines}). Four
 \label{fig:made2order}
 \end{figure}
 
-Training loss fell from 1.401 to 0.0067 over 100 epochs, yet validation EM peaked at 9\% in epoch 16 and ended at 5\% (Figure~\ref{fig:made2order}). This divergence suggests overfitting. On the test set, the selected checkpoint recovered 56.67\% of pairwise relations but only five complete sequences, close to the random expectation of 4.17.
-
-Made to Order generalised poorly to held-out puzzles. It also differed from the multimodal systems in architecture, image resolution and access to transcripts. The comparison cannot isolate the contribution of any one of these factors.
+Training loss fell from 1.401 to 0.0067 over 100 epochs, yet validation EM peaked at 9\% in epoch 16 and ended at 5\% (Figure~\ref{fig:made2order}). This divergence suggests overfitting. On the test set, the selected checkpoint recovered 56.67\% of pairwise relations but only five complete sequences, close to the random expectation of 4.17. Compared with the multimodal systems, Made to Order used a different architecture and image resolution and received no OCR transcripts.
 
 \subsection{Training data composition (RQ2)}
 \label{sec:rq2results}
@@ -136,9 +134,8 @@ On MangaZero, the mixed model corrected three errors made by the manga-only mode
 
 On COMIX, the mixed model corrected 23 manga-only errors and introduced seven, raising EM by 16 points (95\% interval 4.0 to 27.0). Its EM was four points below that of the COMIX-only model, although the interval for this difference spanned zero (95\% interval $-18.0$ to 10.0). Of the 31 and 35 sequences recovered by the two models respectively, only 18 were correct under both conditions.
 
-Across the two collections, the mixed and COMIX-only models each recovered 41 of 200 sequences. The mixed model's four additional matches on MangaZero exactly offset its four fewer matches on COMIX. Relative to the manga-only model, which recovered 34 sequences, the mixed model gained 3.5 percentage points in mean EM (95\% interval $-3.6$ to 10.5). The pilot therefore provides no clear evidence of an overall gain. Whether a different mixture could retain the improvement on COMIX while reducing the loss on MangaZero remains an open question.
+Across the two collections, the mixed and COMIX-only models each recovered 41 of 200 sequences. The mixed model's four additional matches on MangaZero exactly offset its four fewer matches on COMIX. Relative to the manga-only model, which recovered 34 sequences, the mixed model gained 3.5 percentage points in mean EM (95\% interval $-3.6$ to 10.5). The pilot therefore provides no clear evidence of an overall gain.
 
-\newpage
 \subsection{Pairwise and sequence supervision}
 
 Across three epochs of four-way pairwise supervision, training loss remained between 1.399 and 1.403. Decoding all six relations yielded 5\% validation EM throughout, with PA between 50.33\% and 52.00\%. Directly predicting complete sequences provided a stronger working baseline, reaching 14\% EM with the composite-plus-crops format (Table~\ref{tab:inputresults}). The four-way run used separate crops and a lower per-image token limit, so the comparison does not isolate the effect of supervision.
@@ -197,7 +194,7 @@ Under Direct prompting, fine-tuning reduced copying from 67.08\% to 3.75\% and r
 
 For MZV0098, SFT Direct consistently predicted $1423$ instead of $3142$ across all eight layouts, preserving $142$ but misplacing panel 3. Base CoT copied every layout, producing eight distinct identity sequences.
 
-After adaptation, CoT reduced PC by 11.59 points (95\% interval $-21.13$ to $-2.91$). The EM difference of $-3.75$ points had an interval spanning zero ($-11.76$ to $2.27$). These exploratory estimates cover 19 scans from five chapters used in validation and checkpoint selection.
+After adaptation, CoT reduced PC by 11.59 points (95\% interval $-21.13$ to $-2.91$). The EM difference of $-3.75$ points had an interval spanning zero ($-11.76$ to $2.27$).
 
 \subsection{Isolating presentation cues}
 The eight layouts varied numbering, composite position and crop order together. Varying one cue at a time identified composite position as the strongest influence on the base model (Table~\ref{tab:factorresults}). Moving columns changed 92.20\% of its predictions, although EM fell by only 0.40 percentage points.

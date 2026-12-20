@@ -45,7 +45,7 @@ For the original MangaZero evaluation with chapter context, I independently chec
 
 \subsection{Choosing an input format}
 
-I initially focused on simplifying the prediction target after the weak results with pairwise supervision. To examine the role of visual detail, I kept the sequence target fixed and varied the input format. Adding individual crops improved validation performance, so I chose the composite-plus-crops format for the prompting experiments. The improvement suggested that limited access to visual detail may also have contributed to the weak early results.
+I initially focused on simplifying the prediction target after the weak results with pairwise supervision. To examine the role of visual detail, I kept the sequence target fixed and varied the input format. Adding individual crops improved validation performance, so I chose the composite-plus-crops format for the prompting experiments. I now consider both the input representation and the prediction target when diagnosing poor ordering performance.
 
 The shuffle experiments changed how I interpreted the decline in copying after fine-tuning. Fine-tuning reduced reliance on the left-to-right order of the composite, yet changing any single presentation cue still altered more than half of the adapted model's predictions (Tables~\ref{tab:shuffles} and~\ref{tab:factorresults}).
 
@@ -57,7 +57,7 @@ I chose a 50:50 mixture to compare the two training sources under a fixed budget
 \begin{samepage}
 \subsection{Deciding when to spend more inference time}
 
-The hypothesis that explanations facilitate evidence integration received limited support. For the adapted model, CoT increased mean latency from 0.84 to 8.75 seconds and reduced EM from 19\% to 10\%. Across repeated shuffles, the base model copied the display order in 231 of 238 valid CoT responses (Table~\ref{tab:shuffles}). Explanations alone did little to resolve presentation bias.
+I expected explicit explanations to help the model connect evidence across panels. For the fine-tuned model, however, CoT reduced EM from 19\% to 10\% and increased mean latency from 0.84 to 8.75 seconds. Across repeated shuffles, the base model copied the display order in 231 of 238 valid CoT responses (Table~\ref{tab:shuffles}). Explanations alone did little to resolve presentation bias.
 
 \nopagebreak
 My supervisor suggested exploring the distinction between fast and slow thinking. The results led me to ask which errors in a direct prediction might be corrected by reconsidering a particular relation between panels.

@@ -10,7 +10,7 @@ The schedule depends on access to a single GPU and the time required to check ne
 \subsection{Single-source controls with 1,500 puzzles}
 \label{sec:halfcontrols}
 
-The first comparison will estimate how much accuracy changes when the number of distinct training puzzles doubles from 1,500 to 3,000 at a fixed update budget. The smaller set will therefore be seen twice as often. A further nested subset, subject to available training time, would allow a comparison of marginal gains at different scales (RQ1).
+The first comparison will estimate how much accuracy changes when the number of distinct training puzzles doubles from 1,500 to 3,000 at a fixed update budget. The smaller set will therefore be seen twice as often. Assessing whether the gain per doubling diminishes (RQ1) requires at least one additional nested subset.
 
 The same experiment will help explain the loss of MangaZero accuracy in the mixed run (RQ2). Two single-source controls will each use the exact 1,500 puzzles contributed by one collection to the mixture. All five models will be evaluated at update 752 on the same two validation sets.
 
