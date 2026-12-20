@@ -2,9 +2,9 @@
 \chapter{Exploratory annotation of panel transitions}
 These annotations describe the sampled material. They were not used to train models, select checkpoints or calculate ordering scores.
 
-A sample of 50 validation puzzles contained 150 consecutive transitions and 127 distinct directed pairs. Each distinct pair received independent positive, negative or uncertain judgements for moment-to-moment change, action progression, shifts in visual focus, changes in scene or time, and dialogue continuation. Labels could overlap. Uncertain cases were retained for human review.
+A sample of 50 validation puzzles contained 150 consecutive transitions and 127 distinct directed pairs. GPT produced the initial labels, which I reviewed and corrected. Each category was assessed separately for each pair, with positive, negative or uncertain judgements for moment-to-moment change, action progression, shifts in visual focus, changes in scene or time, and dialogue continuation. Labels could overlap. Uncertain cases were retained for human review.
 
-Among 127 distinct MangaZero transitions, 100 shifted visual focus, 62 continued dialogue and 41 exhibited both properties. Two showed moment-to-moment change, with four additional cases uncertain. Fourteen showed action progression and one indicated a change of time or place. These overlapping annotations await human review.
+Among 127 distinct MangaZero transitions, 100 shifted visual focus, 62 continued dialogue and 41 exhibited both properties. Two showed moment-to-moment change, with four additional cases uncertain. Fourteen showed action progression and one indicated a change of time or place. The counts are exploratory. No second human annotator assessed agreement.
 
 Dialogue frequently continued across changes in viewpoint, providing continuity with little shared motion. The rarity of moment-to-moment transitions accords with Iyyer et al.~\cite{iyyer2017gutter}, subject to differences in corpora and annotation procedures.
 

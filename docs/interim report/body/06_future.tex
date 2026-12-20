@@ -1,12 +1,16 @@
 \chapter{Ongoing and Future Work}
 \label{ch:future}
 
-The next experiments will use direct sequence prediction with Scheme A as a reference. Two questions remain open after the interim evaluation. Does the model transfer across works with different visual conventions? Can additional evidence improve decisions on the particular panels that the model confuses?
+I plan to continue experiments over the winter break and finish the main runs by the end of February 2027. This leaves about a month for writing and revision. The first priority is to complete the comparisons in the proposal, using direct sequence prediction with Scheme A as the reference. I will then expand the collection of puzzles with checked chapter summaries. Any time saved on the main experiments will support trials of new inference strategies.
+
+The main scheduling risks are the availability of a single GPU and the time needed to check new summaries. Before starting the work-level runs, I will count eligible titles and windows in each collection and estimate training time from the pilot. If time is limited, I will defer the experimental reasoning framework to protect the planned comparisons and writing period.
 
 \section{Training scale and transfer across styles (RQ1 and RQ2)}
 
 \subsection{Single-source controls with 1,500 puzzles}
 \label{sec:halfcontrols}
+
+The first planned comparison uses 1,500 and 3,000 puzzles. These two points estimate one change in accuracy. Identifying diminishing returns will require at least one additional nested subset. The remaining subset sizes and number of repeats depend on the available training time.
 
 Two additional models will use the exact subsets sampled for the mixed run. One will train on its 1,500 MangaZero puzzles alone and the other on its 1,500 COMIX puzzles alone. Both will start from the same base weights and retain Scheme A, the prompt, effective batch size, learning-rate schedule and 752 updates. All five checkpoints will be reloaded and scored on the same two validation sets using EM, PA and directed adjacency F1.
 
@@ -24,11 +28,13 @@ The chapter experiment will compare the correct synopsis, a length-matched synop
 
 \section{Selective Fast--Slow reasoning (RQ4)}
 
+My supervisor suggested exploring the distinction between fast and slow thinking. One interpretation I propose to test is whether a model can use a short second pass to resolve a specific disagreement. The accuracy and cost criteria below are my working hypothesis. The design remains exploratory.
+
 The proposed framework targets cases in which several plausible orders differ in a small number of relations. Its central hypothesis is that directing additional computation to these disagreements can improve accuracy at lower average cost than reviewing every puzzle. The sequence checkpoint is available. The routing policy and the benefit of local review remain to be evaluated.
 
 \subsection{Fast pass and routing}
 
-The fast pass will score all 24 legal answers by the conditional log-likelihood of their answer tokens under a common output format. The first feasibility check will measure how often the published order appears among the top $k$ candidates for $k=1,2,3,5,10$. This coverage bounds the accuracy attainable by reranking a fixed shortlist. The cost of scoring all candidates will be included in the latency measurement.
+The fast pass will score all 24 legal answers by the conditional log-likelihood of their answer tokens under a common output format. The first feasibility check will measure how often the published order appears among the top $k$ candidates for $k=1,2,3,5,10$. This coverage bounds the accuracy attainable by reranking a fixed shortlist. The cost of scoring all candidates will be included in the latency measurement. If shortlist coverage leaves little room to improve on the leading order, I will examine candidate generation before training a verifier.
 
 A policy will initially use the score gap between the two leading candidates. A large gap will return the leading order directly. A small gap will trigger a comparison of the relations on which the candidates disagree. Development data will determine whether the gap predicts errors reliably enough to support this decision.
 
@@ -45,4 +51,4 @@ For example, the orders $(4,2,3,1)$ and $(4,2,1,3)$ in Figure~\ref{fig:mze0001} 
 
 \subsection{Evaluation}
 
-Local accuracy will first be measured on held-out questions. The full comparison will include greedy prediction, likelihood ranking alone, selective review and review of every puzzle. Reporting exact match, corrections, newly introduced errors, review frequency and end-to-end latency will separate improvements due to candidate scoring from those due to local verification. The routing policy will be assessed against reviewing a random subset of the same size.
+The earlier binary model predicted all six relations in every puzzle. The proposed verifier will focus on relations where the leading candidates disagree. We will first compare its accuracy on these held-out disagreements with that of the leading candidate. If the verifier cannot improve on the leading candidate on these relations, I will report this limitation before committing resources to a full routing experiment. If it improves on them, the full comparison will include greedy prediction, likelihood ranking alone, selective review and review of every puzzle. Reporting exact match, corrections, newly introduced errors, review frequency and end-to-end latency will separate improvements due to candidate scoring from those due to local verification. The routing policy will be assessed against reviewing a random subset of the same size.

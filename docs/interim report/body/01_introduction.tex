@@ -9,6 +9,8 @@ Visual semantic understanding in multimodal large language models (MLLMs) involv
 
 \section{Comic panel reordering}
 
+The project began with a multimodal jigsaw task. Matching edges or continuing a line across two pieces can reveal their placement without requiring an interpretation of the scene. Comic reordering retains the reconstruction problem while allowing the visual connection between successive images to disappear.
+
 Motion direction can reveal frame order within a continuous video shot. Comics frequently omit intermediate actions, change viewpoint or introduce flashbacks. Gaze, dialogue and facial expressions can establish continuity across these transitions~\cite{iyyer2017gutter}.
 
 \begin{figure}[htbp]
@@ -20,26 +22,26 @@ Motion direction can reveal frame order within a continuous video shot. Comics f
 \includegraphics[height=3.25cm]{images/MZE0001/4.png} \\
 1 & 2 & 3 & 4
 \end{tabular}
-\caption[MangaZero puzzle MZE0001]{Four shuffled panels from Naoki Urasawa's \emph{20th Century Boys} (MangaZero, MZE0001). Numbers indicate display positions. The published reading order is $4 \rightarrow 2 \rightarrow 3 \rightarrow 1$.}
+\caption[MangaZero puzzle MZE0001]{Four shuffled panels from Naoki Urasawa's \emph{20th Century Boys} (MangaZero~\cite{wu2025diffsensei}, MZE0001). Numbers indicate display positions. The published reading order is $4 \rightarrow 2 \rightarrow 3 \rightarrow 1$.}
 \label{fig:mze0001}
 \end{figure}
 
 In Figure~\ref{fig:mze0001}, the baby clothes in panel 4 explain the woman's upward glance and words in panel 2. Her reference to her age in panel 3 links the clothes to the infant in panel 1, suggesting a transition from observation to memory.
 
-Each puzzle presents four shuffled consecutive panels without the original layout or surrounding panels. Both endpoints are unknown, yielding $4!=24$ candidate sequences.
+Each puzzle presents four shuffled consecutive panels without the original layout or surrounding panels. The choice of four panels draws on two comic benchmarks, ComicVQA and CHROMIC~\cite{gan2026comicvqa,hou2026chromic}. With both endpoints unknown, the task has $4!=24$ candidate sequences, few enough to score exhaustively.
 
 \section{Research aim and objectives}
 
 Previous studies examine comic pages and wordless strips~\cite{hou2026chromic,wang2025strip}. In dialogue-rich manga, speech may establish the order of two panels while visual cues determine the placement of a silent reaction. The relative contributions of these cues remain unclear.
 
-This study investigates factors affecting visual semantic understanding and reasoning in MLLMs and evaluates strategies for improving both abilities. Four research questions guide the experiments.
+The project asks how reliably multimodal models can recover published panel order when the available evidence and the presentation of the same story change. We investigate how training data affect this ability and whether extra inference time helps resolve uncertain transitions. We measure success by ordering accuracy, consistency across shuffles and inference cost. A correct order alone cannot establish which cues a model used. Four research questions guide the experiments.
 
 \begin{description}
 \item[RQ1. Baselines and training data scale.] How well do reference models recover published orders? How does ordering accuracy vary with training set size, and when do marginal gains diminish?
-\item[RQ2. Style diversity.] At matched data and compute budgets, does adding Western comics to manga training improve transfer to unseen works?
+\item[RQ2. Style diversity.] At fixed sample and update counts, how does replacing half the manga training puzzles with Western comics affect ordering on each collection? Do the effects extend to unseen works?
 \item[RQ3. Evidence modalities.] How does accuracy on the same puzzles vary across artwork alone, transcripts alone and both sources combined? What does a chapter synopsis add?
-\item[RQ4. Input representation, training and inference.] How do image format and supervision affect ordering accuracy? At fixed weights and generation limits, how do direct prediction, chain-of-thought prompting and structured comparisons affect accuracy, consistency across shuffles and inference cost?
+\item[RQ4. Input representation, training and inference.] How do image format and supervision affect ordering accuracy? How do four prompting strategies compare in accuracy and cost, and how stable are direct and chain-of-thought predictions across shuffles? Can selective review improve on direct prediction at lower cost than reviewing every puzzle?
 \end{description}
 
 
-The original plan began with training set size and style diversity. In the first pairwise fine-tuning runs, validation performance remained close to chance. Under these conditions, a flat learning curve would be difficult to interpret. The experiments therefore prioritised finding an input format and inference strategy that could recover meaningful panel relations. The resulting baseline will support the planned comparisons of training data.
+The original plan began with training set size and style diversity. In the first pairwise fine-tuning runs, validation performance remained close to chance. Under these conditions, a flat learning curve would be difficult to interpret. The experiments therefore prioritised finding an input format and inference strategy that could recover meaningful panel relations. This baseline has since supported a pilot comparison of training mixtures. The learning curve and transfer to unseen works remain to be tested.

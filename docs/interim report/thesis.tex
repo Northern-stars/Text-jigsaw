@@ -9,14 +9,16 @@
 \include{thesis.preamble}
 
 \begin{document}
-\title{NAME OF YOUR PROJECT/DISSERTATION}
+\title{Multi-modal Puzzle Solving: Investigating
+Narrative Reasoning through Comic Panel
+Reordering}
 
-\author{AUTHOR NAME}
+\author{Xiecheng Shen}
 % replace line below: \submitdate{\today}
-\submitdate{DATE}
-\degree{DEGREE NAME}
-\studentid{STUDENT ID}
-\supervisor{SUPERVISOR NAME}
+\submitdate{\today}
+\degree{Bachelor}
+\studentid{20616333}
+\supervisor{Jianfeng Ren}
 \thispagestyle{empty}
 \maketitle
 
@@ -25,16 +27,8 @@
 % pay attention to counter on your pages
 \setcounter{page}{1}
 \phantomsection
-\addcontentsline{toc}{chapter}{Acknowledgments}
-\input{preface/acknowledgements}
-
-\phantomsection
 \addcontentsline{toc}{chapter}{Abstract}
 \input{preface/abstract}
-
-\phantomsection
-\addcontentsline{toc}{chapter}{Publications}
-\input{preface/publications}
 
 % body command is located in thesis.sty. it adds lists of figures, abbreviations and tables. Modify if needed
 \body
@@ -47,7 +41,7 @@
 
 % last, include bibliography
 \bibliographystyle{unsrt}
-\bibliography{bibliography/bibliography}
+{\small\bibliography{bibliography/bibliography}}
 \input{appendices/transitions}
 
 % appendices, words are not included in word counter

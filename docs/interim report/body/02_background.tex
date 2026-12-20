@@ -5,7 +5,7 @@
 
 Misra et al.~\cite{misra2016shuffle} used temporal order verification to learn visual representations from video. Yang et al.~\cite{yang2024made} developed Made to Order to identify monotonic changes in shuffled image sequences. Within a continuous shot, a single visual cue can suffice for reconstruction. For instance, rising water levels establish the order of frames showing a glass being filled, irrespective of the actor's identity or intent.
 
-In comics, a transition from a speaker to a listener may preserve conversational continuity despite a complete change in visual focus. Iyyer et al.~\cite{iyyer2017gutter} classified only 0.4\% of 250 consecutive panel pairs from the American COMICS corpus as moment-to-moment transitions. Whether this distribution extends to Japanese manga remains unclear. Independent annotation of visual and narrative relations can capture their co-occurrence across such transitions.
+In comics, a transition from a speaker to a listener may preserve conversational continuity despite a complete change in visual focus. Iyyer et al.~\cite{iyyer2017gutter} classified only 0.4\% of 250 consecutive panel pairs from the American COMICS corpus as moment-to-moment transitions. Whether this distribution extends to Japanese manga remains unclear. In our sample, some American comic panels contain enough dialogue to establish a local event within one panel, whereas some manga sequences distribute the same action across changes of viewpoint. This observation motivates testing dialogue and visual continuity separately. Language, page layout and title selection could all account for apparent differences between collections. Independent annotation of visual and narrative relations can capture their co-occurrence across such transitions.
 
 \section{Benchmarks for comic understanding}
 
@@ -15,22 +15,43 @@ CHROMIC~\cite{hou2026chromic} evaluates reconstruction of shuffled comic pages c
 
 \section{Factors affecting reasoning across panels}
 
-\textbf{Training scale and diversity.}
+\textbf{Training scale.}
 Vision-Flan~\cite{xu2024visionflan} reported gains across benchmarks as the number of human-labelled visual instruction tasks increased. Within a single ordering task, consecutive four-panel windows may share three panels. Puzzle counts can therefore overstate the diversity of narrative events. RQ1 examines marginal gains as the training set expands.
 
-CoMix~\cite{vivoli2024comix} extended a manga-dominated collection with American comics to evaluate cross-style transfer. Additional examples from familiar titles reinforce recurring characters and settings, whereas new titles introduce different drawing and narrative conventions. RQ2 compares these training strategies at fixed sample counts on held-out works.
+\textbf{Style diversity and training mixtures.}
+Vivoli et al.~\cite{vivoli2024comix} added American comics to the manga-heavy CoMix benchmark to evaluate transfer across comic styles on tasks including reading order. A model trained on a few titles may learn recurring characters and settings. Testing it on unfamiliar titles helps assess whether the ordering cues it learned generalise across works.
+
+The proportion of training examples from each source may also affect transfer. When mixing video, image and text data, Xie et al.~\cite{xie2026madmix} obtained higher average accuracy with the weights chosen by MaD-Mix than with equal weights. In comic ordering, a fixed training budget creates a trade-off. Each Western comic puzzle added to a manga training set displaces a manga puzzle. RQ2 therefore compares an equal mixture with each source alone at fixed sample and update counts. Evaluating each collection separately reveals whether gains on one come at the expense of the other.
 
 \textbf{Artwork and dialogue.}
-Comparisons across wordless strips and dialogue-rich manga confound language availability with differences in story and artwork. RQ3 varies the evidence available for identical sequences. Dialogue may establish question--answer order, while gaze may locate a silent reaction. Optical character recognition (OCR) errors and masking artefacts can affect both comparisons.
+How much does seeing the panels add when the dialogue is already available? In \emph{Sort Story}, Agrawal et al.~\cite{agrawal2016sort} found that visual and textual features complemented each other when reconstructing stories from shuffled photographs and captions. Yet strong performance on a multimodal task can also arise from language alone. Goyal et al.~\cite{goyal2017making} addressed this problem in visual question answering by pairing the same question with two similar images that required different answers. In MIRAGE, Asadi et al.~\cite{asadi2026mirage} found that even without images, models scored highly on several multimodal benchmarks and generated detailed descriptions of images they had never seen.
+
+In manga, dialogue may establish the order of a question and its reply, yet leave the position of a silent reaction unresolved. Comparing wordless strips with dialogue-rich manga would change both the story and the artwork. RQ3 therefore varies the evidence for the same shuffled panels. Comparing optical character recognition (OCR) transcripts alone with the same transcripts and original panels tests what the images add, including lettering missed by OCR. A separate comparison asks whether a chapter synopsis helps resolve links that remain ambiguous within four panels.
+
+\textbf{Input representation and visual resolution.}
+The contribution of visual evidence also depends on how much detail survives image encoding. Comic panels vary in aspect ratio, and resizing four panels together as a single composite may obscure subtle changes in gaze, expression or object position. LLaVA-UHD~\cite{xu2024llavauhd} addresses resolution and aspect-ratio constraints by dividing images into variable-sized regions for visual encoding.
+
+High-resolution models often combine a global view with local image regions. In \emph{Beyond LLaVA-HD}, Zhang et al.~\cite{zhang2024beyond} discuss how increasing the number of local visual tokens raises computational costs and can weaken the influence of the global view. Comic ordering poses a related challenge. Recognising a character's expression requires local detail, while interpreting it as a reaction requires comparison with other panels.
+
+Qwen2.5-VL supports dynamic-resolution image encoding~\cite{bai2025qwen}. In our experiments, however, all four panels in a composite share a single visual token budget. RQ4 therefore tests whether supplementing the composite with four individually numbered crops improves ordering accuracy. Each crop receives its own token allowance, so the comparison cannot separate the benefit of combining global and local views from that of a larger total visual budget.
 
 \textbf{Image position.}
 Tian et al.~\cite{tian2025position} demonstrated position sensitivity in multi-image predictions. A model that always returns ascending labels produces identical responses across shuffles but different narrative sequences. Mapping labels to panel identities distinguishes presentation sensitivity from consistent ordering errors.
 
 \section{Improving reasoning across panels}
 
-Numbered crops may preserve expressions obscured by composite resizing. Sequence supervision may improve the use of such cues. Repeated shuffles before and after fine-tuning test whether accuracy gains persist across presentations.
+\textbf{Sequence supervision.}
+Agrawal et al.~\cite{agrawal2016sort} predicted both individual positions and relations between pairs. A model that predicts pairs independently can give conflicting answers, such as placing A before B, B before C and C before A. RQ4 compares decoding a consistent order from these judgements with training a model to generate the full sequence directly. Repeated shuffles then test whether the predicted story remains stable when its presentation changes.
 
-Chain-of-thought prompting improved performance on several reasoning tasks in sufficiently large language models~\cite{wei2022cot}. Comparing direct prediction with guided reasoning at fixed weights tests whether explicit evidence integration benefits a smaller multimodal model.
+\textbf{Chain-of-thought and multimodal reasoning.}
+Wei et al.~\cite{wei2022cot} found that generating intermediate reasoning steps improved performance on several language reasoning tasks. Zhang et al.~\cite{zhang2024multimodalcot} trained a two-stage model to generate a rationale from visual and textual evidence and then use it to predict an answer. Their results on ScienceQA and A-OKVQA suggest that explicitly linking observations can help models answer multimodal questions.
 
-FrugalGPT~\cite{chen2023frugal} demonstrated that selective routing can reduce inference costs. Applied to panel ordering, a second inference stage could revisit uncertain transitions. RQ4 motivates comparing selective review against direct prediction and exhaustive review in terms of accuracy, consistency and latency.
+The benefits of chain-of-thought (CoT) reasoning depend on the task. Across twelve multimodal tasks, Jin et al.~\cite{jin2026look} found gains in multi-image reasoning but declines in some perceptual tasks, including visual grounding and object counting. They also observed that models referred back to visual evidence less often as reasoning progressed.
+
+Comic ordering draws on both abilities. For example, tracing a woman's gaze to baby clothes on a washing line may help explain why an infant appears in a later panel. Misidentifying the clothes, however, could lead to a plausible explanation for the wrong order.
+
+This raises a question for models trained to give only the final order. Does asking for an explanation at inference help them link observations across panels? RQ4 compares direct answers with free-form explanations, explicit descriptions of the evidence and comparisons of competing orders. Each comparison holds the model weights and generation limit fixed.
+
+\textbf{Selective reasoning.}
+When two plausible orders differ only in the placement of a single reaction, checking that relation may be enough to resolve the sequence. FrugalGPT~\cite{chen2023frugal} demonstrated that selective routing can reduce inference costs. RQ4 therefore asks whether reviewing disputed relations on uncertain puzzles can improve on direct prediction at a lower average cost than reviewing every puzzle.
 

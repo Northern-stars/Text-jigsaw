@@ -1,11 +1,16 @@
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {1.1}{\ignorespaces MangaZero puzzle MZE0001}}{8}{figure.1.1}%
+\contentsline {figure}{\numberline {1.1}{\ignorespaces MangaZero puzzle MZE0001}}{7}{figure.1.1}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Image inputs for MZE0001}}{16}{figure.3.1}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Joint and isolated changes to panel presentation}}{18}{figure.3.2}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Page layout diversity in Manga109}}{13}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Dataset construction pipeline}}{15}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Modality ablation on MZE0001}}{17}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Image inputs for MZE0001}}{19}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Pairwise and sequence supervision}}{20}{figure.3.5}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Joint and isolated changes to panel presentation}}{22}{figure.3.6}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Made to Order training and validation}}{23}{figure.4.1}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Made to Order training and validation}}{26}{figure.4.1}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Revised timetable}}{32}{figure.5.1}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

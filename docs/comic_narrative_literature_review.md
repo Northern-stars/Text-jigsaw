@@ -34,7 +34,7 @@
 
 ## 3. 用项目已有数据预查
 
-输入为 [MangaZero v2 来源记录](../Mangazero/output/chapter_context_4panel_distill_v2/local/provenance.jsonl)、[原作参考序列](../Mangazero/output/chapter_context_4panel_distill_v2/local/test_answers.jsonl) 和 [Astra 6.2 S 预测](../Mangazero/output/mangazero_6.2astra_s_answers/closed_model_answers.json)。100 题中 79 题与原作标签一致，源于同一作品的 5 章、17 张拼接图。属于已看过结果的探索集。
+输入为 [MangaZero v2 来源记录](../Mangazero/output/chapter_context_4panel_distill_v2/local/provenance.jsonl)、[原作参考序列](../Mangazero/output/chapter_context_4panel_distill_v2/local/test_answers.jsonl) 和 [6.2astra 预测](../Mangazero/output/mangazero_6.2astra_s_answers/closed_model_answers.json)。100 题中 79 题与原作标签一致，源于同一作品的 5 章、17 张拼接图。属于已看过结果的探索集。
 
 将题面编号映射到原始 panel ID，按 GT 先后顺序形成 6 对，每对记录模型是否给出相同方向。600 次比较对应 433 个不同的原始分镜对，147 对在至少两道题出现。逐对等权统计如下。
 
