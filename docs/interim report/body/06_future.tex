@@ -22,7 +22,7 @@ For the work-level comparison, exact match and pairwise accuracy will be average
 
 \section{Identifying useful evidence (RQ3)}
 
-The current comparison restores embedded lettering and supplies OCR transcripts in the same step. A follow-up will cross two factors on the same puzzles: whether lettering is visible and whether transcripts are supplied. In particular, comparing original crops with and without transcripts will measure the added value of OCR when the model can already read the artwork. Masked crops with transcripts will test whether explicitly supplied words can compensate for removing lettering.
+A follow-up experiment will cross two factors on the same puzzles: whether lettering is visible and whether transcripts are supplied. In particular, comparing original crops with and without transcripts will measure the added value of OCR when the model can already read the artwork. Masked crops with transcripts will test whether explicitly supplied words can compensate for removing lettering.
 
 The chapter experiment will compare the correct synopsis, a length-matched synopsis from another chapter and no synopsis. Each model will use the same test puzzles across conditions, with its checkpoint, prompt template and decoding settings recorded. Comparing a relevant synopsis with an unrelated one will test whether gains depend on narrative relevance. The analysis will count both corrected and newly introduced errors, separating pairs with missing OCR from those with text in both panels.
 

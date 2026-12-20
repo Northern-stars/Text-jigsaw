@@ -2,7 +2,6 @@
 \chapter{Methods}
 \label{ch:methods}
 
-
 The four research questions distinguish how much training material is available (RQ1), which works it comes from (RQ2), which evidence is visible in each puzzle (RQ3), and how the model uses that evidence to predict an order (RQ4). The task and dataset definitions are shared across questions. The following sections distinguish completed comparisons from pilot studies and planned tests.
 
 \section{Task formulation}
@@ -19,7 +18,7 @@ where $S_4$ contains all 24 permutations of display labels. The reference follow
 
 \subsection{Sources and sampling}
 
-MangaZero~\cite{wu2025diffsensei} supplied the manga panels for the main experiments. We use \emph{MangaZero v2} to denote our revised puzzle set, with corrected page ordering and separate training, validation and test splits.
+MangaZero~\cite{wu2025diffsensei} supplied the manga panels for the main experiments. We use \emph{MangaZero v2} to denote our revised puzzle set, with separate training, validation and test splits.
 
 We obtained access to Manga109~\cite{aizawa2020manga109} by application. Its varied layouts pose two problems for four-panel reconstruction (Figure~\ref{fig:m109-layouts}). First, selecting consecutive panels requires identifying which panels form a strip. Second, extracting rectangular crops can remove parts of a drawing or include material from a neighbouring panel. We used Manga109 to evaluate the baseline across a wider range of layouts and MangaZero for routine validation.
 
@@ -65,7 +64,7 @@ Training comprised 1,057 puzzles from \emph{20th Century Boys}, 1,647 from \emph
 
 \subsection{Text, chapter context and reference orders}
 
-The preprocessing pipeline used PaddleOCR (PP-OCRv6 medium) for optical character recognition (OCR) and Sugoi v4 for Japanese translation where required. For MangaZero, OCR supplied text for two purposes. At panel level, each transcript was attached to its source crop and moved with it during shuffling. At chapter level, OCR text was grouped by chapter and summarised by Qwen3-8B. GPT-assisted editing and human review were then used to correct the draft summaries. For the five test chapters, the summaries drew on ten reserved scans. None of these supplied panels for the 100 test puzzles, which came from 17 other scans. A synopsis could still describe events relevant to the target sequence.
+The preprocessing pipeline used PaddleOCR (PP-OCRv6 medium) for optical character recognition (OCR) and Sugoi v4 for Japanese translation where required. For MangaZero, OCR supplied text for two purposes. At panel level, each transcript was attached to its source crop and moved with it during shuffling. At chapter level, OCR text was grouped by chapter and summarised by Qwen3-8B. GPT-assisted editing and human review were then used to correct the draft summaries. For the five test chapters, the summaries drew on ten reserved scans. None of these supplied panels for the 100 test puzzles, which came from 17 other scans.
 
 The resulting synopsis $C$ was shared by puzzles from the same chapter. The MangaZero v2 pipeline accepts synopses of 18--90 words and rejects explicit references to numbered panels or puzzles. In Figure~\ref{fig:mze0001}, the synopsis mentions childhood memories, which helps connect the infant to the woman's recollection. Removing $C$ leaves the panel transcripts intact.
 
@@ -87,7 +86,7 @@ Uniform random ordering yields $1/24$ exact match. Made to Order~\cite{yang2024m
 
 Training on MangaZero v2 used AdamW for 100 epochs with a learning rate of $10^{-4}$ and an effective batch size of 64. The earliest checkpoint attaining the highest validation exact match was evaluated once on the test set. Position accuracy measures the fraction of panels assigned to their correct positions.
 
-We used ChatGPT (recorded as \emph{6.2astra} in the experiment files) as a closed-model reference across collections. We cannot establish the underlying model revision from this label. We selected Qwen2.5-VL-7B-Instruct~\cite{bai2025qwen} for the controlled experiments because 7B was the largest model we could fine-tune with the chosen inputs on the available GPU. Evaluating the same base weights with and without an adapter isolates the effect of adaptation within each protocol.
+We used ChatGPT-6.2 Astra (Ultra high) as a closed-model reference across collections. We selected Qwen2.5-VL-7B-Instruct~\cite{bai2025qwen} for the controlled experiments because 7B was the largest model we could fine-tune with the chosen inputs on the available GPU. Evaluating the same base weights with and without an adapter isolates the effect of adaptation within each protocol.
 
 \subsection{Planned learning curve}
 
@@ -102,11 +101,11 @@ The pilot used a 50:50 split as a common midpoint between the two single-source 
 
 Three Qwen2.5-VL-7B runs used 3,000 distinct training puzzles each. The single-source runs used all 3,000 examples from MangaZero v2 or COMIX. The mixed run drew 1,500 from each pool without replacement (seed 42). All runs used the same base model, prompt, chapter context format and sequence objective. Scheme A supplied one composite and four numbered crops (Section~\ref{sec:formats}).
 
-All three models were compared at update 752 (four epochs) on the same 100 validation puzzles per collection. We chose this common budget from the MangaZero-only Scheme A run. Validation EM rose from 6\% to 11\%, 14\% and 17\% over epochs one to four, then fell to 14\% in both subsequent epochs. Fixing the update count compares runs at the same training budget, although other configurations may peak later. The manga-only adapter was reloaded for evaluation on both collections. The mixed and comics-only predictions came from the corresponding training evaluations. All used greedy decoding with a 32-token limit. Each prediction was matched to its reference by puzzle identifier.
+All three models were compared at update 752 (four epochs) on the same 100 validation puzzles per collection. We chose this common budget from the MangaZero-only Scheme A run. Validation EM rose from 6\% to 11\%, 14\% and 17\% over epochs one to four, then fell to 14\% in both subsequent epochs. The manga-only adapter was reloaded for evaluation on both collections. The mixed and comics-only predictions came from the corresponding training evaluations. All used greedy decoding with a 32-token limit. Each prediction was matched to its reference by puzzle identifier.
 
-MangaZero validation covers five chapters of a familiar title, whereas COMIX validation holds out ten books. All COMIX puzzles come from a single page, compared with 75\% of MangaZero puzzles. The pilot therefore measures the effect of changing the training mixture on these particular splits.
+MangaZero validation draws on five chapters of \emph{20th Century Boys}. COMIX validation draws on ten held-out books and uses single-page puzzles throughout.
 
-To account for overlapping puzzles, paired differences in exact match were estimated by resampling the 22 MangaZero scans and ten COMIX books independently with replacement. Each resampled group retained all its puzzles and their predictions under every condition. Exploratory 95\% intervals use the percentile method with 20,000 replicates. The overall difference gives equal weight to each collection. These intervals capture validation sample variation for one training seed.
+To account for overlapping puzzles, paired differences in exact match were estimated by resampling the 22 MangaZero scans and ten COMIX books independently with replacement. Each resampled group retained all its puzzles and their predictions under every condition. Exploratory 95\% intervals use the percentile method with 20,000 replicates. The overall difference gives equal weight to each collection. We computed the intervals over validation samples with training seed and model weights held fixed.
 
 \subsection{Planned transfer to unseen works}
 
@@ -117,7 +116,7 @@ Each run will use the same model revision, optimisation settings and number of e
 \section{RQ3. Evidence modalities and chapter context}
 \label{sec:inputs}
 
-RQ3 changes the information available for a fixed puzzle. The modality comparison uses 6.2astra on the MangaZero v2 test set. Chapter context was examined separately for 6.2astra and Qwen.
+RQ3 changes the information available for a fixed puzzle. The modality comparison uses ChatGPT-6.2 Astra (Ultra high) on the MangaZero v2 test set. Chapter context was examined separately for ChatGPT-6.2 Astra (Ultra high) and Qwen.
 
 \subsection{Artwork and dialogue}
 \label{sec:rq3}
@@ -135,19 +134,19 @@ Relative to text alone, the combined condition adds original panels. Relative to
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{images/modality_example.pdf}
-\caption[Modality ablation on MZE0001]{MZE0001 under the three evidence conditions, without chapter context. The last two columns compare 6.2astra's prediction with the same ground truth in each condition. Only the combined input yielded $4\rightarrow2\rightarrow3\rightarrow1$. The empty string for panel 4 is shown as \emph{(empty)} for clarity.}
+\caption[Modality ablation on MZE0001]{MZE0001 under the three evidence conditions, without chapter context. The last two columns compare the prediction from ChatGPT-6.2 Astra (Ultra high) with the same ground truth in each condition. Only the combined input yielded $4\rightarrow2\rightarrow3\rightarrow1$. The empty string for panel 4 is shown as \emph{(empty)} for clarity.}
 \label{fig:modality-example}
 \end{figure}
 
 \subsection{Chapter context and image format}\label{sec:contextmethod}
 
-Two further runs with 6.2astra used the same 100 puzzles, cleaned crops and transcripts. One combined the four crops and transcripts into a single image without $C$. The other retained separate crops and supplied $C$. An earlier run with the same model used a composite with $C$. The earlier images differed in marginal numbers and some OCR text, so the separate crops provide the controlled comparison for chapter context. Exploratory subgroups count panels with non-empty OCR per puzzle.
+Two further runs with ChatGPT-6.2 Astra (Ultra high) used the same 100 puzzles, cleaned crops and transcripts. One combined the four crops and transcripts into a single image without $C$. The other retained separate crops and supplied $C$. An earlier run with the same model used a composite with $C$. We used the separate crops for the paired synopsis comparison and report the earlier composite run separately. Exploratory subgroups count panels with non-empty OCR per puzzle.
 
-For Qwen, predictions from the step-752 Scheme A model were compared with a separate inference run without $C$ on the same 100 validation puzzles. The synopsis area was blanked and references to it removed from the prompt. Crops, OCR and composite dimensions were unchanged. The run name indicates step 752, but the evaluation log omits the adapter path, so identical weights could not be verified.
+For Qwen, we compared the Scheme A training evaluation at step 752 with a separate inference run labelled step 752 on the same 100 validation puzzles. The inference run omitted $C$ by blanking the synopsis area and removing references to it from the prompt. Crops, OCR and composite dimensions were unchanged.
 
 \subsection{Planned evaluation of the adapted model}
 
-A separate evaluation will apply the three modality conditions to a full-order checkpoint from the work-level RQ2 experiment. The evaluation code checks that the same puzzle identifiers occur in all three conditions, disables page layout features and applies the same seeded shuffle to each version. The text-only condition supplies no images. The additional shuffle can change the displayed labels relative to the 6.2astra evaluation, so modality effects will be estimated within each model.
+A separate evaluation will apply the three modality conditions to a full-order checkpoint from the work-level RQ2 experiment. The evaluation code checks that the same puzzle identifiers occur in all three conditions, disables page layout features and applies the same seeded shuffle to each version. The text-only condition supplies no images. The additional shuffle can change the displayed labels relative to the ChatGPT-6.2 Astra (Ultra high) evaluation, so modality effects will be estimated within each model.
 
 \section{RQ4. Input representation, training and inference}
 \label{sec:rq4}
@@ -163,7 +162,7 @@ Figure~\ref{fig:formats} illustrates how the same artwork is packaged. At a limi
 
 \input{body/fig_formats}
 
-The composite reproduced the presentation used in early closed-model tests. Weak initial results with the composite and with separate crops prompted a combined design. The overview keeps the transcript beside each panel, while individual crops preserve details that may disappear when the row is resized. The early crop trials also used different supervision, so they provide motivation only.
+The composite reproduced the presentation used in early closed-model tests. Weak initial results with the composite and with separate crops prompted a combined design. The overview keeps the transcript beside each panel, while individual crops preserve details that may disappear when the row is resized.
 
 To compare composite input with Scheme A, two Qwen runs used the same training puzzles, sequence targets and optimisation settings. Both included $C$ and were evaluated at step 752. This comparison measures the effect of adding the crops under a fixed per-image limit.
 

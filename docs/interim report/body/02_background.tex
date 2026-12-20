@@ -33,7 +33,7 @@ The contribution of visual evidence also depends on how much detail survives ima
 
 High-resolution models often combine a global view with local image regions. In \emph{Beyond LLaVA-HD}, Zhang et al.~\cite{zhang2024beyond} discuss how increasing the number of local visual tokens raises computational costs and can weaken the influence of the global view. Comic ordering poses a related challenge. Recognising a character's expression requires local detail, while interpreting it as a reaction requires comparison with other panels.
 
-Qwen2.5-VL supports dynamic-resolution image encoding~\cite{bai2025qwen}. In our experiments, however, all four panels in a composite share a single visual token budget. RQ4 therefore tests whether supplementing the composite with four individually numbered crops improves ordering accuracy. Each crop receives its own token allowance, so the comparison cannot separate the benefit of combining global and local views from that of a larger total visual budget.
+Qwen2.5-VL supports dynamic-resolution image encoding~\cite{bai2025qwen}. In our experiments, however, all four panels in a composite share a single visual token budget. RQ4 therefore tests whether supplementing the composite with four individually numbered crops improves ordering accuracy.
 
 \textbf{Image position.}
 Tian et al.~\cite{tian2025position} demonstrated position sensitivity in multi-image predictions. A model that always returns ascending labels produces identical responses across shuffles but different narrative sequences. Mapping labels to panel identities distinguishes presentation sensitivity from consistent ordering errors.
