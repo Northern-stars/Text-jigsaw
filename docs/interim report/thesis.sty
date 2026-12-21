@@ -13,45 +13,52 @@
 \def\studentid#1{\gdef\@studentid{#1}}
 \def\supervisor#1{\gdef\@supervisor{#1}}
 
-% title page
-\def\maketitle{
-  \begin{titlepage}{
-    \centering{
-    \includegraphics[width=0.5\columnwidth]{images/nottingham-logo.png}} \par
-    
-    \vskip 1in \par 
-    \LARGE {\bf \@title}
-    
-    \vskip 0.5in \par
-    \normalsize {Submitted \@submitdate, in partial fulfillment of \\ the conditions for the award of the degree \bf{\@degree}.}
+\def\studentemail#1{\gdef\@studentemail{#1}}
+\def\modulecode#1{\gdef\@modulecode{#1}}
+\def\submissiontype#1{\gdef\@submissiontype{#1}}
+\def\reportwordcount#1{\gdef\@reportwordcount{#1}}
 
-  }
-  \vskip 0.3in \par
-  \large {\bf \@author} \par
-  \large {\bf \@studentid}
-  
-  \vskip 0.3in \par
-  \large {\bf Supervised by \@supervisor}
-  \vskip 0.3in \par
-  \vspace*{\fill}
-  \normalsize { School of Computer Science University of Nottingham Ningbo China}
-  \end{titlepage}
-}
-
-\def\titlepage{
-  \newpage
+% Title page
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+  \thispagestyle{empty}
   \centering
-  \linespread{1}
-  \normalsize
-  \vbox to \vsize\bgroup\vbox to 9in\bgroup
-}
-\def\endtitlepage{
-  \par
-  \kern 0pt
-  \egroup
-  \vss
-  \egroup
-  \clearpage
+  \includegraphics[width=.45\linewidth]{images/nottingham-logo.png}\par
+  \vspace{.6cm}
+  {\large School of Computer Science\par}
+  University of Nottingham Ningbo China\par
+  \vfill
+  {\large\bfseries \@modulecode\quad\textbar\quad\@submissiontype\par}
+  \vspace{.65cm}
+  {\LARGE\bfseries \@title\par}
+  \vfill
+  \begin{minipage}{.95\linewidth}
+    \hrule
+    \vspace{.35cm}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{@{}>{\bfseries}p{.24\linewidth}@{\hspace{.02\linewidth}}p{.74\linewidth}@{}}
+      Name & \@author \\
+      Student ID & \@studentid \\
+      Email & \@studentemail \\
+      Programme & \raggedright\arraybackslash\@degree \\
+      Supervisor & \@supervisor \\
+      Word count & \@reportwordcount \\
+      Date & \@submitdate
+    \end{tabular}
+    \vspace{.35cm}
+    \hrule
+  \end{minipage}\par
+  \vfill
+  \begin{minipage}{.95\linewidth}
+    \raggedright
+    {\large\bfseries Declaration of originality\par}
+    \vspace{.3cm}
+    I declare that this interim report is my own work and that I have acknowledged all sources and assistance used in its preparation.\par
+    \vspace{1.1cm}
+    \textbf{Signature}\enspace\hrulefill\hspace{.7cm}\textbf{Date}\enspace\rule{3.3cm}{.4pt}
+  \end{minipage}\par
+  \vspace*{.4cm}
+  \end{titlepage}
 }
 
 \def\abstract{

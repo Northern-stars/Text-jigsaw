@@ -40,6 +40,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--condition", choices=CONDITIONS, required=True)
     parser.add_argument("--model-name", default="Qwen/Qwen2.5-VL-3B-Instruct")
+    parser.add_argument("--model-family", choices=("qwen2.5-vl", "llava-interleave"), default="qwen2.5-vl")
     parser.add_argument("--model-revision", default=None, help="Pin a model/processor commit hash for reproducibility.")
     parser.add_argument("--panel-count", type=int, default=4)
     parser.add_argument("--train-puzzles", type=int, default=None, help="Common budget per condition; defaults to the smallest style pool.")
@@ -147,7 +148,11 @@ def select_balanced_indices(dataset: MangaZeroPanelOrderingDataset, condition: s
 
 
 def _build_solver(args: argparse.Namespace) -> FullOrderQwen:
-    return FullOrderQwen(
+    solver_class = FullOrderQwen
+    if getattr(args, "model_family", None) == "llava-interleave":
+        from experiment.full_order import FullOrderLlava
+        solver_class = FullOrderLlava
+    return solver_class(
         model_name=args.model_name,
         revision=args.model_revision,
         panel_count=args.panel_count,

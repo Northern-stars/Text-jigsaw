@@ -118,3 +118,36 @@ class FullOrderQwen(FullOrderMixin, QwenVLOrderingSolver):
         if state_dict.get("task") != TASK:
             raise ValueError("Use a full-order RQ2 checkpoint trained with the current runner")
         super().load_trainable_state_dict(state_dict)
+
+
+class FullOrderLlava(FullOrderQwen):
+    """LLaVA Interleave uses fixed-size images and its own chat template."""
+
+    def __init__(self, **kwargs):
+        from transformers import LlavaForConditionalGeneration
+
+        kwargs.update(min_pixels=None, max_pixels=None, model_class=LlavaForConditionalGeneration)
+        super().__init__(**kwargs)
+        config = self.backbone.config
+        self.processor.patch_size = config.vision_config.patch_size
+        self.processor.vision_feature_select_strategy = config.vision_feature_select_strategy
+        self.processor.num_additional_image_tokens = int(config.vision_config.model_type == "clip_vision_model")
+        self.vlm_infer = self._generate_order
+
+    def _encode_messages(self, messages):
+        content = messages[0]["content"]
+        images = [part["image"] for part in content if part["type"] == "image"]
+        prompt = self.processor.apply_chat_template(
+            messages[:1], tokenize=False, add_generation_prompt=True
+        )
+        if len(messages) > 1:
+            prompt += messages[1]["content"] + self.processor.tokenizer.eos_token
+        inputs = self.processor(text=prompt, images=images, return_tensors="pt")
+        inputs.pop("token_type_ids", None)
+        return inputs
+
+    @torch.no_grad()
+    def _generate_order(self, messages):
+        inputs = self._encode_messages(messages).to(next(self.backbone.parameters()).device)
+        output = self.backbone.generate(**inputs, do_sample=False, max_new_tokens=self.max_new_tokens)
+        return self.processor.tokenizer.decode(output[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True)

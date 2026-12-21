@@ -95,6 +95,7 @@ class QwenVLOrderingSolver(VLMOrderingSolver):
         mirage_prompt_generator: Any = None,
         guess_prompt_generator: Any = None,
         answer_generator: Any = None,
+        model_class: Any = None,
     ) -> None:
         self.model_name = model_name
         self.model_revision = revision
@@ -141,7 +142,7 @@ class QwenVLOrderingSolver(VLMOrderingSolver):
         if device_map:
             model_kwargs["device_map"] = device_map
 
-        self.backbone = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+        self.backbone = (model_class or Qwen2_5_VLForConditionalGeneration).from_pretrained(
             model_name,
             **model_kwargs,
         )
