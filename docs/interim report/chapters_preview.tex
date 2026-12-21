@@ -6,9 +6,17 @@
 \pagenumbering{roman}
 \input{preface/abstract}
 \pagenumbering{arabic}
+\begingroup
+\setlength{\emergencystretch}{3em}
+\appto\normalsize{\fontsize{12pt}{16.5pt}\selectfont}
+\normalsize
+\setlength{\parskip}{1em}
+
 \input{body/00_body}
 \input{body/05_reflection}
 \input{body/06_future}
+\clearpage
+\endgroup
 \bibliographystyle{unsrt}
 \bibliography{bibliography/bibliography}
 \input{appendices/transitions}
