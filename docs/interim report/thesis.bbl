@@ -28,14 +28,22 @@ Bingxuan Hou, Jiayi Lin, Chenyang Zhang, Dapeng Yin, Shuyue Zhu, Qingqing Hong,
 \newblock In {\em EACL}, 2026.
 \newblock ACL Anthology 2026.eacl-long.205.
 
-\bibitem{wang2025strip}
-Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
-  Yixin Yang, Yifan Pu, Weiyao Luo, Yiru Wang, Xiangdi Meng, Wenjie Li, and
-  Zhifang Sui.
-\newblock Beyond single frames: Can {LMMs} comprehend implicit narratives in
-  comic strip?
-\newblock In {\em Findings of EMNLP}, 2025.
-\newblock ACL Anthology 2025.findings-emnlp.342.
+\bibitem{cohn2013structure}
+Neil Cohn.
+\newblock Visual narrative structure.
+\newblock {\em Cognitive Science}, 37(3):413--452, 2013.
+
+\bibitem{cohn2014language}
+Neil Cohn.
+\newblock {\em The Visual Language of Comics: Introduction to the Structure and
+  Cognition of Sequential Images}.
+\newblock Bloomsbury Academic, 2014.
+
+\bibitem{cohn2015action}
+Neil Cohn and Eva Wittenberg.
+\newblock Action starring narratives and events: Structure and inference in
+  visual narrative comprehension.
+\newblock {\em Journal of Cognitive Psychology}, 27(7):812--828, 2015.
 
 \bibitem{misra2016shuffle}
 Ishan Misra, C.~Lawrence Zitnick, and Martial Hebert.
@@ -48,6 +56,35 @@ Charig Yang, Weidi Xie, and Andrew Zisserman.
 \newblock Made to order: Discovering monotonic temporal changes via
   self-supervised video ordering.
 \newblock In {\em ECCV}, 2024.
+
+\bibitem{xue2025arrow}
+Zihui Xue, Romy Luo, and Kristen Grauman.
+\newblock Seeing the arrow of time in large multimodal models.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~38, pages 100976--101006, 2025.
+
+\bibitem{shangguan2025tomato}
+Ziyao Shangguan, Chuhan Li, Yuxuan Ding, Yanan Zheng, Yilun Zhao, Tesca
+  Fitzgerald, and Arman Cohan.
+\newblock {TOMATO}: Assessing visual temporal reasoning capabilities in
+  multimodal foundation models.
+\newblock In {\em International Conference on Learning Representations}, 2025.
+
+\bibitem{ahn2026what}
+Daechul Ahn, Yura Choi, Hyeonbeom Choi, Seongwon Cho, San Kim, and Jonghyun
+  Choi.
+\newblock What happens when: Learning temporal orders of events in videos.
+\newblock In {\em Proceedings of the IEEE/CVF Winter Conference on Applications
+  of Computer Vision (WACV)}, pages 2786--2796, 2026.
+
+\bibitem{wang2025strip}
+Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
+  Yixin Yang, Yifan Pu, Weiyao Luo, Yiru Wang, Xiangdi Meng, Wenjie Li, and
+  Zhifang Sui.
+\newblock Beyond single frames: Can {LMMs} comprehend implicit narratives in
+  comic strip?
+\newblock In {\em Findings of EMNLP}, 2025.
+\newblock ACL Anthology 2025.findings-emnlp.342.
 
 \bibitem{xu2024visionflan}
 Zhiyang Xu, Chao Feng, Rulin Shao, Trevor Ashby, Ying Shen, Di~Jin, Yu~Cheng,
@@ -86,6 +123,26 @@ Mohammad Asadi, Jack~W. O'Sullivan, Fang Cao, Tahoura Nedaee, Kamyar
 \newblock {MIRAGE}: The illusion of visual understanding.
 \newblock arXiv:2603.21687, 2026.
 
+\bibitem{wei2022cot}
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
+  Ed~Chi, Quoc~V. Le, and Denny Zhou.
+\newblock Chain-of-thought prompting elicits reasoning in large language
+  models.
+\newblock In {\em NeurIPS}, 2022.
+
+\bibitem{zhang2024multimodalcot}
+Zhuosheng Zhang, Aston Zhang, Mu~Li, Hai Zhao, George Karypis, and Alex Smola.
+\newblock Multimodal chain-of-thought reasoning in language models.
+\newblock {\em Transactions on Machine Learning Research}, 2024.
+
+\bibitem{jin2026look}
+Zhuoran Jin, Kejian Zhu, Hongbang Yuan, Yupu Hao, Pengfei Cao, Yubo Chen, Kang
+  Liu, and Jun Zhao.
+\newblock Look light, think heavy: What multimodal chain-of-thought reasoning
+  can and cannot do.
+\newblock In {\em ACL}, 2026.
+\newblock ACL Anthology 2026.acl-long.387.
+
 \bibitem{xu2024llavauhd}
 Ruyi Xu, Yuan Yao, Zonghao Guo, Junbo Cui, Zanlin Ni, Chunjiang Ge, Tat-Seng
   Chua, Zhiyuan Liu, Maosong Sun, and Gao Huang.
@@ -114,26 +171,6 @@ Xinyu Tian, Shu Zou, Zhaoyuan Yang, and Jing Zhang.
 \newblock Identifying and mitigating position bias of multi-image
   vision-language models.
 \newblock In {\em CVPR}, 2025.
-
-\bibitem{wei2022cot}
-Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
-  Ed~Chi, Quoc~V. Le, and Denny Zhou.
-\newblock Chain-of-thought prompting elicits reasoning in large language
-  models.
-\newblock In {\em NeurIPS}, 2022.
-
-\bibitem{zhang2024multimodalcot}
-Zhuosheng Zhang, Aston Zhang, Mu~Li, Hai Zhao, George Karypis, and Alex Smola.
-\newblock Multimodal chain-of-thought reasoning in language models.
-\newblock {\em Transactions on Machine Learning Research}, 2024.
-
-\bibitem{jin2026look}
-Zhuoran Jin, Kejian Zhu, Hongbang Yuan, Yupu Hao, Pengfei Cao, Yubo Chen, Kang
-  Liu, and Jun Zhao.
-\newblock Look light, think heavy: What multimodal chain-of-thought reasoning
-  can and cannot do.
-\newblock In {\em ACL}, 2026.
-\newblock ACL Anthology 2026.acl-long.387.
 
 \bibitem{chen2023frugal}
 Lingjiao Chen, Matei Zaharia, and James Zou.

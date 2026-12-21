@@ -150,13 +150,31 @@ The Qwen comparison used the same reloaded step-752 adapter and the composite-pl
 
 The planned modality comparison will use a single Qwen checkpoint from the work-level RQ2 experiment. Each puzzle will retain the same panel labels, shuffle and reference order across the three conditions. All conditions will exclude page layout information, and the text-only condition will omit the images entirely. The analysis will compare modalities within each model, allowing for different shuffles across models.
 
-\section{RQ4. Input representation, training and inference}
+\section{RQ4. Inference strategies and ordering errors}
 \label{sec:rq4}
 
-RQ4 examines how the same evidence is presented, how the prediction target is learned and how an answer is elicited at inference. The first two comparisons establish the model used for prompting. Prompt effects are then measured separately at fixed base and adapted weights.
+RQ4 asks whether prompting a model to explain how panels relate to one another improves ordering accuracy or changes the errors it makes.
+
+\subsection{Prompting strategies}
+
+All four prompts were evaluated on the same 100 MangaZero v2 validation puzzles. The comparison was conducted separately for the base Qwen model and for Qwen with the MangaZero adapter trained for 752 updates to predict complete sequences. Within each comparison, the model weights, panel arrangement and input evidence remained fixed. Each puzzle included a composite showing the chapter synopsis, four numbered panels and their transcripts, followed by individual crops with matching labels. All prompts used greedy decoding with a limit of 512 new tokens.
+
+\begin{itemize}[itemsep=2pt,topsep=3pt]
+\item \textbf{Direct} asked for the panel order alone.
+\item \textbf{Chain-of-thought (CoT)} asked for a brief explanation before the final order.
+\item \textbf{Evidence} asked the model to describe each panel, link observations across panels and identify pairs whose order was uncertain.
+\item \textbf{Contrastive} added a requirement to propose two sequences and compare a pair of panels whose order differed between them.
+\end{itemize}
+
+The evaluation compared complete sequences, pairwise decisions and adjacent transitions across prompts. Additional measures included response validity and generation time per response.
+
+\noindent\textbf{Motivation for additional experiments.}
+During preparation for the prompting comparison, fine-tuning with the original input format failed to improve panel-ordering accuracy on the validation set. This prompted two investigations into possible causes. The first examined whether resizing the panels obscured visual details needed to connect events. The second tested whether learning the relative order of panel pairs was easier than predicting a complete sequence. A further concern was that a model could recover the published order on a particular layout by following presentation cues. Two additional experiments therefore tested whether predictions remained consistent across shuffles and which cues influenced them.
 
 \subsection{Input representation}
 \label{sec:formats}
+
+The prompt comparisons above used a fixed image format. A separate experiment examined whether providing individual crops alongside the composite helped the model recover the published order.
 
 The \emph{composite} image contains four numbered panels in a row, OCR text below each panel and optional $C$ above. The \emph{separate} format supplies four labelled crops in display order with available transcripts and synopsis in the prompt. The \emph{composite-plus-crops} format presents the composite followed by four identically labelled crops. Visual token limits apply per image.
 
@@ -168,7 +186,10 @@ The composite reproduced the presentation used in early closed-model tests. Weak
 
 Two Qwen runs used the same training puzzles, chapter context $C$, sequence targets and effective batch size of 16. One model received the composite alone, while the other also received the four numbered crops. Both runs retained checkpoints after six epochs, allowing a comparison at step 1128. At a fixed token limit per image, adding the crops increased the total visual budget as well as changing how the panels were presented.
 
-\subsection{Training methods}
+\subsection{Training supervision}
+
+The adapted model used in the prompting experiment learned to generate a complete order in a single response. Two further experiments examined whether the model could recover that order by judging pairs of panels individually. These experiments changed the training target and model weights, so their results are reported separately from the effects of prompting.
+
 Figure~\ref{fig:supervision} compares six pairwise queries with one sequence query for MZE0001.
 
 \begin{figure}[htbp]
@@ -199,18 +220,19 @@ To reduce memory requirements, training used low-rank adaptation (LoRA)~\cite{hu
 \subsubsection{Binary pairwise supervision}
 A binary variant used the composite-plus-crops format to predict precedence alone. The adapter was initialised from the step-752 sequence checkpoint and evaluated on all six pairs per validation puzzle before global decoding.
 
-\subsection{Inference strategies}
-\subsubsection{Prompting strategies}
+\subsection{Repeated shuffles}
 
-Four prompts were evaluated on 100 validation puzzles. \emph{Direct} requested only the order. \emph{Chain-of-thought} (CoT) requested a brief explanation first. \emph{Evidence} requested panel observations, links and uncertain directions. \emph{Contrastive} additionally required two sequences and comparison of a disputed pair. Both the base model and the model with the step-752 adapter used the composite-plus-crops format.
+Prior work has shown that image position can influence multi-image predictions~\cite{tian2025position}. The repeated-shuffle experiment tested whether the base and fine-tuned models reconstructed the same sequence across different layouts of each puzzle. Comparing Direct with CoT also tested whether asking for an explanation affected this consistency.
 
-\subsubsection{Repeated shuffles}
+The sample comprised 30 validation puzzles drawn from 19 scans across five chapters (seed 42). These chapters also contributed to checkpoint selection. Four cyclic shifts and their reversals placed each panel in every position twice. The eight layouts, two model states and two prompts yielded 960 predictions using the composite-plus-crops format with chapter context.
 
-Presentation sensitivity~\cite{tian2025position} was assessed on 30 validation puzzles sampled from 19 scans across five chapters (seed 42). These chapters also contributed to checkpoint selection. Four cyclic shifts and their reversals placed each panel in every position twice. Eight layouts, two model states and two prompts (Direct and CoT) yielded 960 predictions using the composite-plus-crops format with $C$. Display labels were mapped back to panel identities before comparison.
+Each predicted label was mapped back to the corresponding panel before the sequences were compared. This mapping distinguished consistent ordering errors from predictions that varied across shuffles.
 
-\subsubsection{Isolating presentation cues}
+\subsection{Isolating presentation cues}
 
-A supplementary diagnostic isolated the three cues that varied together across shuffles. The original Direct responses on all 100 validation puzzles served as controls. For each puzzle, five distinct non-identity permutations (seed 42) were applied separately to panel numbering, composite columns and crop order. Each cue thus reversed the same 1,524 panel pairs across trials. A fourth condition assigned distinct permutations to all three cues. Transcripts and crop labels remained aligned with the artwork.
+The repeated-shuffle experiment varied three cues together. Moving a panel changed its number, its column in the composite and its position in the list of crops. A follow-up experiment varied the cues independently to identify which ones influenced predictions (Figure~\ref{fig:shuffles}).
+
+For each model, the original Direct responses on all 100 validation puzzles served as controls. For each puzzle, five distinct non-identity permutations (seed 42) were applied separately to panel numbering, composite columns and crop order. Each cue thus reversed the same 1,524 panel pairs across trials. A fourth condition assigned distinct permutations to all three cues. Transcripts and crop labels remained aligned with the artwork.
 
 \input{body/fig_shuffles}
 
@@ -231,6 +253,8 @@ In Figure~\ref{fig:shuffles}, $(4,2,3,1)$ before the left shift and $(3,1,2,4)$ 
 Mean PC includes only puzzles with at least two valid predictions. Copy rate measures how often a valid response reproduces the displayed labels $(1,2,3,4)$ before mapping them back to panel identities.
 
 For valid response pairs, \emph{change} measures how often the panel sequence differs from the control. Among pairs reversed by one cue, \emph{follow} is the fraction ordered according to that cue in both layouts.
+
+Ordering scores indicate how many relationships a model preserves, but they do not identify the kinds of transitions involved in its errors. Appendix~\ref{app:transitions} describes exploratory annotations of consecutive panels for a planned analysis of these errors. The annotations played no part in training, checkpoint selection or the scores reported in Chapter~\ref{ch:results}.
 
 \subsection{Inference settings and computational cost}
 \label{sec:inference-settings}

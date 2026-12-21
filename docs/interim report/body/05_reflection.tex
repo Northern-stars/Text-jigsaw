@@ -4,29 +4,49 @@
 
 \section{Progress against the original plan}
 
-The original proposal scheduled training scale and style diversity experiments immediately after baseline evaluation. Near-chance performance in early runs complicated the interpretation of any subsequent learning curve. A plateau could reflect either limited gains from additional data or insufficient access to visual detail. The gap between training loss and validation performance in Made to Order further motivated examining how models combine visual and textual evidence. Input representation and prompting therefore took priority over RQ1 and RQ2.
+In the original proposal, I planned to investigate training data scale and style diversity immediately after establishing baseline performance. I expected fine-tuning on comic panel ordering to produce a measurable improvement in reconstruction accuracy. With that baseline in place, I could then examine how much the model benefited from additional training examples and whether those gains transferred across comic styles.
 
-The revised plan established a sequence baseline and a measure of presentation sensitivity. Completed work includes puzzles from three collections, matched modality and context evaluations for RQ3 and a comparison of four RQ4 prompts. The three-way RQ2 pilot is complete (Section~\ref{sec:rq2results}). The RQ1 learning curve and the RQ2 comparison on unseen titles in both collections remain open.
+The first training runs challenged this assumption. With the original composite input, fine-tuning Qwen failed to improve validation performance. Its pairwise accuracy remained close to chance. In a separate experiment, the training loss of Made to Order continued to fall long after validation accuracy had peaked. These results raised a question I had given too little attention to during planning. How could I tell whether the model was learning relationships between panels that it could apply to new sequences?
 
-\begin{table}[htbp]
-\centering\small
+This uncertainty made the planned learning curve difficult to interpret. If validation accuracy plateaued as the training set grew, I would have struggled to tell whether additional examples offered diminishing returns, whether resizing the panels obscured important visual details or whether the model struggled with the prediction target. Similarly, before comparing training mixtures, I needed evidence that the model could learn from each collection on its own.
+
+I therefore gave priority to testing alternative input formats and training objectives alongside the experiments on visual and textual evidence. Once the sequence model showed improved validation performance with individual crops alongside the composite, I used it to compare prompting strategies. I also introduced repeated shuffles to check whether the model could recover the same narrative sequence when the display order changed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/autumn_milestones.pdf}
 \caption[Autumn milestones]{Autumn 2026 milestones. Early dates are approximate. December checkpoint dates refer to the saved training runs.}
-\begin{tabular}{@{}p{0.24\linewidth}p{0.69\linewidth}@{}}
-\hline
-Period & Work completed and decisions taken \\ \hline
-Mid-Oct. to early Nov. & Shifted from spatial jigsaws to comic ordering and defined the task. \\
-Early to mid-Nov. & Prepared the three collections and checked sampled orders against the source pages. \\
-28 Nov. & Ran the initial closed-model baseline. \\
-11--13 Dec. & Investigated weak pairwise results. The sequence run with the composite-plus-crops format reached step 752 on 13 Dec. \\
-18--19 Dec. & Saved the mixed and COMIX-only checkpoints at the same update count, completing the training runs for the pilot. \\ \hline
-\end{tabular}
-\end{table}
+\label{fig:autumn-milestones}
+\end{figure}
+
+By the end of the autumn semester, I had prepared puzzles from three comic collections and completed the baseline evaluations. I had also compared the contributions of artwork, dialogue and chapter context for RQ3 and evaluated four prompting strategies for RQ4. The RQ2 pilot compared three training mixtures under a matched training budget (Section~\ref{sec:rq2results}). The RQ1 learning curve and the RQ2 evaluation on unseen works in both collections remain outstanding.
+
+Looking back, I underestimated the time needed to test the assumptions behind the training and evaluation procedures. Revising the schedule delayed some of the planned comparisons, but it also gave me a clearer basis for interpreting them. In future, I would schedule a small pilot before committing GPU time to a full series of training runs. I would first check whether fine-tuning improves performance on held-out puzzles and whether those gains persist when the same panels are presented in a different order.
 
 \section{Supervision and resource allocation}
 
-At twice-weekly supervision meetings, I presented recent results and used unexpected predictions to identify possible sources of error. One question was whether the MangaZero inputs revealed information about the reference order. I examined how the inputs and references were constructed. In checking the source scans, I also identified a separate error in the order of pages used to construct some reference sequences.
+Revising the experimental plan required decisions about which results I could rely on and where to spend the available training time. Discussions with my supervisor and a doctoral researcher helped me examine the first question. Timings from the initial training runs guided the second.
 
-I planned the training runs around access to a single university GPU. The manga-only model took about seven hours to reach update 752, and each additional epoch took about 105 minutes. Neither of the next two epochs improved validation EM, so I used four epochs as the common budget for the pilot. I also postponed large-scale expansion of the dataset until the pilot could help me decide which chapter summaries were worth preparing and checking.
+\subsection{Supervision and research decisions}
+\label{sec:supervision-decisions}
+
+At twice-weekly supervision meetings, I presented recent results and discussed unexpected predictions and possible sources of error. One discussion prompted me to revisit how I had divided the MangaZero puzzles between training, validation and testing.
+
+In the initial Qwen experiments, I had treated each four-panel puzzle as an independent sample. Puzzles from the same work could appear in different splits, even when they covered overlapping parts of the same scene. For example, the third and fourth panels of a training puzzle could appear as the first and second panels of a test puzzle. Although the two puzzles had different identifiers, the model had already encountered half of the test sequence during fine-tuning.
+
+This leakage inflated the validation and test scores. To prevent training and evaluation puzzles from sharing panels, I reserved separate chapters of \emph{20th Century Boys} for validation and testing in MangaZero v2. The revised split measures how well the model handles new chapters of a familiar work. Evaluating generalisation to entirely unseen works requires the separate work-level split planned for RQ2.
+
+While checking the source scans, I also found that the pages in some scans had been read in the wrong order. This affected the reference sequences of puzzles spanning two pages. The two problems required separate checks in MangaZero v2. One concerned which panels the model had already seen, and the other concerned whether the reference order itself was correct.
+
+I had assumed that keeping individual puzzles separate would make the evaluation independent of training. I now start by asking what two samples can share and what the evaluation is intended to measure. For this project, that distinction determines whether to hold out chapters or entire works.
+
+\subsection{Resource management and scheduling}
+
+Access to a single university GPU limited how many training configurations I could explore. I used the first MangaZero sequence run to estimate the time required for the training mixture pilot. The model reached step 752 after four epochs, taking approximately seven hours. Each additional epoch took about 105 minutes, and neither of the next two epochs improved validation exact match accuracy. I therefore used 752 updates as the common budget for all three runs in the pilot.
+
+Expanding the dataset also required time to prepare and check chapter summaries. I postponed large-scale expansion until the pilot could help me decide which additional material would be most useful for the remaining comparisons.
+
+The revised schedule in Figure~\ref{fig:revised-timetable} gives priority to the outstanding experiments on training scale and style diversity, followed by the expansion of the collection of puzzles with verified chapter summaries. I reserved March for writing and revision and made the exploratory inference trials conditional on spare GPU time.
 
 \begin{figure}[htbp]
 \centering
@@ -35,33 +55,62 @@ I planned the training runs around access to a single university GPU. The manga-
 \label{fig:revised-timetable}
 \end{figure}
 
+The initial runs gave me a practical basis for estimating the cost of each additional comparison. I also learned to budget separately for the time needed to check the data, since access to more GPU hours would still leave the chapter summaries to be reviewed.
+
 \section{Lessons from the experiments}
 
-\subsection{Checking reading order across pages}
+Several unexpected results led me to revisit assumptions I had made about the data, the training procedure and the way I evaluated the models. In each case, the most useful step was to identify which explanations the experiment could distinguish and what I still needed to check.
 
-I first solved a sample of puzzles independently, then compared my answers with the published pages. For each discrepancy, I checked the order of the pages within the scan and the reading order of the panels on each page.
+\subsection{Verifying the reliability of reference sequences}
 
-For the original MangaZero evaluation with chapter context, I independently checked all 24 cross-page reference orders against the source scans. I found that even when the panels on each page were in the correct order, reversing the pages could reverse two intact groups of panels. In constructing MangaZero v2, I therefore treated page sequence and panel order as separate decisions, using geometry to order panels within each page.
+To get an initial sense of how accurate the reference sequences were, I solved a sample of MangaZero puzzles independently and compared my answers with the orders recorded in the dataset. I used the frequency of agreement as a preliminary check on data quality. Whenever my answer differed from the reference, I returned to the original manga pages to investigate the discrepancy.
 
-\subsection{Choosing an input format}
+I first checked whether the recorded sequence followed the published reading order. If it did, I considered whether the four panels, viewed without their original layout, also supported the order I had chosen. This distinction mattered because a puzzle could have an accurate reference sequence and still admit more than one plausible interpretation.
 
-I initially focused on simplifying the prediction target after the weak results with pairwise supervision. To examine the role of visual detail, I kept the sequence target fixed and varied the input format. Adding individual crops improved validation performance, so I chose the composite-plus-crops format for the prompting experiments. I now consider both the input representation and the prediction target when diagnosing poor ordering performance.
+Checking the source pages also revealed a construction error in some puzzles spanning two pages. The panels on each page could be in the correct order while the pages themselves were reversed, placing two intact groups of panels in the wrong sequence. When constructing MangaZero v2, I therefore checked page sequence separately from the reading order within each page.
 
-The shuffle experiments changed how I interpreted the decline in copying after fine-tuning. Fine-tuning reduced reliance on the left-to-right order of the composite, yet changing any single presentation cue still altered more than half of the adapted model's predictions (Tables~\ref{tab:shuffles} and~\ref{tab:factorresults}).
+Solving the puzzles myself helped me recognise the limits of agreement as a measure of dataset accuracy. A disagreement gave me a reason to inspect the source material. The original pages established what the author had published, while revisiting the shuffled panels helped me judge how clearly a reader could infer that order from the available evidence.
 
-\subsection{Interpreting the training mixture}
-\widowpenalty=10000
+\subsection{Diagnosing difficulties in model training}
 
-I chose a 50:50 mixture to compare the two training sources under a fixed budget. Replacing 1,500 manga puzzles with COMIX examples also halved the number of distinct manga examples. The decline in MangaZero accuracy could therefore reflect reduced exposure to manga, interference from COMIX or a combination of the two. I designed the single-source controls in Section~\ref{sec:halfcontrols} to distinguish between these explanations.
+When the initial fine-tuning experiments produced little improvement on the validation set, I had difficulty identifying which part of the training procedure to change. After the weak results with four-way pairwise supervision, I initially focused on simplifying the prediction target. The sequence model also struggled when it received only the composite image, which led me to examine how much visual detail the model could see.
 
-\begin{samepage}
+I kept the sequence prediction target fixed and compared two input formats. Adding individual panel crops to the composite improved validation performance, so I retained that format for the prompting experiments.
+
+The comparison helped me choose a working configuration, but it left the cause of the improvement partly unresolved. Adding the crops gave the model a closer view of each panel and increased the total visual token budget. I could therefore say which configuration worked better under the conditions tested, while the contribution of each change remained uncertain.
+
+I now approach training difficulties by considering what information reaches the model, how that information is represented and what the prediction target requires it to learn. Separating these questions helps me decide which variable to change next and which conditions to keep fixed.
+
+\subsection{Designing controlled comparisons}
+
+I chose a 50:50 mixture of MangaZero and COMIX puzzles to give both styles equal representation. By keeping the total number of distinct puzzles and optimiser updates constant across all three runs, I expected to obtain a fair comparison of the training mixtures.
+
+The decline in MangaZero accuracy made me reconsider what the comparison could establish. Replacing 1,500 manga puzzles with COMIX examples also halved the number of distinct manga puzzles available during training. Reduced exposure to manga, interference between the two sources or both could account for the decline.
+
+I had controlled the overall cost of training, which allowed me to assess the practical consequences of replacing half of the training data. To understand why performance changed, I also needed to know how well the model would perform if it revisited the same 1,500 manga puzzles in the time spent training on COMIX.
+
+That question led me to design the single-source controls described in Section~\ref{sec:halfcontrols}. In future, I would consider how I might interpret each possible outcome before starting the training runs. This would help me identify the comparisons needed to distinguish competing explanations while planning the experiment.
+
+\subsection{Interpreting improvements in model performance}
+
+One reason I chose comics was the concern that models could recover the order of video frames by exploiting low-level temporal cues. The repeated-shuffle experiments prompted me to consider what shortcuts the design of my own task might offer.
+
+I initially found the reduction in copying after fine-tuning encouraging. The adapted model reproduced the displayed order less often and gave more consistent predictions across shuffles. Yet changing the panel numbers, the positions of panels in the composite or the order of the individual crops separately still altered more than half of its predictions in each case (Tables~\ref{tab:shuffles} and~\ref{tab:factorresults}).
+
+Puzzle MZV0098 showed me the limits of consistency as a measure of success. The fine-tuned model misplaced the same panel in all eight layouts. It consistently produced an order that differed from the published sequence.
+
+I now consider two questions alongside ordering accuracy. Does the model preserve its interpretation when the same evidence is rearranged? When it does, which relationships does it consistently get right or wrong? Comparing predictions for individual puzzles helped me assess how much of an improvement in accuracy I could reasonably attribute to visual narrative reasoning.
+
 \subsection{Deciding when to spend more inference time}
 
-I expected explicit explanations to help the model connect evidence across panels. For the fine-tuned model, however, CoT reduced EM from 19\% to 10\% and increased mean latency from 0.84 to 8.75 seconds. Across repeated shuffles, the base model copied the display order in 231 of 238 valid CoT responses (Table~\ref{tab:shuffles}). Explanations alone did little to resolve presentation bias.
+I expected explicit explanations to help the model connect evidence across panels. For example, describing what a character is looking at might help the model relate a change in expression to an event in another panel.
 
-\nopagebreak
-My supervisor suggested exploring the distinction between fast and slow thinking. The results led me to ask which errors in a direct prediction might be corrected by reconsidering a particular relation between panels.
-\par
-\end{samepage}
+For the fine-tuned model, however, chain-of-thought prompting reduced exact match accuracy from 19\% to 10\% and increased mean latency from 0.84 to 8.75 seconds (Table~\ref{tab:prompts}). Across repeated shuffles, the base model copied the display order in 231 of 238 valid CoT responses (Table~\ref{tab:shuffles}). Generating an explanation did little to resolve this presentation bias.
+
+These results made me reconsider when additional reasoning might be useful. Generating a full explanation takes time even when the model's first prediction is correct. When two plausible sequences differ only in the placement of one panel, the decision may depend on a single relationship.
+
+The distinction between fast and slow thinking came up during a supervision discussion. It led me to ask whether a second pass focused on a disputed relationship could correct an initial error without disrupting an otherwise correct sequence. Chapter~\ref{ch:future} describes how I plan to investigate this question.
+
+Looking back, I found that many of the most useful follow-up experiments began with a discrepancy I could not explain. In the remaining work, I will apply the same approach to the training mixture results and to the question of whether the relationships learned during training transfer to unfamiliar works.
 
 \par\endgroup

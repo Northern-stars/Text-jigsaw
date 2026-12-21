@@ -7,6 +7,20 @@ Mohit Iyyer, Varun Manjunatha, Anupam Guha, Yogarshi Vyas, Jordan Boyd-Graber,
   panels in comic book narratives.
 \newblock In {\em CVPR}, 2017.
 
+\bibitem{wu2025diffsensei}
+Jianzong Wu, Chao Tang, Jingbo Wang, Yanhong Zeng, Xiangtai Li, and Yunhai
+  Tong.
+\newblock {DiffSensei}: Bridging multi-modal {LLMs} and diffusion models for
+  customized manga generation.
+\newblock In {\em CVPR}, 2025.
+
+\bibitem{gan2026comicvqa}
+Esther Gan, Hannah Brown, David Herel, Kenji Kawaguchi, Min-Yen Kan, and
+  Michael~Qizhe Shieh.
+\newblock {ComicVQA}: A benchmark for visual reasoning in multimodal {LLMs}.
+\newblock In {\em Findings of ACL}, 2026.
+\newblock ACL Anthology 2026.findings-acl.1268.
+
 \bibitem{hou2026chromic}
 Bingxuan Hou, Jiayi Lin, Chenyang Zhang, Dapeng Yin, Shuyue Zhu, Qingqing Hong,
   Mengna Gao, and Junli Wang.
@@ -14,14 +28,22 @@ Bingxuan Hou, Jiayi Lin, Chenyang Zhang, Dapeng Yin, Shuyue Zhu, Qingqing Hong,
 \newblock In {\em EACL}, 2026.
 \newblock ACL Anthology 2026.eacl-long.205.
 
-\bibitem{wang2025strip}
-Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
-  Yixin Yang, Yifan Pu, Weiyao Luo, Yiru Wang, Xiangdi Meng, Wenjie Li, and
-  Zhifang Sui.
-\newblock Beyond single frames: Can {LMMs} comprehend implicit narratives in
-  comic strip?
-\newblock In {\em Findings of EMNLP}, 2025.
-\newblock ACL Anthology 2025.findings-emnlp.342.
+\bibitem{cohn2013structure}
+Neil Cohn.
+\newblock Visual narrative structure.
+\newblock {\em Cognitive Science}, 37(3):413--452, 2013.
+
+\bibitem{cohn2014language}
+Neil Cohn.
+\newblock {\em The Visual Language of Comics: Introduction to the Structure and
+  Cognition of Sequential Images}.
+\newblock Bloomsbury Academic, 2014.
+
+\bibitem{cohn2015action}
+Neil Cohn and Eva Wittenberg.
+\newblock Action starring narratives and events: Structure and inference in
+  visual narrative comprehension.
+\newblock {\em Journal of Cognitive Psychology}, 27(7):812--828, 2015.
 
 \bibitem{misra2016shuffle}
 Ishan Misra, C.~Lawrence Zitnick, and Martial Hebert.
@@ -35,12 +57,34 @@ Charig Yang, Weidi Xie, and Andrew Zisserman.
   self-supervised video ordering.
 \newblock In {\em ECCV}, 2024.
 
-\bibitem{gan2026comicvqa}
-Esther Gan, Hannah Brown, David Herel, Kenji Kawaguchi, Min-Yen Kan, and
-  Michael~Qizhe Shieh.
-\newblock {ComicVQA}: A benchmark for visual reasoning in multimodal {LLMs}.
-\newblock In {\em Findings of ACL}, 2026.
-\newblock ACL Anthology 2026.findings-acl.1268.
+\bibitem{xue2025arrow}
+Zihui Xue, Romy Luo, and Kristen Grauman.
+\newblock Seeing the arrow of time in large multimodal models.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~38, pages 100976--101006, 2025.
+
+\bibitem{shangguan2025tomato}
+Ziyao Shangguan, Chuhan Li, Yuxuan Ding, Yanan Zheng, Yilun Zhao, Tesca
+  Fitzgerald, and Arman Cohan.
+\newblock {TOMATO}: Assessing visual temporal reasoning capabilities in
+  multimodal foundation models.
+\newblock In {\em International Conference on Learning Representations}, 2025.
+
+\bibitem{ahn2026what}
+Daechul Ahn, Yura Choi, Hyeonbeom Choi, Seongwon Cho, San Kim, and Jonghyun
+  Choi.
+\newblock What happens when: Learning temporal orders of events in videos.
+\newblock In {\em Proceedings of the IEEE/CVF Winter Conference on Applications
+  of Computer Vision (WACV)}, pages 2786--2796, 2026.
+
+\bibitem{wang2025strip}
+Xiaochen Wang, Heming Xia, Jialin Song, Longyu Guan, Qingxiu Dong, Rui Li,
+  Yixin Yang, Yifan Pu, Weiyao Luo, Yiru Wang, Xiangdi Meng, Wenjie Li, and
+  Zhifang Sui.
+\newblock Beyond single frames: Can {LMMs} comprehend implicit narratives in
+  comic strip?
+\newblock In {\em Findings of EMNLP}, 2025.
+\newblock ACL Anthology 2025.findings-emnlp.342.
 
 \bibitem{xu2024visionflan}
 Zhiyang Xu, Chao Feng, Rulin Shao, Trevor Ashby, Ying Shen, Di~Jin, Yu~Cheng,
@@ -53,13 +97,31 @@ Zhiyang Xu, Chao Feng, Rulin Shao, Trevor Ashby, Ying Shen, Di~Jin, Yu~Cheng,
 Emanuele Vivoli, Marco Bertini, and Dimosthenis Karatzas.
 \newblock {CoMix}: A comprehensive benchmark for multi-task comic
   understanding.
-\newblock arXiv:2407.03550, 2024.
+\newblock In {\em NeurIPS, Datasets and Benchmarks Track}, 2024.
 
-\bibitem{tian2025position}
-Xinyu Tian, Shu Zou, Zhaoyuan Yang, and Jing Zhang.
-\newblock Identifying and mitigating position bias of multi-image
-  vision-language models.
-\newblock In {\em CVPR}, 2025.
+\bibitem{xie2026madmix}
+Wanyun Xie, Francesco Tonin, and Volkan Cevher.
+\newblock {MaD-Mix}: Multi-modal data mixtures via latent space coupling for
+  vision-language model training.
+\newblock arXiv:2602.07790, 2026.
+
+\bibitem{agrawal2016sort}
+Harsh Agrawal, Arjun Chandrasekaran, Dhruv Batra, Devi Parikh, and Mohit
+  Bansal.
+\newblock Sort story: Sorting jumbled images and captions into stories.
+\newblock In {\em EMNLP}, 2016.
+
+\bibitem{goyal2017making}
+Yash Goyal, Tejas Khot, Douglas Summers-Stay, Dhruv Batra, and Devi Parikh.
+\newblock Making the {V} in {VQA} matter: Elevating the role of image
+  understanding in visual question answering.
+\newblock In {\em CVPR}, 2017.
+
+\bibitem{asadi2026mirage}
+Mohammad Asadi, Jack~W. O'Sullivan, Fang Cao, Tahoura Nedaee, Kamyar
+  Rajabalifardi, Fei-Fei Li, Ehsan Adeli, and Euan Ashley.
+\newblock {MIRAGE}: The illusion of visual understanding.
+\newblock arXiv:2603.21687, 2026.
 
 \bibitem{wei2022cot}
 Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
@@ -68,10 +130,90 @@ Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia,
   models.
 \newblock In {\em NeurIPS}, 2022.
 
+\bibitem{zhang2024multimodalcot}
+Zhuosheng Zhang, Aston Zhang, Mu~Li, Hai Zhao, George Karypis, and Alex Smola.
+\newblock Multimodal chain-of-thought reasoning in language models.
+\newblock {\em Transactions on Machine Learning Research}, 2024.
+
+\bibitem{jin2026look}
+Zhuoran Jin, Kejian Zhu, Hongbang Yuan, Yupu Hao, Pengfei Cao, Yubo Chen, Kang
+  Liu, and Jun Zhao.
+\newblock Look light, think heavy: What multimodal chain-of-thought reasoning
+  can and cannot do.
+\newblock In {\em ACL}, 2026.
+\newblock ACL Anthology 2026.acl-long.387.
+
+\bibitem{xu2024llavauhd}
+Ruyi Xu, Yuan Yao, Zonghao Guo, Junbo Cui, Zanlin Ni, Chunjiang Ge, Tat-Seng
+  Chua, Zhiyuan Liu, Maosong Sun, and Gao Huang.
+\newblock {LLaVA-UHD}: An {LMM} perceiving any aspect ratio and high-resolution
+  images.
+\newblock arXiv:2403.11703, 2024.
+
+\bibitem{zhang2024beyond}
+Yi-Fan Zhang, Qingsong Wen, Chaoyou Fu, Xue Wang, Zhang Zhang, Liang Wang, and
+  Rong Jin.
+\newblock Beyond {LLaVA-HD}: Diving into high-resolution large multimodal
+  models.
+\newblock arXiv:2406.08487, 2024.
+
+\bibitem{bai2025qwen}
+Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, Sibo Song, Kai
+  Dang, Peng Wang, Shijie Wang, Jun Tang, Humen Zhong, Yuanzhi Zhu, Mingkun
+  Yang, Zhaohai Li, Jianqiang Wan, Pengfei Wang, Wei Ding, Zheren Fu, Yiheng
+  Xu, Jiabo Ye, Xi~Zhang, Tianbao Xie, Zesen Cheng, Hang Zhang, Zhibo Yang,
+  Haiyang Xu, and Junyang Lin.
+\newblock {Qwen2.5-VL} technical report.
+\newblock arXiv:2502.13923, 2025.
+
+\bibitem{tian2025position}
+Xinyu Tian, Shu Zou, Zhaoyuan Yang, and Jing Zhang.
+\newblock Identifying and mitigating position bias of multi-image
+  vision-language models.
+\newblock In {\em CVPR}, 2025.
+
 \bibitem{chen2023frugal}
 Lingjiao Chen, Matei Zaharia, and James Zou.
 \newblock {FrugalGPT}: How to use large language models while reducing cost and
   improving performance.
 \newblock arXiv:2305.05176, 2023.
+
+\bibitem{aizawa2020manga109}
+Kiyoharu Aizawa, Azuma Fujimoto, Atsushi Otsubo, Toru Ogawa, Yusuke Matsui,
+  Koki Tsubota, and Hikaru Ikuta.
+\newblock Building a manga dataset {Manga109} with annotations for multimedia
+  applications.
+\newblock {\em IEEE MultiMedia}, 2020.
+
+\bibitem{matsui2017m109}
+Yusuke Matsui, Kota Ito, Yuji Aramaki, Azuma Fujimoto, Toru Ogawa, Toshihiko
+  Yamasaki, and Kiyoharu Aizawa.
+\newblock Sketch-based manga retrieval using manga109 dataset.
+\newblock {\em Multimedia Tools and Applications}, 76(20):21811--21838, 2017.
+
+\bibitem{baek2026mangav26}
+Jeonghun Baek, Atsuyuki Miyai, Shota Onohara, Hikaru Ikuta, and Kiyoharu
+  Aizawa.
+\newblock {Manga109-v2026: Revisiting Manga109 Annotations for Modern Manga
+  Understanding}.
+\newblock In {\em ICML Workshop}, 2026.
+
+\bibitem{vivoli2025pages}
+Emanuele Vivoli.
+\newblock {CoMix} v0.1: Pages.
+\newblock Hugging Face dataset, 2025.
+\newblock
+  \url{https://huggingface.co/datasets/emanuelevivoli/comix-v0_1-pages}.
+
+\bibitem{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In {\em ICLR}, 2022.
+
+\bibitem{dettmers2023qlora}
+Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer.
+\newblock {QLoRA}: Efficient finetuning of quantized {LLMs}.
+\newblock In {\em NeurIPS}, 2023.
 
 \end{thebibliography}

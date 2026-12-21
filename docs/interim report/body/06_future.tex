@@ -1,46 +1,72 @@
 \chapter{Ongoing and Future Work}
 \label{ch:future}
 
-The main experiments will continue over the winter break, with completion scheduled for the end of February 2027. March is reserved for writing and revision. The training comparisons in the proposal will take priority, followed by expansion of the collection of puzzles with verified chapter summaries.
+The preliminary experiments established a working model for comic panel ordering, but two questions from the original proposal remain open. How much does the model gain from seeing more distinct examples, and do the relationships it learns transfer to unfamiliar works? Completing these training comparisons is the first priority. Further experiments will examine which sources of narrative evidence account for the improvements reported in Chapter~\ref{ch:results}. If GPU time permits, the project will also explore new ways of using that evidence during inference.
 
-The schedule depends on access to a single GPU and the time required to check new summaries. Before training begins on the work-level splits, the number of eligible titles and four-panel windows in each collection will determine the feasible sample size. Timings from the pilot will guide the allocation of GPU hours. If resources are limited, exploratory inference trials will be deferred to protect the main comparisons and the writing period.
+As outlined in Figure~\ref{fig:revised-timetable}, the main experiments are scheduled for completion by the end of February 2027, leaving March for writing and revision. The training times recorded during the pilot and the time required to verify additional chapter summaries will guide the allocation of the remaining resources.
 
 \section{Training scale and transfer across styles (RQ1 and RQ2)}
 
-\subsection{Single-source controls with 1,500 puzzles}
+\subsection{Training data scale and learning curves}
+
+The MangaZero training run established how well Qwen could reconstruct sequences after training on 3,000 distinct puzzles. That result alone gives no indication of how much the last 1,500 puzzles contributed. RQ1 asks whether successive increases in the number of distinct examples yield progressively smaller improvements.
+
+The learning curve will use nested subsets of MangaZero v2, with each larger subset containing all the puzzles in the smaller one. The first comparison will use 1,500 and 3,000 puzzles. Both runs will use the same base model, input format, effective batch size and budget of 752 optimiser updates. The smaller set will therefore be revisited twice as often. This comparison estimates the benefit of seeing more distinct puzzles at a fixed training budget.
+
+A single doubling can establish the size of one gain. Assessing diminishing returns requires a second interval, so the learning curve will include at least one smaller nested subset. Changes in exact match and pairwise accuracy on the same evaluation puzzles will show how the gains from successive increases in training scale compare for complete sequences and individual ordering decisions.
+
+\subsection{Controlling for training data composition}
 \label{sec:halfcontrols}
 
-The first comparison will estimate how much accuracy changes when the number of distinct training puzzles doubles from 1,500 to 3,000 at a fixed update budget. The smaller set will therefore be seen twice as often. Assessing whether the gain per doubling diminishes (RQ1) requires at least one additional nested subset.
+The 1,500-puzzle run also provides a control for interpreting the training mixture pilot. Replacing half the MangaZero training set with COMIX examples reduced MangaZero validation EM from 19\% to 10\%. This change introduced a second comic style while halving the number of distinct manga puzzles. The pilot leaves open how much of the decline could be explained by reduced exposure to manga alone.
 
-The same experiment will help explain the loss of MangaZero accuracy in the mixed run (RQ2). Two single-source controls will each use the exact 1,500 puzzles contributed by one collection to the mixture. All five models will be evaluated at update 752 on the same two validation sets.
+The smaller MangaZero run will use the exact 1,500 puzzles contributed to the mixed training set. A corresponding COMIX run will use the other 1,500 puzzles from that mixture. These two single-source controls and the three pilot models will be evaluated at update 752 on the same two validation sets.
 
-If the 1,500-puzzle manga control performs as well as the mixed model but falls short of the 3,000-puzzle manga model, reduced exposure to distinct manga examples could explain the decline. A difference between the control and the mixed model would indicate whether training on COMIX helps more or less than revisiting the same manga examples. The corresponding COMIX control will test whether the mixed model gains from the inclusion of manga.
+If the smaller manga control performs as well as the mixed model but falls short of the full manga model, reduced exposure to distinct manga examples could explain the decline. Comparing the smaller control directly with the mixed model will show whether spending the remaining updates on COMIX helps more or less than revisiting the same manga examples. The corresponding COMIX control will address the same question for the inclusion of manga.
 
-\subsection{Transfer to unseen works}
+\subsection{Generalisation to unseen works}
 
-The pilot evaluated MangaZero on new chapters of a familiar title and COMIX on unseen books. Holding out entire works in both collections will test whether the observed trade-off extends to unfamiliar characters and settings. Averaging exact match and pairwise accuracy across titles will give short and long works equal weight. The interpretation will also account for differences in language, lettering and panel extraction.
+The pilot evaluated MangaZero on new chapters of a work seen during training and COMIX on unseen books. The MangaZero evaluation therefore allowed the model to draw on familiar characters and settings. Whether the trade-off observed in the pilot persists when both collections contain unfamiliar works at evaluation remains an open question.
+
+The next comparison will assign entire works within each style to training, validation or testing. The number of eligible titles and four-panel sequences in the smaller training pool will determine the common sample budget. The two single-source runs and the balanced mixture will use matched training budgets and will be evaluated on the same held-out titles.
+
+Averaging exact match and pairwise accuracy across titles will give short and long works equal weight. Comparing the mixed model with each single-source model separately on both styles will show whether improvements transfer across collections or coincide with losses on one of them. Differences in language, lettering and panel extraction will also be considered when interpreting performance across collections.
 
 \section{Identifying useful evidence (RQ3)}
 
-The current comparison between masked artwork and the combined input restores embedded lettering and adds transcripts at the same time. Varying these factors independently on the same puzzles will separate their contributions. With the lettering visible, the comparison will measure what OCR adds when the model can read the original text. With the lettering masked, it will test how far transcripts compensate for its removal.
+\subsection{Visual evidence and embedded text}
 
-The chapter experiment will test whether the benefit of a synopsis depends on its relevance to the story. Each model will receive the same puzzles with the correct synopsis, a length-matched synopsis from another chapter and no synopsis. The analysis will track both corrections and newly introduced errors. Separate results for pairs with and without empty transcripts will show whether the pattern observed in the pilot persists.
+Astra recovered more sequences with artwork and transcripts together than with either source alone. The next step is to examine whether the same pattern holds for a model trained specifically on comic ordering. A single Qwen checkpoint from the work-level experiment will be evaluated with masked artwork alone, transcripts alone and the original artwork with transcripts. Each puzzle will retain the same shuffle and labels across conditions, with the original page layout excluded throughout.
 
-\section{Selective Fast--Slow reasoning (RQ4)}
+The comparison between masked artwork and the combined input changes two things at once. It restores the lettering in the image and supplies an OCR transcript. To separate their contributions, the same panel images will be presented with lettering visible or masked, each time with and without transcripts. With the lettering visible, the comparison will measure what the transcript adds when the original text is available. With the lettering masked, it will test how far the transcript compensates for its removal.
 
-Among the four prompts tested, the fine-tuned model achieved its highest exact match with Direct. Generating a full explanation took longer and recovered fewer sequences. When two plausible orders differ in the placement of a single panel, can a second reasoning pass resolve the disagreement?
+\subsection{The relevance of chapter context}
 
-The exploratory study will use the fine-tuned model's Direct predictions as the baseline. It will examine which errors a second pass corrects, which correct predictions it disrupts and what evidence helps resolve a disputed relation.
+Both Astra and Qwen recovered more sequences when given a chapter synopsis. Most of the net gains in pairwise accuracy involved at least one panel with an empty OCR transcript. This pattern raises the possibility that the synopsis supplied missing narrative context, but the original comparison did not establish how much the benefit depended on the relevance of the summary.
 
-\subsection{Fast pass and routing}
+Each model will receive the same puzzles with the correct synopsis, a length-matched synopsis from another chapter and no synopsis. The comparison between the two summaries will test whether information specific to the chapter helps the model recover the published order. The condition without a synopsis will provide a baseline for identifying both corrections and newly introduced errors.
 
-One option is to rank the 24 possible orders by the conditional log-likelihood of their answer tokens under a common output format. The proportion of puzzles for which the published order appears among the top $k$ candidates would give an upper bound on the accuracy attainable by reranking that shortlist. Low coverage would point to a problem with candidate generation.
+The analysis will also separate pairs with at least one empty transcript from pairs with recognised text in both panels. This will show whether the concentration of gains observed in the pilot persists when the relevance of the synopsis is varied. Empty transcripts will continue to be interpreted cautiously because OCR can miss visible lettering.
 
-The score gap between the leading candidates could help identify puzzles for review. Development data will show whether a small gap reliably identifies errors in the initial ranking.
+\section{Exploring new inference strategies (RQ4)}
 
-\subsection{Slow pass and local verification}
+Can a different inference method improve the ordering accuracy of an already trained model? Among the four prompts evaluated in Section~\ref{sec:promptresults}, Direct achieved the highest exact match and lowest mean latency for the fine-tuned model. Generating a full explanation took longer and recovered fewer sequences. These results leave open whether a different way of reaching or revising a prediction could improve performance.
 
-A second pass could focus on the relations that distinguish the leading candidates. Published training sequences supply labels for two types of question that a verifier could answer from the selected panels.
+This exploratory extension of RQ4 will use the fine-tuned model's Direct predictions as the common baseline. Each candidate method will be assessed on the same puzzles to identify which ordering errors it corrects, which correct sequences it disrupts and how much additional computation it requires.
+
+\subsection{Selective fast and slow thinking as a candidate approach}
+
+One possible design is to reserve additional reasoning for decisions where the model is uncertain. For example, two plausible sequences may agree on the opening panels and differ only in the placement of a reaction. A fast pass could identify the competing orders, and a slower pass could examine the evidence for the disputed relationship. Puzzles that do not require review would retain the initial prediction.
+
+\subsubsection{Fast pass and selection for review}
+
+One way to obtain an initial prediction and a measure of uncertainty is to rank all 24 possible orders by the conditional log-likelihood of their answer tokens under a common output format. The highest-ranked order would be the initial prediction for this design. The original Direct response would remain the independent baseline for evaluating the complete method.
+
+The proportion of puzzles for which the published order appears among the top $k$ candidates gives an upper bound on the accuracy attainable by reranking that shortlist. If the published sequence is frequently absent, the scope for improvement through verification alone will be limited. Development data will also be used to test whether a small score gap between the leading candidates reliably identifies errors worth reviewing.
+
+\subsubsection{Slow pass and local verification}
+
+For puzzles selected for review, a second pass could focus on the relationships that distinguish the leading candidates. Published training sequences provide labels for two types of question that a verifier could answer from the selected panels.
 
 \begin{itemize}
 \item \textbf{Two-panel precedence.} Which panel appears first in the published sequence? This question distinguishes candidates that reverse the two panels, including transitions into flashbacks.
@@ -49,6 +75,21 @@ A second pass could focus on the relations that distinguish the leading candidat
 
 For example, the orders $(4,2,3,1)$ and $(4,2,1,3)$ in Figure~\ref{fig:mze0001} share the same opening. Asking whether panel 3 intervenes between panels 2 and 1 focuses the comparison on the woman's reference to her age. The answer could then inform the choice between the two orders.
 
-\subsection{Evaluation}
+\subsection{Evaluating candidate methods}
 
-The main comparison will examine changes in exact match relative to Direct on the same puzzles. Reviewing individual corrections and newly introduced errors will help identify the kinds of transition for which a second pass is useful. If candidate ranking is used, its predictions before review will provide a separate measure of the contribution of ranking alone. End-to-end latency will include both candidate scoring and verification, allowing any accuracy gains to be assessed alongside their computational cost.
+The main comparison will measure the change in exact match relative to Direct. Reviewing individual corrections and newly introduced errors will help identify which kinds of transition benefit from each method. For the selective approach, comparing the initial ranking with Direct and then with the verified order will separate the contribution of ranking from that of the second pass.
+
+End-to-end latency will include all steps required to produce the final order, including candidate scoring and verification where applicable. This will allow any improvement in accuracy to be weighed against the additional inference time.
+
+\section{Analysing ordering errors by narrative relation}
+\label{sec:relation-errors}
+
+For MZV0098, the fine-tuned model consistently misplaced one panel across all eight layouts. To investigate whether particular kinds of relationship recur in such errors, the planned analysis will link predictions to the transition annotations in Appendix~\ref{app:transitions} after review. It will examine whether the model preserves the order of consecutive panels and whether it keeps them together.
+
+The first comparisons will use predictions for the same annotated validation puzzles before and after fine-tuning and under Direct and CoT prompting. For example, when the visual focus shifts to another character, does the model recover the transition more often if the dialogue continues? Comparing corrections and newly introduced errors within each group will help identify which relationships warrant closer inspection. Categories with few examples will require further annotation before comparisons can be interpreted reliably.
+
+\section*{Outlook}
+
+The project has established a common ordering task for studying how models connect events across comic panels. The preliminary results also show why a correct sequence alone provides limited evidence of visual narrative reasoning. Predictions can depend on the way panels are displayed, and a model can consistently reproduce an incorrect order.
+
+The remaining work will examine how these predictions change with training scale, exposure to unfamiliar works and the availability of relevant narrative evidence. Together, these comparisons will help clarify when improvements in comic panel ordering reflect an ability to relate events across images and how far that ability extends beyond the stories encountered during training.

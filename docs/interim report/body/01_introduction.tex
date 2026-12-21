@@ -3,15 +3,15 @@
 
 \section{Reasoning across images}
 
-A character looks up at a washing line and recalls her childhood. Interpreting this transition requires linking her gaze, the object in view and her subsequent recollection across several images.
-
 Visual semantic understanding in multimodal large language models (MLLMs) involves identifying characters, actions and objects of attention. Cross-image reasoning draws on these observations to infer temporal and causal relations. Comic panel reordering provides a task for assessing both abilities.
+
+For example, in one puzzle, a character looks up at a washing line and recalls her childhood. Interpreting this transition requires linking her gaze, the object in view and her subsequent recollection across several images.
 
 \section{Comic panel reordering}
 
-The project began with a multimodal jigsaw task. Matching edges or continuing a line across two pieces can reveal their placement without requiring an interpretation of the scene. Comic reordering retains the reconstruction problem while allowing the visual connection between successive images to disappear.
+In a continuous video shot, the direction of motion or a gradual change in an object's state can reveal the order of frames. Comic panels, however, often omit intermediate actions, shift viewpoints or move between different points in time. Readers infer the connections between panels from cues such as dialogue, facial expressions and the direction of a character's gaze~\cite{iyyer2017gutter}.
 
-Motion direction can reveal frame order within a continuous video shot. Comics frequently omit intermediate actions, change viewpoint or introduce flashbacks. Gaze, dialogue and facial expressions can establish continuity across these transitions~\cite{iyyer2017gutter}.
+Removing the original page layout and shuffling the panels provides a way to examine whether multimodal models can recover these narrative connections. The task requires models to determine how the information in one panel relates to events depicted in others.
 
 \begin{figure}[htbp]
 \centering
@@ -26,21 +26,21 @@ Motion direction can reveal frame order within a continuous video shot. Comics f
 \label{fig:mze0001}
 \end{figure}
 
-In Figure~\ref{fig:mze0001}, the baby clothes in panel 4 explain the woman's upward glance and words in panel 2. Her reference to her age in panel 3 links the clothes to the infant in panel 1, suggesting a transition from observation to memory.
+In Figure~\ref{fig:mze0001}, the baby clothes in panel 4 explain the woman's upward glance and words in panel 2. Her reference to her age in panel 3 connects the clothes to the infant in panel 1, suggesting a transition from the present scene to a childhood memory.
 
-Each puzzle presents four shuffled consecutive panels without the original layout or surrounding panels. The choice of four panels draws on two comic benchmarks, ComicVQA and CHROMIC~\cite{gan2026comicvqa,hou2026chromic}. With both endpoints unknown, the task has $4!=24$ candidate sequences, few enough to score exhaustively.
+Following ComicVQA and CHROMIC~\cite{gan2026comicvqa,hou2026chromic}, this project uses sequences of four consecutive panels. Each puzzle presents the panels in a shuffled order without their original page layout or surrounding panels. Neither the first nor the last panel is specified, leaving $4! = 24$ possible sequences. The objective is to recover the published reading order.
 
 \section{Research aim and objectives}
 
-Previous studies examine comic pages and wordless strips~\cite{hou2026chromic,wang2025strip}. In dialogue-rich manga, speech may establish the order of two panels while visual cues determine the placement of a silent reaction. The relative contributions of these cues remain unclear.
+This project aims to investigate whether comic-specific training can improve the ability of multimodal large language models to understand relationships between visual events. Comic panel reordering serves as both a training task and an evaluation proxy for visual narrative understanding. Recovering the published order may require models to connect actions with their consequences, interpret changes in characters' intentions and relate dialogue to visual observations.
 
-The project asks how reliably multimodal models can recover published panel order when the available evidence and the presentation of the same story change. The experiments examine how training data affect this ability and whether extra inference time helps resolve uncertain transitions. The evaluation measures ordering accuracy, consistency across shuffles and inference cost. A correct order alone cannot establish which cues a model used. Four research questions guide the experiments.
+Although ordering accuracy alone cannot establish genuine narrative understanding, controlled experiments can reveal how model performance depends on training data, available evidence and inference strategies. Four research questions guide this investigation.
 
 \begin{description}
-\item[RQ1. Baselines and training data scale.] How well do reference models recover published orders? How does ordering accuracy vary with training set size, and when do marginal gains diminish?
-\item[RQ2. Style diversity.] At fixed sample and update counts, how does replacing half the manga training puzzles with Western comics affect ordering on each collection? Do the effects extend to unseen works?
-\item[RQ3. Evidence modalities.] How does accuracy on the same puzzles vary across artwork alone, transcripts alone and both sources combined? What does a chapter synopsis add?
-\item[RQ4. Input representation, training and inference.] How do image format and supervision affect ordering accuracy? How do four prompting strategies compare in accuracy and cost, and how stable are direct and chain-of-thought predictions across shuffles? Can selective review improve on the fine-tuned model's direct predictions, and which ordering errors can it correct?
+\item[RQ1. Training data scale.] How does the amount of comic-domain training data affect panel-reordering performance, and do returns diminish as the training set grows?
+\item[RQ2. Style diversity.] Under matched training-data and compute budgets, does style-balanced mixed-style training improve within-style performance and generalisation to held-out comic works?
+\item[RQ3. Multimodal evidence.] To what extent do visual evidence, embedded text, and their combination support panel reordering under a controlled, layout-blind evaluation?
+\item[RQ4. Inference strategies.] With the same trained model and decoding budget, do direct prediction, chain-of-thought prompting, and structured evidence prompts improve ordering performance or alter its error profile?
 \end{description}
 
-This interim report presents baseline evaluations, a pilot comparison of training mixtures and experiments on evidence modalities, input representation and inference strategies. The learning curve, transfer to unseen works and selective verification remain to be investigated.
+This interim report presents baseline evaluations, a pilot study of mixed-style training and experiments on multimodal evidence and inference strategies. The learning curve and generalisation to unseen works remain to be investigated.
