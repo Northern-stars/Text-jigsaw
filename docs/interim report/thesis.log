@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  21 DEC 2026 16:42
+This is pdfTeX, Version 3.141592653-2.6-1.40.24 (TeX Live 2022) (preloaded format=pdflatex 2024.3.26)  21 DEC 2026 16:56
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -700,37 +700,38 @@ Chapter 2.
 
 ] [11] [12] [13]) (./body/03_methods.tex [14]
 Chapter 3.
-<images/m109_ol_lunch_012.png, id=756, 282.8166pt x 199.947pt>
-File: images/m109_ol_lunch_012.png Graphic file (type png)
-<use images/m109_ol_lunch_012.png>
-Package pdftex.def Info: images/m109_ol_lunch_012.png  used on input line 35.
-(pdftex.def)             Requested size: 254.93558pt x 180.23741pt.
-<images/m109_meteo_019.png, id=757, 283.2984pt x 199.947pt>
-File: images/m109_meteo_019.png Graphic file (type png)
-<use images/m109_meteo_019.png>
-Package pdftex.def Info: images/m109_meteo_019.png  used on input line 38.
-(pdftex.def)             Requested size: 254.93558pt x 179.92926pt.
-<images/m109_aisazu_013.png, id=758, 283.2984pt x 199.947pt>
-File: images/m109_aisazu_013.png Graphic file (type png)
-<use images/m109_aisazu_013.png>
-Package pdftex.def Info: images/m109_aisazu_013.png  used on input line 41.
-(pdftex.def)             Requested size: 254.93558pt x 179.92926pt.
 [15
 
-] [16 <./images/m109_ol_lunch_012.png> <./images/m109_meteo_019.png> <./images/m109_aisazu_013.png>]
-<images/dataset_pipeline.pdf, id=790, 455.30101pt x 328.1058pt>
+]
+<images/m109_ol_lunch_012.png, id=767, 282.8166pt x 199.947pt>
+File: images/m109_ol_lunch_012.png Graphic file (type png)
+<use images/m109_ol_lunch_012.png>
+Package pdftex.def Info: images/m109_ol_lunch_012.png  used on input line 55.
+(pdftex.def)             Requested size: 254.93558pt x 180.23741pt.
+<images/m109_meteo_019.png, id=768, 283.2984pt x 199.947pt>
+File: images/m109_meteo_019.png Graphic file (type png)
+<use images/m109_meteo_019.png>
+Package pdftex.def Info: images/m109_meteo_019.png  used on input line 58.
+(pdftex.def)             Requested size: 254.93558pt x 179.92926pt.
+<images/m109_aisazu_013.png, id=769, 283.2984pt x 199.947pt>
+File: images/m109_aisazu_013.png Graphic file (type png)
+<use images/m109_aisazu_013.png>
+Package pdftex.def Info: images/m109_aisazu_013.png  used on input line 61.
+(pdftex.def)             Requested size: 254.93558pt x 179.92926pt.
+ [16] [17 <./images/m109_ol_lunch_012.png> <./images/m109_meteo_019.png> <./images/m109_aisazu_013.png>]
+<images/dataset_pipeline.pdf, id=796, 455.30101pt x 328.1058pt>
 File: images/dataset_pipeline.pdf Graphic file (type pdf)
 <use images/dataset_pipeline.pdf>
-Package pdftex.def Info: images/dataset_pipeline.pdf  used on input line 75.
+Package pdftex.def Info: images/dataset_pipeline.pdf  used on input line 95.
 (pdftex.def)             Requested size: 455.24411pt x 328.07495pt.
- [17] [18 <./images/dataset_pipeline.pdf>] [19]
-<images/modality_example.pdf, id=832, 455.30101pt x 268.12169pt>
+ [18 <./images/dataset_pipeline.pdf>] [19]
+<images/modality_example.pdf, id=834, 455.30101pt x 268.12169pt>
 File: images/modality_example.pdf Graphic file (type pdf)
 <use images/modality_example.pdf>
-Package pdftex.def Info: images/modality_example.pdf  used on input line 136.
+Package pdftex.def Info: images/modality_example.pdf  used on input line 156.
 (pdftex.def)             Requested size: 455.24411pt x 268.09648pt.
- [20] [21 <./images/modality_example.pdf>] (./body/fig_formats.tex
-<images/MZE0001/composite.png, id=882, 1216.545pt x 540.0175pt>
+ [20] [21 <./images/modality_example.pdf>] [22] (./body/fig_formats.tex
+<images/MZE0001/composite.png, id=888, 1216.545pt x 540.0175pt>
 File: images/MZE0001/composite.png Graphic file (type png)
 <use images/MZE0001/composite.png>
 Package pdftex.def Info: images/MZE0001/composite.png  used on input line 5.
@@ -751,13 +752,13 @@ File: images/MZE0001/4.png Graphic file (type png)
 <use images/MZE0001/4.png>
 Package pdftex.def Info: images/MZE0001/4.png  used on input line 7.
 (pdftex.def)             Requested size: 29.73123pt x 44.10185pt.
-) [22]
-<images/supervision.pdf, id=890, 455.30101pt x 284.74379pt>
+) [23 <./images/MZE0001/composite.png (PNG copy)>]
+<images/supervision.pdf, id=898, 455.30101pt x 284.74379pt>
 File: images/supervision.pdf Graphic file (type pdf)
 <use images/supervision.pdf>
-Package pdftex.def Info: images/supervision.pdf  used on input line 197.
+Package pdftex.def Info: images/supervision.pdf  used on input line 217.
 (pdftex.def)             Requested size: 455.24411pt x 284.71701pt.
- [23 <./images/MZE0001/composite.png (PNG copy)>] [24 <./images/supervision.pdf>] [25] (./body/fig_shuffles.tex
+ [24 <./images/supervision.pdf>] [25] (./body/fig_shuffles.tex
 File: images/MZE0001/1.png Graphic file (type png)
 <use images/MZE0001/1.png>
 Package pdftex.def Info: images/MZE0001/1.png  used on input line 10.
@@ -957,14 +958,14 @@ Chapter 4.
 [29
 
 ] [30] [31] [32] [33]
-<images/made2order_curves.pdf, id=1012, 455.30101pt x 169.1118pt>
+<images/made2order_curves.pdf, id=1013, 455.30101pt x 169.1118pt>
 File: images/made2order_curves.pdf Graphic file (type pdf)
 <use images/made2order_curves.pdf>
 Package pdftex.def Info: images/made2order_curves.pdf  used on input line 148.
 (pdftex.def)             Requested size: 455.24411pt x 169.09589pt.
  [34] [35 <./images/made2order_curves.pdf>] [36] [37] [38] [39])) (./body/05_reflection.tex [40]
 Chapter 5.
-<images/autumn_milestones.pdf, id=1059, 454.57831pt x 238.49101pt>
+<images/autumn_milestones.pdf, id=1060, 454.57831pt x 238.49101pt>
 File: images/autumn_milestones.pdf Graphic file (type pdf)
 <use images/autumn_milestones.pdf>
 Package pdftex.def Info: images/autumn_milestones.pdf  used on input line 17.
@@ -972,7 +973,7 @@ Package pdftex.def Info: images/autumn_milestones.pdf  used on input line 17.
 [41
 
 ] [42 <./images/autumn_milestones.pdf>]
-<images/revised_timetable.pdf, id=1086, 454.57831pt x 148.1535pt>
+<images/revised_timetable.pdf, id=1087, 454.57831pt x 148.1535pt>
 File: images/revised_timetable.pdf Graphic file (type pdf)
 <use images/revised_timetable.pdf>
 Package pdftex.def Info: images/revised_timetable.pdf  used on input line 53.
@@ -994,7 +995,7 @@ Appendix A.
 [57
 
 ]
-<images/transition_labels.pdf, id=1186, 454.57831pt x 132.97679pt>
+<images/transition_labels.pdf, id=1187, 454.57831pt x 132.97679pt>
 File: images/transition_labels.pdf Graphic file (type pdf)
 <use images/transition_labels.pdf>
 Package pdftex.def Info: images/transition_labels.pdf  used on input line 35.
@@ -1012,10 +1013,10 @@ Here is how much of TeX's memory you used:
  1141 hyphenation exceptions out of 8191
  117i,15n,111p,1060b,884s stack positions out of 10000i,1000n,20000p,200000b,200000s
 {c:/texlive/2022/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}<c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb><c:/texlive/2022/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb>
-Output written on thesis.pdf (60 pages, 2997719 bytes).
+Output written on thesis.pdf (60 pages, 3000230 bytes).
 PDF statistics:
- 1352 PDF objects out of 1440 (max. 8388607)
- 1142 compressed objects within 12 object streams
+ 1353 PDF objects out of 1440 (max. 8388607)
+ 1143 compressed objects within 12 object streams
  212 named destinations out of 1000 (max. 500000)
  801 words of extra memory for PDF output out of 10000 (max. 10000000)
 

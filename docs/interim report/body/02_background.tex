@@ -1,3 +1,9 @@
+\begingroup
+\appto\normalsize{\fontsize{12pt}{15.5pt}\selectfont}
+\normalsize
+\setlength{\parskip}{0.32em}
+\titlespacing*{\section}{0pt}{13pt}{3pt}
+\titlespacing*{\subsection}{0pt}{10pt}{2pt}
 \chapter{Literature Review}
 \label{ch:background}
 
@@ -79,3 +85,35 @@ Comparing a complete order decoded from pairwise judgements with one generated b
 The observation that models refer back to visual evidence less frequently as reasoning progresses~\cite{jin2026look} suggests a way to structure the reasoning process discussed in Section~\ref{sec:narrative-factors}. A prompt can first ask the model to identify what each panel shows and then explain which observations support each proposed link. When two plausible orders differ only in the placement of a reaction, comparing them explicitly may reveal which interpretation better accounts for the character's expression or dialogue.
 
 Such comparisons require additional inference time. FrugalGPT~\cite{chen2023frugal} demonstrated that selectively routing queries between language models can reduce inference costs. A related question for comic reconstruction is whether a model can identify uncertain relationships in its initial prediction and spend additional time checking only those decisions. This motivates the planned evaluation of selective reasoning.
+
+\section{Summary of related work and research gap}
+
+The tasks in Table~\ref{tab:related-work} differ in how much of the sequence a model must infer. An ordered context can guide the choice of a continuation, and candidate orders restrict the alternatives. Reconstructing a full sequence leaves every pairwise decision open.
+
+\begin{table}[H]
+\centering
+\caption[Comparison of related work]{Selected tasks in visual sequence and narrative reasoning. The final row describes the scope of this project, including planned experiments.}
+\label{tab:related-work}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.14\linewidth}>{\raggedright\arraybackslash}p{.205\linewidth}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}p{.24\linewidth}@{}}
+\hline
+\textbf{Study} & \textbf{Data} & \textbf{Task} & \textbf{Evidence} & \textbf{Research focus}\\
+\hline
+Misra et al.~\cite{misra2016shuffle} & Video & Verify frame order & Frames & Learning temporal features\\[3pt]
+Yang et al.~\cite{yang2024made} & Video & Order frames & Frames & Monotonic visual changes\\[3pt]
+Sort Story~\cite{agrawal2016sort} & Photo stories & Order image and caption pairs & Photos and captions & Combining visual and verbal cues\\[3pt]
+COMICS~\cite{iyyer2017gutter} & Comic books & Select a missing panel or text & Artwork and dialogue & Inferring a continuation from context\\[3pt]
+ComicVQA~\cite{gan2026comicvqa} & Comics & Choose one of four orders & Artwork and text & Distinguishing plausible orders\\[3pt]
+CHROMIC~\cite{hou2026chromic} & Comic pages & Reconstruct panel order & Panels and descriptions & Chronological reasoning\\[3pt]
+StripCipher~\cite{wang2025strip} & Wordless strips & Reorder panels & Artwork & Inferring events without dialogue\\[3pt]
+\textbf{This project} & Manga and Western comics & Recover the full four-panel order & Artwork, text and chapter context & Training scale, transfer, evidence and prompting\\
+\hline
+\end{tabular}
+\end{table}
+
+StripCipher~\cite{wang2025strip} shows that fine-tuning can improve reconstruction on wordless strips. In dialogue-rich comics, a question and its reply may reveal an order that the artwork alone leaves ambiguous. How much of a training gain carries over to unfamiliar works, and which cues support that transfer?
+
+This project uses the same four-panel task to examine how performance changes with training scale and style diversity (RQ1 and RQ2). Varying the available evidence (RQ3) and the inference strategy (RQ4) then helps identify which relationships models recover and where their predictions break down.
+\endgroup

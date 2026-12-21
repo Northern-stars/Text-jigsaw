@@ -6,12 +6,32 @@ The four research questions distinguish how much training material is available 
 
 \section{Task formulation}
 
-Let $P=(p_1,p_2,p_3,p_4)$ denote four consecutive panels in published order, each with an image $v_i$ and a possibly empty transcript $t_i$. A shuffle $\sigma$ assigns $p_{\sigma(j)}$ to display position $j$. Inputs comprise images $V$, aligned transcripts $T$ and an optional chapter synopsis $C$, with $\varnothing$ denoting an omitted source. The predicted and reference orders are
+Each puzzle consists of four consecutive panels in published reading order. This order follows the narrative through flashbacks even when events occur in a different chronological order. Let $v_i$ be the image of the $i$th panel and $t_i$ its transcript, which may be empty. The reference sequence is
 \[
-  \hat{\pi}=f_\theta(V,T,C)\in S_4,\qquad
-  \pi^*=\sigma^{-1},
+  P=(p_1,p_2,p_3,p_4), \qquad p_i=(v_i,t_i).
 \]
-where $S_4$ contains all 24 permutations of display labels. The reference follows publication order, including flashbacks. The task does not provide the original page layout or identify the first and last panels. Panels outside the four-panel window are never supplied as separate inputs, although a crop may include part of a neighbouring panel.
+
+A shuffle $\sigma\in S_4$ maps each display label $j$ to the original position of the panel shown there. The set $S_4$ contains all $4!=24$ permutations. Each transcript moves with its image, giving the displayed sequence
+\[
+  \widetilde P=(\widetilde p_1,\ldots,\widetilde p_4),
+  \qquad \widetilde p_j=p_{\sigma(j)}=(v_{\sigma(j)},t_{\sigma(j)}).
+\]
+
+The model receives the available images $V$ and transcripts $T$ in display order, with an optional chapter synopsis $C$. An omitted source is denoted by $\varnothing$. For example, the text-only condition supplies $(\varnothing,T,\varnothing)$. A valid prediction lists the display labels in the model's proposed reading order,
+\[
+  \hat{\pi}=f_\theta(V,T,C)
+  =(\hat{\pi}(1),\ldots,\hat{\pi}(4))\in S_4,
+\]
+where $\theta$ denotes the model parameters. The task provides neither the original page layout nor the identities of the first and last panels. A crop may include part of a neighbouring panel, but no additional panels are supplied separately.
+
+To recover the published order, the model must find the display label of the panel originally at each position $i$. This reverses the mapping defined by the shuffle. The reference answer and the condition for exact reconstruction are therefore
+\[
+  \pi^*=\sigma^{-1},\qquad
+  \hat{\pi}=\pi^*\ \Longrightarrow\
+  \widetilde p_{\hat{\pi}(i)}=p_i\quad\text{for all }i\in\{1,2,3,4\}.
+\]
+
+In MZE0001 (Figure~\ref{fig:mze0001}), the first published panel shows baby clothes and appears at display position 4. Thus $\sigma(4)=1$ and $\pi^*(1)=4$. Locating the remaining panels in the same way gives the answer $(4,2,3,1)$.
 
 \section{Dataset construction}
 \label{sec:construction}

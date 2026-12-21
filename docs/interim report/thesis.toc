@@ -21,24 +21,24 @@
 \contentsline {subsection}{\numberline {2.4.4}Structured and selective reasoning}{14}{subsection.2.4.4}%
 \contentsline {chapter}{\numberline {3}Methods}{15}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Task formulation}{15}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Dataset construction}{15}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Sources and sampling}{15}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Text, chapter context and reference orders}{17}{subsection.3.2.2}%
-\contentsline {section}{\numberline {3.3}RQ1. Baseline performance and training data scale}{17}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Baseline models}{17}{subsection.3.3.1}%
+\contentsline {section}{\numberline {3.2}Dataset construction}{16}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Sources and sampling}{16}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Text, chapter context and reference orders}{16}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}RQ1. Baseline performance and training data scale}{19}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Baseline models}{19}{subsection.3.3.1}%
 \contentsline {subsection}{\numberline {3.3.2}Planned learning curve}{19}{subsection.3.3.2}%
 \contentsline {section}{\numberline {3.4}RQ2. Training data composition and transfer}{19}{section.3.4}%
 \contentsline {subsection}{\numberline {3.4.1}Pilot on the existing splits}{19}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Planned transfer to unseen works}{19}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.2}Planned transfer to unseen works}{20}{subsection.3.4.2}%
 \contentsline {section}{\numberline {3.5}RQ3. Evidence modalities and chapter context}{20}{section.3.5}%
 \contentsline {subsection}{\numberline {3.5.1}Artwork and dialogue}{20}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}Chapter context and image format}{20}{subsection.3.5.2}%
-\contentsline {subsection}{\numberline {3.5.3}Planned evaluation of the adapted model}{20}{subsection.3.5.3}%
-\contentsline {section}{\numberline {3.6}RQ4. Inference strategies and ordering errors}{21}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Prompting strategies}{21}{subsection.3.6.1}%
-\contentsline {subsection}{\numberline {3.6.2}Input representation}{22}{subsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.6.3}Training supervision}{23}{subsection.3.6.3}%
-\contentsline {subsubsection}{Four-way pairwise supervision}{23}{subsubsection*.9}%
+\contentsline {subsection}{\numberline {3.5.2}Chapter context and image format}{21}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Planned evaluation of the adapted model}{22}{subsection.3.5.3}%
+\contentsline {section}{\numberline {3.6}RQ4. Inference strategies and ordering errors}{22}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Prompting strategies}{22}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Input representation}{23}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Training supervision}{24}{subsection.3.6.3}%
+\contentsline {subsubsection}{Four-way pairwise supervision}{24}{subsubsection*.9}%
 \contentsline {subsubsection}{Sequence supervision}{25}{subsubsection*.10}%
 \contentsline {subsubsection}{Binary pairwise supervision}{25}{subsubsection*.11}%
 \contentsline {subsection}{\numberline {3.6.4}Repeated shuffles}{25}{subsection.3.6.4}%
