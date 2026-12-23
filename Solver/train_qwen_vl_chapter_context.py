@@ -1,4 +1,4 @@
-"""Fine-tune Qwen2.5-VL to generate MangaZero four-panel orders as JSON."""
+"""Fine-tune Qwen2.5-VL or LLaVA Interleave on four-panel ordering."""
 
 from __future__ import annotations
 
@@ -65,7 +65,12 @@ class PuzzleCollator:
                 content.extend([{"type": "text", "text": f"\nPanel {label} from the composite\n"}, {"type": "image"}])
         content.append({"type": "text", "text": "\n" + prompt if panel_crops else prompt})
         messages = [{"role": "user", "content": content}]
-        self.chat = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        if getattr(processor, "image_token", None) == "<image>":
+            # Interleave's default template groups images before all crop labels.
+            body = "".join("<image>" if item["type"] == "image" else item["text"] for item in content)
+            self.chat = f"<|im_start|>user\n{body}<|im_end|>\n<|im_start|>assistant\n"
+        else:
+            self.chat = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         self.tokenizer = processor.tokenizer
         self.panel_crops = panel_crops
         self.sinkhorn = sinkhorn
@@ -77,10 +82,12 @@ class PuzzleCollator:
             for path in paths:
                 with Image.open(path) as image:
                     images.append(image.convert("RGB"))
-        return self.processor(
+        inputs = self.processor(
             images=images, text=[self.chat] * len(puzzles), return_tensors="pt",
             text_kwargs={"padding": True, "padding_side": padding_side, "add_special_tokens": False},
         )
+        inputs.pop("token_type_ids", None)
+        return inputs
 
     def __call__(self, puzzles):
         inputs = self.encode_prompt(puzzles, padding_side="right")
@@ -267,6 +274,7 @@ def parse_args(argv=None):
     parser.add_argument("--dataset-dir", type=Path, default=Path("Mangazero/output/chapter_context_4panel_distill"))
     parser.add_argument("--save-dir", type=Path, default=Path("Solver/checkpoints/qwen_vl_7b_chapter_context"))
     parser.add_argument("--model-name", default="Qwen/Qwen2.5-VL-7B-Instruct")
+    parser.add_argument("--model-family", choices=["qwen2.5-vl", "llava-interleave"], default="qwen2.5-vl")
     parser.add_argument("--revision")
     parser.add_argument("--load-in-4bit", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--local-files-only", action="store_true")
@@ -293,6 +301,8 @@ def parse_args(argv=None):
     parser.add_argument("--eval-only", action="store_true")
     parser.add_argument("--adapter", type=Path, help="Load a saved PEFT adapter for --eval-only.")
     args = parse_args_with_config(parser, argv, script_file=__file__)
+    if args.model_family == "llava-interleave" and args.sinkhorn_loss_weight:
+        parser.error("LLaVA Interleave supports sequence supervision only")
     if args.adapter and not args.eval_only:
         parser.error("--adapter requires --eval-only. Use --resume-from-checkpoint for training.")
     if args.eval_only and args.resume_from_checkpoint:
@@ -324,18 +334,25 @@ def load_model(args, device, dtype):
             raise ValueError("Use a Scheme A adapter without the Sinkhorn head")
         model_name = config.base_model_name_or_path
         revision = config.revision if revision is None else revision
+    llava = getattr(args, "model_family", None) == "llava-interleave"
+    model_class = Qwen2_5_VLForConditionalGeneration
+    if llava:
+        from transformers import LlavaForConditionalGeneration
+        model_class = LlavaForConditionalGeneration
+        processor_path = None  # Use the base processor even with adapter-only checkpoints.
     processor = AutoProcessor.from_pretrained(
         str(processor_path) if processor_path else model_name,
         revision=None if processor_path else revision, local_files_only=args.local_files_only,
-        **({} if processor_path else {"max_pixels": args.max_image_tokens * 28 * 28}),
+        **({} if processor_path or llava else {"max_pixels": args.max_image_tokens * 28 * 28}),
     )
     quantization = None
     if args.load_in_4bit:
         quantization = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-            bnb_4bit_compute_dtype=dtype, llm_int8_skip_modules=["visual", "lm_head"],
+            bnb_4bit_compute_dtype=dtype,
+            llm_int8_skip_modules=["vision_tower", "multi_modal_projector", "lm_head"] if llava else ["visual", "lm_head"],
         )
-    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+    model = model_class.from_pretrained(
         model_name, revision=revision, local_files_only=args.local_files_only,
         dtype=dtype, attn_implementation="sdpa", quantization_config=quantization,
         device_map={"": str(device)},
@@ -351,7 +368,11 @@ def load_model(args, device, dtype):
     if args.load_in_4bit:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=False)
         # Keep the large frozen vision and vocabulary weights in the load dtype.
-        qwen_vision_tower(model).to(dtype=dtype)
+        if llava:
+            model.model.vision_tower.to(dtype=dtype)
+            model.model.multi_modal_projector.to(dtype=dtype)
+        else:
+            qwen_vision_tower(model).to(dtype=dtype)
         model.get_input_embeddings().to(dtype=dtype)
         model.get_output_embeddings().to(dtype=dtype)
     if init_adapter:
