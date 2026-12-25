@@ -2,13 +2,15 @@
 
 Text-jigsaw 是研究文本拼图和漫画分镜阅读顺序的 Python 项目，包含数据构建、模型训练和评估脚本。原始数据、生成的数据集和模型权重需要自行获取或构建。以下命令从仓库根目录运行。
 
+[研究文档导航](docs/README.md) · [当前进度](docs/research_todo.md) · [实验协议](docs/experiment_plan.md)
+
 ## 任务与入口
 
 | 任务 | 输入与目标 | 入口 |
 | --- | --- | --- |
 | 统一漫画分镜排序 | 从乱序输入恢复全部分镜的阅读顺序。图像、对白和版面特征由所选模型使用。 | [训练](Solver/train.py)、[评估](Solver/test.py)、[求解器文档](Solver/README.md) |
 | 章节上下文四格排序 | 根据章节摘要、四格图像及可用对白恢复全部四格的顺序。 | [章节上下文 SFT](Solver/README.md#mangazero-chapter-context-sft)、[Pairwise](Solver/README.md#mangazero-pairwise-order-and-adjacency)、[Fast–Slow](Solver/fast_slow/README.md) |
-| 3×3 文本拼图 | 固定中心块，由 DQN 交换外围图块来恢复页面。 | [训练](Solver/train_rl.py)、[RL 流程](docs/RL_PIPELINE.md) |
+| 3×3 文本拼图 | 固定中心块，由 DQN 交换外围图块来恢复页面。 | [训练](Solver/train_rl.py)、[RL 流程](docs/archive/rl_jigsaw/RL_PIPELINE.md) |
 
 [实验目录](experiment/README.md) 包含模型对比、画风配比、输入模态、提示策略和首格分类。分镜标注可以通过[离线审阅工具](Solver/README.md#inspect-ordering-labels)检查，也可以运行[人工评测](Solver/README.md#human-benchmark)。
 
@@ -17,13 +19,13 @@ Text-jigsaw 是研究文本拼图和漫画分镜阅读顺序的 Python 项目，
 | 数据 | 入口 |
 | --- | --- |
 | MangaZero | [下载页图与标注](Mangazero/download_raw.py)、[从本地原始数据构建](Mangazero/build_dataset.py)、[下载与构建一体化](Mangazero/main.py) |
-| Manga109 | [从图像和 XML 构建排序数据](Manga109/create_ordering.py)、[阅读顺序算法与标签说明](docs/manga109_manga_whisper_order.md) |
+| Manga109 | [从图像和 XML 构建排序数据](Manga109/create_ordering.py)、[阅读顺序算法与标签说明](docs/data/manga109_manga_whisper_order.md) |
 | COMIX（Hugging Face） | [下载](comix/download_raw.py)、[离线构建](comix/build_ordering_dataset.py)、[一体化入口](comix/stream_comix.py) |
 | COMICS（原始分镜与 OCR CSV） | [从本地官方数据构建](comix/create_panel_ordering_dataset.py) |
 | Comic strips（短条漫） | [下载、裁剪与排序数据构建](strip/README.md) |
 | 3×3 文本拼图 | [从文本与字体合成](Data/DataGenerator.py)、[下载历史报纸与 ALTO OCR](newspaper_navigator/create_ocr_dataset.py)、[切分报纸页面](newspaper_navigator/create_jigsaw_ocr_dataset.py) |
 
-普通分镜排序构建器生成 `sample.json`、分镜图片和 JSONL 清单。共享加载器从 `train.jsonl`、`val.jsonl`、`test.jsonl` 或带 `split` 字段的合并清单读取。每个样本的 `target_order` 按阅读顺序列出输入槽位。训练时同步打乱所有分镜和对应特征，评测时使用数据集保存的展示顺序。不同构建器的划分粒度各有差异，可以用[划分泄漏检查脚本](scripts/check_split_leakage.py)核对。见[字段说明](docs/panel_ordering_fields.md)。
+普通分镜排序构建器生成 `sample.json`、分镜图片和 JSONL 清单。共享加载器从 `train.jsonl`、`val.jsonl`、`test.jsonl` 或带 `split` 字段的合并清单读取。每个样本的 `target_order` 按阅读顺序列出输入槽位。训练时同步打乱所有分镜和对应特征，评测时使用数据集保存的展示顺序。不同构建器的划分粒度各有差异，可以用[划分泄漏检查脚本](scripts/check_split_leakage.py)核对。见[字段说明](docs/data/dataset_schema.md)。
 
 章节上下文四格数据使用自己的图片、提示词和清单。数据生成阶段、版本和答案文件见[章节上下文数据说明](Data/README_chapter_context.md)。
 

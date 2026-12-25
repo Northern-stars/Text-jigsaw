@@ -4,7 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-source = Path(__file__).resolve().parents[2] / "mangazero_transitions/unique_pairs_multi.csv"
+source = Path(__file__).resolve().parents[2] / "experiments/mangazero_transitions/unique_pairs_multi.csv"
 with source.open(encoding="utf-8-sig", newline="") as f:
     rows = list(csv.DictReader(f))
 assert len(rows) == len({r["key"] for r in rows})

@@ -17,7 +17,7 @@ from experiment.RQ_4.rq4_prompting import parse_args, run_scheme_a, load_control
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "Mangazero/output/chapter_context_4panel_distill_v2"
-ARCHIVE = ROOT / "docs/rq4_permutation_30/puzzles.csv"
+ARCHIVE = ROOT / "docs/experiments/rq4_permutation_30/puzzles.csv"
 
 
 class PresentationTests(unittest.TestCase):

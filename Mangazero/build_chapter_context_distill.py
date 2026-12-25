@@ -312,12 +312,14 @@ def plan():
     print(Counter(chapter["split"] for chapter in selected for _ in chapter["questions"]))
 
 
-def load_annotation(entry):
-    return json.loads((RAW / entry["annotation_path"]).read_text(encoding="utf-8"))
+def load_annotation(entry, raw_dir=RAW):
+    return json.loads((raw_dir / entry["annotation_path"]).read_text(encoding="utf-8"))
 
 
-def collect_ocr(ocr_device, model_dir, work_dir=WORK):
-    import torch  # Load its Windows runtime before PaddleOCR imports ModelScope.
+def collect_ocr(ocr_device, model_dir, work_dir=WORK, *, raw_dir=RAW):
+    import sys
+    if sys.platform == "win32":
+        import torch  # Load the Windows runtime before PaddleOCR imports ModelScope.
     import numpy as np
     from paddleocr import PaddleOCR
 
@@ -341,8 +343,8 @@ def collect_ocr(ocr_device, model_dir, work_dir=WORK):
                 entry["source_image_path"]: entry for entry in chapter["questions"]
             }.values())
             for entry in entries:
-                annotation = load_annotation(entry)
-                with load_page_image_from_raw(annotation, RAW) as spread:
+                annotation = load_annotation(entry, raw_dir)
+                with load_page_image_from_raw(annotation, raw_dir) as spread:
                     split_x = annotation["meta"]["width1"]
                     lines = []
                     for left, right in [(0, split_x), (split_x, spread.width)]:
@@ -363,7 +365,14 @@ def collect_ocr(ocr_device, model_dir, work_dir=WORK):
 
 
 def font(size, *, bold=False):
-    return ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf", size)
+    for family in (("arialbd.ttf", "arial.ttf"), ("Arial Bold.ttf", "Arial.ttf"),
+                   ("LiberationSans-Bold.ttf", "LiberationSans-Regular.ttf"),
+                   ("DejaVuSans-Bold.ttf", "DejaVuSans.ttf")):
+        try:
+            return ImageFont.truetype(family[0 if bold else 1], size)
+        except OSError:
+            continue
+    raise OSError("Install Arial, Liberation Sans or DejaVu Sans to render composites")
 
 
 def wrap(draw, value, face, width):
@@ -509,7 +518,7 @@ def transcript(lines, box, dialogs=None):
     return " || ".join(parts)
 
 
-def build(output_dir=OUTPUT, work_dir=WORK, sizes=None):
+def build(output_dir=OUTPUT, work_dir=WORK, sizes=None, *, raw_dir=RAW, train_offset=0, seed=SEED):
     sizes = SIZES if sizes is None else sizes
     chapters = read_rows(work_dir / "plan.jsonl")
     summaries = {}
@@ -527,7 +536,7 @@ def build(output_dir=OUTPUT, work_dir=WORK, sizes=None):
             raise ValueError(f"Invalid synopsis: {synopsis}")
 
     stats = defaultdict(Counter)
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     display_orders = list(permutations(range(4)))
     records = defaultdict(list)
     held_out_labels = defaultdict(list)
@@ -542,7 +551,8 @@ def build(output_dir=OUTPUT, work_dir=WORK, sizes=None):
         cycles, remainder = divmod(size, len(display_orders))
         orders = display_orders * cycles + rng.sample(display_orders, remainder)
         rng.shuffle(orders)
-        ids = list(range(1, size + 1))
+        offset = train_offset if split == "train" else 0
+        ids = list(range(offset + 1, offset + size + 1))
         rng.shuffle(ids)
         id_orders[split] = iter(zip(ids, orders))
     for chapter in chapters:
@@ -553,8 +563,8 @@ def build(output_dir=OUTPUT, work_dir=WORK, sizes=None):
         for question in chapter["questions"]:
             grouped[question["source_image_path"]].append(question)
         for source_path, questions in grouped.items():
-            annotation = load_annotation(questions[0])
-            with load_page_image_from_raw(annotation, RAW) as spread:
+            annotation = load_annotation(questions[0], raw_dir)
+            with load_page_image_from_raw(annotation, raw_dir) as spread:
                 for question in questions:
                     number, permutation = next(id_orders[split])
                     prefix = {"train": "MZT", "validation": "MZV", "test": "MZE"}[split]

@@ -2,7 +2,7 @@
 
 The model embeds each input panel with a VLM backbone, then repeatedly selects
 the most likely next panel from the remaining candidates with a pointer decoder.
-This follows docs/qwen_vl_autoregressive_solver_spec.md.
+This follows docs/archive/legacy_solvers/qwen_vl_autoregressive_solver_spec.md.
 """
 
 from __future__ import annotations

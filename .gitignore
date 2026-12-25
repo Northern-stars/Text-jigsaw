@@ -31,3 +31,18 @@ experiments/*
 /Manga109/output
 /.recover
 /tmp
+
+.DS_Store
+/docs/interim report/*.aux
+/docs/interim report/*.bbl
+/docs/interim report/*.blg
+/docs/interim report/*.log
+/docs/interim report/*.nlo
+/docs/interim report/*.out
+/docs/interim report/*.toc
+/docs/interim report/*.lof
+/docs/interim report/*.lot
+/docs/interim report/*.fls
+/docs/interim report/*.fdb_latexmk
+/docs/interim report/*.synctex.gz
+/docs/interim report/build/

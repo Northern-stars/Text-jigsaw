@@ -4,7 +4,7 @@ Source: ragavsachdeva/magi, Hugging Face utils.py, revision
 15ad498ad45093ad3b833d625728220c6309ad99 (sort_panels and geometry helpers).
 https://huggingface.co/ragavsachdeva/magi/blob/15ad498ad45093ad3b833d625728220c6309ad99/utils.py
 Authors: Ragav Sachdeva and Andrew Zisserman. Upstream specifies academic
-research use; see docs/manga109_manga_whisper_order.md for attribution.
+research use; see docs/data/manga109_manga_whisper_order.md for attribution.
 
 Preserves the upstream relation graph, erosion, cycle removal and topological
 sort. Axis-aligned rectangle operations replace Shapely; bounded erosion

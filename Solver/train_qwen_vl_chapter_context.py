@@ -298,9 +298,12 @@ def parse_args(argv=None):
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--eval-before-training", action="store_true")
     parser.add_argument("--resume-from-checkpoint", type=Path)
+    parser.add_argument("--eval-split", choices=["validation", "test"], default="validation")
     parser.add_argument("--eval-only", action="store_true")
     parser.add_argument("--adapter", type=Path, help="Load a saved PEFT adapter for --eval-only.")
     args = parse_args_with_config(parser, argv, script_file=__file__)
+    if args.eval_split == "test" and not args.eval_only:
+        parser.error("--eval-split test requires --eval-only")
     if args.model_family == "llava-interleave" and args.sinkhorn_loss_weight:
         parser.error("LLaVA Interleave supports sequence supervision only")
     if args.adapter and not args.eval_only:
@@ -407,7 +410,7 @@ def main(argv=None):
         device = torch.device("cuda:0")
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
 
-    val_puzzles = load_puzzles(args.dataset_dir, "validation", panel_crops=args.panel_crops)[:args.validation_limit]
+    val_puzzles = load_puzzles(args.dataset_dir, args.eval_split, panel_crops=args.panel_crops)[:args.validation_limit]
     prompt = (args.dataset_dir / "prompt.txt").read_text(encoding="utf-8").strip()
     if not prompt:
         raise ValueError("The dataset prompt is empty")
@@ -424,10 +427,10 @@ def main(argv=None):
     if args.eval_only:
         scores = evaluate_orders(
             model, collator, val_puzzles, args.eval_batch_size, args.max_new_tokens,
-            args.save_dir / "validation_predictions.jsonl",
+            args.save_dir / f"{args.eval_split}_predictions.jsonl",
         )
         result = json.dumps(scores, indent=2)
-        (args.save_dir / "validation_metrics.json").write_text(result + "\n", encoding="utf-8")
+        (args.save_dir / f"{args.eval_split}_metrics.json").write_text(result + "\n", encoding="utf-8")
         print(result)
         return
 
